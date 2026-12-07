@@ -1,5 +1,5 @@
 import { DownloadForm } from "./DownloadForm";
-import { FREE_FLIP_LIMIT } from "../content/download";
+import { TRIAL_HOURS } from "../content/download";
 
 export function FreeTrialCta({
   title = "Try Flipur before you pay.",
@@ -12,7 +12,7 @@ export function FreeTrialCta({
           <h2>{title}</h2>
           <p className="sub">
             {subtitle ||
-              `Download the Chrome extension and flip your first ${FREE_FLIP_LIMIT} orders on the house. Subscribe only when you are ready for flip number six.`}
+              `Download the Chrome extension and try it free for ${TRIAL_HOURS} hours. Subscribe only when you are ready to keep it on.`}
           </p>
           <DownloadForm />
         </div>

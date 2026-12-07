@@ -1,52 +1,60 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { buildSoftwareApplicationJsonLd, SEO, useSeo } from "../seo";
-import { NeonMark } from "./NeonMark";
+import { NeonInfinity } from "./NeonInfinity";
 import { PlatformBar } from "./PlatformBar";
+import { PlatformRequestBanner } from "./PlatformRequestBanner";
+import { AdsTrustPath } from "./AdsTrustPath";
 import { DownloadForm } from "./DownloadForm";
-import { ADD_TO_CHROME_LABEL, FREE_FLIP_LIMIT } from "../content/download";
-import { ChromeStoreBadge, StatsRow, TestimonialsSection } from "./TrustStrip";
+import { ADD_TO_CHROME_LABEL, TRIAL_HOURS, chromeWebStoreUrl } from "../content/download";
+import { StatsRow, TestimonialsSection } from "./TrustStrip";
+import { WHAT_IT_DOES } from "../content/marketing";
 
 export function Home() {
   const jsonLd = useMemo(() => [buildSoftwareApplicationJsonLd()], []);
-  useSeo({ ...SEO.home, path: "/", jsonLd });
+  useSeo({ ...SEO.home, jsonLd });
 
   return (
     <main id="top">
       <div className="w hero">
         <div className="rv">
-          <span className="pill">Psychological trading software for execution</span>
+          <span className="pill">Trading psychology software for Chrome</span>
           <h1>
-            Your analysis isn't wrong. <em>Your order placing is.</em>
+            Good analysis takes hours. <em>Bad execution takes one impulse click.</em>
           </h1>
           <p className="lead">
-            Flipur is built for the gap between what you know and what your finger sends. It flips side and order type in Chrome before the order leaves the browser—same price, opposite intent. Start with {FREE_FLIP_LIMIT} free flips; one Pro subscription covers every platform your account is connected to.
+            {WHAT_IT_DOES} Try it free for {TRIAL_HOURS} hours. Flipur does not guarantee any trading result.
           </p>
           <div className="cta">
-            <a className="btn p" href="#download">
+            <a className="btn p" href={chromeWebStoreUrl()} target="_blank" rel="noopener noreferrer">
               {ADD_TO_CHROME_LABEL}
             </a>
-            <Link className="btn s" to="/reel">
-              Watch the reel
-            </Link>
             <Link className="btn s" to="/how-it-works">
               See how it works
             </Link>
+            <Link className="btn s" to="/pricing">
+              Pricing
+            </Link>
           </div>
-          <ChromeStoreBadge />
-          <DownloadForm />
+          <AdsTrustPath className="home-ads-path" />
+          <DownloadForm hideButton />
+          <p className="risk-note">
+            Flipur works on the user interface to give a different user experience, so the control you click places the
+            opposite order. Trading involves substantial risk of loss. Flipur is a software tool, not financial advice,
+            and is operated by Quantum Financial Analyst. Past or simulated results do not predict future results.
+          </p>
         </div>
         <div className="vis">
-          <NeonMark />
-          <div className="flip" role="img" aria-label="Buy limit at 100.34 becomes sell stop at 100.34">
+          <NeonInfinity />
+          <div className="flip" role="img" aria-label="The Buy limit button at 100.34 places a Sell stop at 100.34">
             <div>
-              <small>You place</small>
+              <small>Button you click</small>
               <b className="buy">BUY LIMIT</b>
               <small>100.34</small>
             </div>
             <i aria-hidden="true">→</i>
             <div>
-              <small>Flipur sends</small>
+              <small>Order placed</small>
               <b className="sell">SELL STOP</b>
               <small>100.34</small>
             </div>
@@ -54,6 +62,7 @@ export function Home() {
         </div>
       </div>
       <PlatformBar />
+      <PlatformRequestBanner />
       <section className="trust-section trust-section--inline">
         <div className="w">
           <StatsRow />
@@ -70,23 +79,39 @@ export function Home() {
             </Link>
             <Link className="card home-link-card" to="/features">
               <h3>Features</h3>
-              <p>Instant flips, exact prices, mirrored brackets, and more.</p>
+              <p>Buy/Sell button text flipped on menus, tickets, and pop-ups.</p>
             </Link>
             <Link className="card home-link-card" to="/how-it-works">
               <h3>How it works</h3>
-              <p>Three steps, flip rules, and the interactive demo.</p>
+              <p>Flipur works on the user interface to give a different user experience.</p>
             </Link>
             <Link className="card home-link-card" to="/platforms">
               <h3>Platforms</h3>
-              <p>One subscription on every web trading platform we support.</p>
+              <p>TradingView and Delta Exchange, in Chrome.</p>
             </Link>
             <Link className="card home-link-card" to="/faq">
               <h3>FAQ</h3>
-              <p>Free trial, prop firms, browsers, and support.</p>
+              <p>Free trial, license keys, prop firms, and support.</p>
             </Link>
             <Link className="card home-link-card" to="/pricing">
               <h3>Pro pricing</h3>
-              <p>Only after your free flips—monthly or yearly plans.</p>
+              <p>After your free trial: monthly or yearly plans.</p>
+            </Link>
+            <Link className="card home-link-card" to="/about">
+              <h3>Who we are</h3>
+              <p>Our team, mission, and vision.</p>
+            </Link>
+            <Link className="card home-link-card" to="/reviews">
+              <h3>Reviews</h3>
+              <p>Permissioned customer quotes only — never invented ratings.</p>
+            </Link>
+            <Link className="card home-link-card" to="/privacy">
+              <h3>Privacy</h3>
+              <p>How we handle trial email, checkout, and feedback.</p>
+            </Link>
+            <Link className="card home-link-card" to="/terms">
+              <h3>Terms</h3>
+              <p>Software tool terms, subscriptions, and risk notice.</p>
             </Link>
           </div>
         </div>

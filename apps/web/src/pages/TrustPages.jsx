@@ -3,7 +3,6 @@ import { SEO, useSeo } from "../seo";
 import {
   COMPANY,
   BILLING_POLICY,
-  aboutParagraphs,
   securityBullets,
   supportSteps,
 } from "../content/trust";
@@ -12,7 +11,7 @@ function TrustLayout({ title, children }) {
   return (
     <main className="w legal">
       <h1>{title}</h1>
-      <p className="muted sm">Last updated November 12, 2026.</p>
+      <p className="muted sm">Last updated November 27, 2026. Operated by {COMPANY.legalName}.</p>
       {children}
       <p>
         <Link to="/">Back to Flipur</Link>
@@ -25,7 +24,7 @@ export function SecurityPage() {
   useSeo({ ...SEO.security, path: "/security" });
   return (
     <TrustLayout title="Security & data">
-      <p>How Flipur handles your orders and data in the browser and on this website.</p>
+      <p>How the Flipur extension behaves in your browser, and how data is handled on this website.</p>
       <ul>
         {securityBullets.map((line) => (
           <li key={line.slice(0, 40)}>{line}</li>
@@ -46,7 +45,7 @@ export function BillingPage() {
     <TrustLayout title="Billing & cancellation">
       <p>{BILLING_POLICY.summary}</p>
       <p>{BILLING_POLICY.cancelIntro}</p>
-      <h2>Turn off auto-renew (stop the next charge)</h2>
+      <h2>Cancel your subscription (stop the next charge)</h2>
       <ol>
         {BILLING_POLICY.steps.map((step) => (
           <li key={step.slice(0, 40)}>{step}</li>
@@ -66,28 +65,7 @@ export function BillingPage() {
         <a href={`mailto:${COMPANY.supportEmail}`}>{COMPANY.supportEmail}</a> with your checkout email.
       </p>
       <p>
-        See <Link to="/pricing">pricing</Link> and <Link to="/faq">FAQ</Link> for trial flips and Pro activation.
-      </p>
-    </TrustLayout>
-  );
-}
-
-export function AboutPage() {
-  useSeo({ ...SEO.about, path: "/about" });
-  return (
-    <TrustLayout title="About Flipur">
-      {aboutParagraphs.map((p) => (
-        <p key={p.slice(0, 30)}>{p}</p>
-      ))}
-      <p>
-        Operated by <strong>{COMPANY.legalName}</strong> ({COMPANY.name}).
-      </p>
-      <p>
-        <a href={COMPANY.instagram} target="_blank" rel="noopener noreferrer">
-          Instagram
-        </a>
-        {" · "}
-        <a href={`mailto:${COMPANY.supportEmail}`}>{COMPANY.supportEmail}</a>
+        See <Link to="/pricing">pricing</Link> and <Link to="/faq">FAQ</Link> for the free trial and Pro activation.
       </p>
     </TrustLayout>
   );

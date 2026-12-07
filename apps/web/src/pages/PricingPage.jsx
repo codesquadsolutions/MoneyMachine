@@ -1,43 +1,31 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { SEO, useSeo } from "../seo";
 import { callAffiliate } from "../lib/callables";
 import { getStoredReferral } from "../lib/referral";
-import { PRICING, formatUsd, planTotals } from "../content/pricing";
-import { FREE_FLIP_LIMIT } from "../content/download";
+import { PRICING, formatUsd } from "../content/pricing";
+import { TRIAL_HOURS } from "../content/download";
+import { COMPANY } from "../content/trust";
 import { TestimonialsSection } from "../components/TrustStrip";
+import { AdsTrustPath } from "../components/AdsTrustPath";
 
-function PricingPlanCard({ planKey, autoRenew, onAutoRenewChange, affiliateNote }) {
-  const { total, afterPromo, listUsd, plan } = planTotals(planKey, autoRenew);
+function PricingPlanCard({ planKey, affiliateNote }) {
+  const plan = PRICING[planKey];
   const suffix = plan.interval === "year" ? "/year" : "/month";
 
   return (
     <article className="card pricing-card">
       <h2>{plan.label}</h2>
       <p className="pricing-blurb">{plan.blurb}</p>
+      <p className="pricing-price">
+        {formatUsd(plan.priceUsd)}
+        <small>{suffix}</small>
+      </p>
       <div className="pricing-rows">
-        <div className="pricing-row">
-          <span>List price</span>
-          <span className="pricing-list">{formatUsd(listUsd)}</span>
-        </div>
-        <div className="pricing-row pricing-highlight">
-          <span>{plan.promoPercent}% off</span>
-          <span>{formatUsd(afterPromo)}</span>
-        </div>
-        <label className="pricing-auto">
-          <input type="checkbox" checked={autoRenew} onChange={(e) => onAutoRenewChange(e.target.checked)} />
-          <span>
-            Auto-renew (save extra {plan.autoRenewExtraPercent}%)
-            <small>Recurring payment / auto-debit. Cancel anytime in your Dodo customer portal.</small>
-          </span>
-        </label>
-        <div className="pricing-total">
-          <span>Your price</span>
-          <strong>
-            {formatUsd(total)}
-            <small>{suffix}</small>
-          </strong>
-        </div>
+        <p className="pricing-note">
+          Renews automatically every {plan.interval} at {formatUsd(plan.priceUsd)} until you cancel. Cancel anytime in
+          the Dodo customer portal; you keep access until the end of the period you paid for.
+        </p>
         <p className="pricing-note">Taxes are included where Dodo acts as merchant of record. Final total may vary slightly by country.</p>
         <p className="pricing-note muted sm">
           At checkout you can change currency (e.g. USD) if a card is not accepted in your local currency.
@@ -49,15 +37,19 @@ function PricingPlanCard({ planKey, autoRenew, onAutoRenewChange, affiliateNote 
 }
 
 export function PricingPage() {
-  useSeo({ ...SEO.pricing, path: "/pricing" });
+  useSeo({ ...SEO.pricing });
+  const [params] = useSearchParams();
+  const fromExtension = params.get("src") === "extension";
   const [plan, setPlan] = useState("monthly");
-  const [autoRenew, setAutoRenew] = useState(true);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const ref = getStoredReferral();
-  const affiliateNote = ref ? `Affiliate code ${ref} applies at checkout for an additional discount.` : null;
+  const affiliateNote = ref
+    ? `Partner referral code ${ref} is attached to this checkout. Any discount it carries is shown at checkout before you pay.`
+    : null;
+  const selected = PRICING[plan];
 
   async function onCheckout() {
     setError("");
@@ -71,7 +63,6 @@ export function PricingPage() {
       const { checkoutUrl } = await callAffiliate("createCheckoutSession", {
         email: checkoutEmail,
         plan,
-        autoRenew,
         discountCode: ref,
       });
       if (!checkoutUrl) throw new Error("No checkout URL returned.");
@@ -82,7 +73,7 @@ export function PricingPage() {
       const message =
         detail ||
         (generic
-          ? "Checkout failed on our server. If this keeps happening, email makemoney@flipur.trade with your email and plan."
+          ? `Checkout failed on our server. If this keeps happening, email ${COMPANY.supportEmail} with your email and plan.`
           : "");
       setError(
         message ||
@@ -100,9 +91,11 @@ export function PricingPage() {
         <div className="w">
           <h1>Pricing</h1>
           <p className="sub">
-            Pro pricing after your free trial flips. One subscription for ProjectX, Delta Exchange, TradingView, and
-            Match-Trader—50% off list, plus 5% when you opt in to auto-renew.
+            Flipur Pro is {formatUsd(PRICING.monthly.priceUsd)} per month or {formatUsd(PRICING.yearly.priceUsd)} per
+            year, after your {TRIAL_HOURS}-hour free trial. One subscription works on TradingView and Delta Exchange.
+            Subscriptions renew automatically until you cancel. Flipur does not guarantee any trading result.
           </p>
+          <AdsTrustPath />
         </div>
       </section>
       <section className="pricing-body">
@@ -128,12 +121,13 @@ export function PricingPage() {
                 Yearly
               </button>
             </div>
-            <PricingPlanCard
-              planKey={plan}
-              autoRenew={autoRenew}
-              onAutoRenewChange={setAutoRenew}
-              affiliateNote={affiliateNote}
-            />
+            {fromExtension ? (
+              <p className="pricing-note">
+                You came from the Flipur extension. After you pay, Dodo emails you a license key. Open the Flipur popup,
+                paste the key and press Activate.
+              </p>
+            ) : null}
+            <PricingPlanCard planKey={plan} affiliateNote={affiliateNote} />
             <label className="pricing-email">
               <span>Email for receipts &amp; access</span>
               <input
@@ -145,37 +139,42 @@ export function PricingPage() {
               />
             </label>
             <button className="btn p pricing-checkout" type="button" disabled={busy} onClick={onCheckout}>
-              {busy ? "Opening checkout…" : `Subscribe — ${plan === "yearly" ? "yearly" : "monthly"}`}
+              {busy
+                ? "Opening checkout…"
+                : `Subscribe — ${formatUsd(selected.priceUsd)}/${selected.interval === "year" ? "year" : "month"}`}
             </button>
             {error ? <p className="err">{error}</p> : null}
+            <p className="pricing-note muted sm">
+              By subscribing you agree to the <Link to="/terms">Terms of Service</Link>. Flipur is a software tool, not
+              financial advice, and does not guarantee any trading result. Trading involves substantial risk of loss.
+            </p>
             <p className="pricing-alt">
               Not ready to pay yet?{" "}
-              <Link to={{ pathname: "/", hash: "download" }}>Add to Chrome for free</Link> ({FREE_FLIP_LIMIT} free
-              flips) or read the <Link to="/faq">FAQ</Link>. Billing: <Link to="/billing">Billing & cancellation</Link>.
+              <Link to={{ pathname: "/", hash: "download" }}>Add to Chrome for free</Link> ({TRIAL_HOURS}-hour
+              free trial) or read the <Link to="/faq">FAQ</Link>. Billing: <Link to="/billing">Billing & cancellation</Link>.
             </p>
           </div>
           <aside className="pricing-aside card">
             <h3>What you get</h3>
             <ul>
-              <li>Chrome extension — flip order side &amp; type before send</li>
-              <li>All four supported web platforms on one subscription</li>
-              <li>Console-transparent execution logs</li>
-              <li>Psychological trading tool — not financial advice</li>
+              <li>Chrome extension that flips the Buy/Sell button text on order menus and tickets</li>
+              <li>TradingView and Delta Exchange on one subscription</li>
+              <li>A license key you activate in the extension popup</li>
+              <li>Software tool — not financial advice</li>
             </ul>
-            <h3>Compare plans</h3>
+            <h3>Plans</h3>
             <ul className="pricing-compare">
               <li>
-                <strong>Monthly</strong> — {formatUsd(PRICING.monthly.listUsd)}/mo list → 50% off → optional 5%
-                auto-renew
+                <strong>Monthly</strong> — {formatUsd(PRICING.monthly.priceUsd)} per month
               </li>
               <li>
-                <strong>Yearly</strong> — {formatUsd(PRICING.yearly.listUsd)}/yr list → 50% off → optional 5% auto-renew
+                <strong>Yearly</strong> — {formatUsd(PRICING.yearly.priceUsd)} per year
               </li>
             </ul>
           </aside>
         </div>
       </section>
-      <TestimonialsSection title="Why traders go Pro" />
+      <TestimonialsSection title="Rated by users" />
     </main>
   );
 }

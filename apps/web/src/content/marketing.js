@@ -1,81 +1,227 @@
 import { COMPANY } from "./trust";
+import { TRIAL_HOURS } from "./download";
 
-export const platforms = [
-  { name: "ProjectX", src: "/platforms/projectx.png", tone: "dark" },
-  { name: "Delta Exchange", src: "/platforms/delta.png", tone: "dark" },
-  { name: "TradingView", src: "/platforms/tradingview.png", tone: "light" },
-  { name: "Match-Trader", src: "/platforms/match-trader.png", tone: "light" },
-];
+/**
+ * Platforms the current Chrome extension build actually runs on (see its manifest content_scripts).
+ * Only list a platform here once the extension supports it.
+ */
+export const platforms = [{ name: "TradingView" }, { name: "Delta Exchange" }];
+
+/** Shown wherever third-party platform names appear (names only; no logos). */
+export const PLATFORM_DISCLAIMER =
+  "Platform names are used only to describe compatibility. Flipur is not affiliated with, sponsored by, or endorsed by these companies.";
+
+/** One-line description of what the extension does, reused across the site. */
+export const WHAT_IT_DOES =
+  "Flipur works on the user interface to give a different user experience: on supported order menus and tickets, Buy and Sell trade places, so the control you click places the opposite order. It never clicks or sends an order for you.";
 
 export const features = [
-  ["⚡", "Instant flip", "Buy becomes sell and sell becomes buy the moment you click, before the order leaves your browser."],
-  ["🎯", "Exact price levels", "Limit and stop orders swap type at the price you marked, so nothing fills at market by accident."],
-  ["🪞", "Mirrored brackets", "Where a platform uses brackets, your stop-loss and take-profit swap sides so they stay valid for the flipped trade."],
-  ["🔍", "Transparent", "Every flip is logged in the browser console with the before and after payload, and server rejections are reported."],
-  ["🧩", "Browser-native", "No software to install beyond the extension. It runs inside Google Chrome."],
+  [
+    "🔁",
+    "Buy/Sell flip in the UI",
+    "On supported order menus, Buy and Sell (and their colours) trade places in the user interface, so the control you click places the opposite order.",
+  ],
+  [
+    "🎯",
+    "Limit and stop pairs",
+    "In the chart right-click menu, Buy limit and Sell stop swap, and Sell limit and Buy stop swap, at the price you pick.",
+  ],
+  [
+    "🧾",
+    "Tickets and pop-ups",
+    "On TradingView the on-chart order ticket is redrawn, and on Delta Exchange the order pop-up and confirm dialog are mirrored the same way.",
+  ],
+  [
+    "🖱️",
+    "You still click",
+    "Flipur never clicks, places, or sends an order for you. The platform still receives the order you place yourself.",
+  ],
+  ["🔌", "One-tap on/off", "Tap the infinity in the extension popup to switch Flipur on or off at any time."],
+  ["🧩", "Browser-native", "It runs inside Google Chrome as an extension. There is nothing else to install."],
 ];
 
 export const steps = [
-  ["1", "Download free", "Install Flipur from the Chrome Web Store—no payment required to start."],
-  ["2", "Flip five orders", "Use Flipur on ProjectX, Delta Exchange, TradingView, or Match-Trader. Your first five flips are free."],
-  ["3", "Go Pro when ready", "On your sixth flip, Flipur prompts you to finish checkout. One subscription covers every supported platform."],
+  [
+    "1",
+    "Add it to Chrome",
+    `Install Flipur from the Chrome Web Store. A page opens where you continue with Google and get your ${TRIAL_HOURS}-hour free trial code. No card is needed.`,
+  ],
+  [
+    "2",
+    "Trade as usual",
+    "Open TradingView or Delta Exchange and use the chart menu, order ticket, or order pop-up the way you always do. Flipur works on the user interface to give a different user experience, so the control you click places the opposite order.",
+  ],
+  [
+    "3",
+    "Activate Pro when ready",
+    "After the trial, subscribe, then paste the license key from your email into the Flipur popup and press Activate.",
+  ],
 ];
 
+/**
+ * Detailed "How Flipur works" narrative.
+ * Signature line (keep this idea everywhere we explain the product):
+ * "Flipur works on the user interface to give a different user experience."
+ */
+export const HOW_IT_WORKS_LINE =
+  "Flipur works on the user interface to give a different user experience.";
+
+export const howItWorksStory = {
+  signature: HOW_IT_WORKS_LINE,
+  hook: "Same chart. Same broker. A different moment of the click.",
+  lead:
+    "Flipur works on the user interface to give a different user experience. It does not place trades for you, talk to your broker through an API, or change what happens after an order is already on the books.",
+  core:
+    "When Flipur is on, the Buy and Sell controls you see on supported menus and tickets trade places. You still click. You still decide the price. The difference is the user experience: the control that looks like one side of the market places the opposite side at the same price you chose.",
+  story: [
+    "Your analysis stays yours. Flipur does not rewrite the chart, invent signals, or tell you what to trade.",
+    "At the moment you reach for an order, Flipur works on the user interface to give a different user experience — Buy and Sell trade places in what you see, at the price you already chose.",
+    "That pause is the product. You place every order yourself. Close the page or switch Flipur off, and the normal interface is back.",
+  ],
+  pillars: [
+    {
+      title: "Same workspace",
+      body: "Stay on TradingView or Delta Exchange in Chrome. No second desktop app. No broker login shared with us.",
+    },
+    {
+      title: "Different experience",
+      body: "Flipur works on the user interface to give a different user experience: supported menus and tickets show the opposite side of the market.",
+    },
+    {
+      title: "Your click",
+      body: "You still place the order. Flipur never clicks, never sends, and never routes anything through a third-party server.",
+    },
+  ],
+  detailSteps: [
+    {
+      title: "Install Flipur in Chrome",
+      body: `Add Flipur from the Chrome Web Store link on flipur.trade. Continue with Google on the trial page to get your ${TRIAL_HOURS}-hour free trial code, then paste that code into the Flipur popup. No card is needed for the trial.`,
+    },
+    {
+      title: "Open your usual web terminal",
+      body: "Go to TradingView or Delta Exchange in Chrome and sign in the way you always do. Flipur only runs on those pages. It does not ask for broker passwords or exchange API keys.",
+    },
+    {
+      title: "Flipur changes the user interface",
+      body: "Flipur works on the user interface to give a different user experience. On supported chart menus, order tickets, and confirm pop-ups, Buy and Sell (including limit and stop pairs) trade places in what you see on screen. The price you pick stays the price you pick.",
+    },
+    {
+      title: "You place the order yourself",
+      body: "When you click, you place the order. Flipur never clicks, never sends, and never routes an order for you. The broker or exchange receives the order from your own session, just as it would without Flipur.",
+    },
+    {
+      title: "Switch it off any time",
+      body: "Tap the infinity in the Flipur popup to turn the flipped user experience off and see the normal interface again. Flipur does not keep running after you close the page or the browser.",
+    },
+  ],
+  notList: [
+    "It is not a trade copier and not an automation bot.",
+    "It does not hold funds, read withdrawal permissions, or connect to a third-party execution server.",
+    "It does not guarantee profits, funded accounts, or any trading result.",
+  ],
+};
+
+/** What you see in the UI -> order the platform actually places (the extension's mirror pairs). */
 export const rules = [
   ["Buy Limit", "Sell Stop", "buy", "sell"],
+  ["Sell Stop", "Buy Limit", "sell", "buy"],
   ["Sell Limit", "Buy Stop", "sell", "buy"],
   ["Buy Stop", "Sell Limit", "buy", "sell"],
-  ["Sell Stop", "Buy Limit", "sell", "buy"],
 ];
 
 export const faqs = [
   ["When can I install it?", "Download Flipur free from the Chrome Web Store link on flipur.trade. No waitlist."],
-  ["Is Flipur really free to try?", "Yes. You get five order flips at no charge. Payment is only requested before your sixth flip if you want to continue."],
-  ["Does it slow down my browser?", "Flipur only looks at order requests on supported sites and ignores everything else. It adds no background processes beyond that."],
-  ["Is it safe to use with my prop firm account?", "Flipur is a browser-based extension that changes your order before it is sent, so check that your firm's rules allow this. Test on a practice or paper account first. You are responsible for every order placed from your account."],
-  ["Which browsers and platforms are supported?", "Google Chrome (version 111 or newer). One Flipur subscription flips orders on ProjectX, Delta Exchange, TradingView, and Match-Trader, on any account you have connected there."],
-  ["What if an order is not recognised?", "Flipur sends it unchanged and prints a warning with the original payload in the browser console, so you can see exactly what happened."],
+  [
+    "Is Flipur really free to try?",
+    `Yes. After you install the extension, continue with Google on flipur.trade/trial to get a ${TRIAL_HOURS}-hour free trial code, paste it into the Flipur popup, and you are set. No card is needed. Each Google account gets one trial, so reinstalling does not restart it. After the trial, Flipur switches off until you activate a Pro license key.`,
+  ],
+  [
+    "Does Flipur guarantee any profits?",
+    "No. Flipur does not guarantee profits, funded accounts, or any trading result. It is trading psychology software that changes the user interface so you can pause before an impulse click. Trading involves substantial risk of loss. Past or simulated results do not predict future results.",
+  ],
+  [
+    "How does Flipur flip my orders without sending a market order?",
+    "Flipur never touches the order after you place it. Flipur works on the user interface to give a different user experience on supported web terminals, so the control that looks like one side of the market places the opposite side at the same price you chose. For example, a Buy Limit at 100.34 becomes a Sell Stop at 100.34. That keeps the price you picked. It is not a blind market order. You still place every order yourself.",
+  ],
+  [
+    "Will using Flipur get my prop firm account flagged or banned?",
+    "Flipur is built to stay prop-firm friendly in how it works: it runs only inside your Chrome browser as a local user-interface tool. It does not connect to a trade-copier server, does not run an HFT bot, and does not send your trades through a third-party system. It does not ask for broker passwords or exchange API keys. Prop firms still differ on browser extensions and on what they allow, so check your firm's rules and test on a practice or paper account first. You remain responsible for every order placed from your account.",
+  ],
+  [
+    "Do I need to give Flipur my broker password or exchange API keys?",
+    "No. Flipur never asks for, stores, or transmits broker passwords, API secret keys, or account credentials. It only changes the user interface on TradingView and Delta Exchange pages in your browser. You stay signed in to your own account the way you already do.",
+  ],
+  [
+    "Which platforms, operating systems, and browsers are supported?",
+    "Flipur is a Chrome extension (Manifest V3) for Google Chrome 111 or newer on Windows and macOS. It works on TradingView and Delta Exchange. One Pro subscription covers both. Want another web terminal? Tell us on flipur.trade/feedback.",
+  ],
+  [
+    "What happens if my internet disconnects or I close my browser mid-trade?",
+    "Once your broker or exchange has accepted an order, that order lives on their side, not inside Flipur. Closing Chrome or losing your connection does not cancel an order that is already on the broker's books. Flipur only changes the user interface while the page is open. It does not keep orders running for you after the browser is gone.",
+  ],
+  [
+    "How fast do I get access after I buy, and what about billing and privacy?",
+    "After you subscribe at flipur.trade/pricing, Dodo Payments emails your license key. Paste it into the Flipur popup and press Activate. Access is usually ready as soon as that email arrives. Flipur does not track your trade history and does not access your broker credentials. Subscriptions renew until you cancel in the Dodo customer portal. You keep Pro until the end of the period you already paid for. Steps: flipur.trade/billing. Privacy details: flipur.trade/privacy.",
+  ],
+  [
+    "Is Flipur a trade copier or an automation bot?",
+    "No. Flipur does not copy trades, does not place orders, and does not talk to your broker through an API. Flipur works on the user interface to give a different user experience, so the control you click places the opposite order. There is no external execution server in the middle.",
+  ],
+  [
+    "Can I ask for Flipur on another trading platform?",
+    "Yes. Flipur works on TradingView and Delta Exchange today. Use the Feedback page on flipur.trade, or the banner inside the extension, to tell us which web terminal or broker you want next. You can also send feature ideas, report an issue, or share your experience.",
+  ],
+  [
+    "Why does the user interface show the opposite of what happens?",
+    "That is how Flipur works. Flipur works on the user interface to give a different user experience: Buy and Sell trade places on supported menus and tickets, so the control you click places the opposite order. Always check what you are about to place, and switch Flipur off from the popup if you want the normal interface back.",
+  ],
+  [
+    "Does Flipur place orders for me?",
+    "No. Flipur never clicks, places, or sends an order. It only changes the user interface on supported pages. You place every order yourself.",
+  ],
+  [
+    "Does it slow down my browser?",
+    "Flipur runs only on TradingView and Delta Exchange pages and does nothing on other sites.",
+  ],
+  [
+    "Is it safe to use with my prop firm account?",
+    "Flipur only changes the user interface on supported pages, and you still place every order yourself. Check that your broker or firm's rules allow browser extensions, and test on a practice or paper account first. You are responsible for every order placed from your account.",
+  ],
+  [
+    "What if a menu or ticket is not recognised?",
+    "Flipur only changes the user interface it recognises (the buy/sell limit and stop pairs and the supported tickets and pop-ups). Anything else is left exactly as the platform shows it.",
+  ],
   [
     "How do I subscribe to Pro?",
-    "After five free flips, the extension prompts you to finish checkout. You can also subscribe anytime at flipur.trade/pricing. Use the same email at checkout that you use in the extension.",
+    "Subscribe at flipur.trade/pricing. After payment you receive a license key by email, and it is also listed in the Dodo customer portal. Open the Flipur popup, paste the key, and press Activate.",
   ],
   [
     "Pro is not active after I paid",
-    "Wait a few minutes, restart Chrome, and try another flip. Check your receipt email matches the address you use in the extension. Still stuck? Email support from flipur.trade/support.",
+    `Open the Flipur popup and paste your license key again, checking it for typos. If another device is already using the key, remove the license from that device in the Flipur popup, then try again. Lost your key? The popup links to the Dodo portal, where you sign in with the email you paid with. Still stuck? Email ${COMPANY.supportEmail}.`,
   ],
   [
-    "How do I cancel or stop the next auto-pay?",
-    `Turn off auto-renew in the Dodo customer portal (link in your receipt) before your renewal date so you are not charged again. Steps: flipur.trade/billing. Questions: ${COMPANY.supportEmail}.`,
+    "How do I cancel my subscription?",
+    `Cancel in the Dodo customer portal (link in your receipt) before your renewal date so you are not charged again. Subscriptions renew automatically until cancelled. Steps: flipur.trade/billing. Questions: ${COMPANY.supportEmail}.`,
   ],
   [
-    "Do affiliate codes stack with launch pricing?",
-    "Affiliate codes stored from ?ref= links apply an extra discount at Dodo checkout when valid. Launch pricing is shown on the pricing page before checkout.",
+    "Are there any discounts?",
+    "No promotional offer is running right now. The price on the pricing page is the price you pay, plus any applicable taxes. If a valid partner referral code is applied at checkout, any discount it carries is shown at checkout before you pay.",
   ],
   [
     "Prop firm rules",
-    "Flipur only modifies orders you place; it does not trade for you. Firms differ on extensions and order changes—verify your firm's policy and test on demo or paper first.",
+    "Flipur does not trade for you. It only changes the user interface in your browser. Firms differ on extensions and on what they allow, so verify your firm's policy and test on demo or paper first.",
   ],
 ];
 
 export const platformNotes = {
-  ProjectX: {
-    does: "Flips supported order types on ProjectX web before submit.",
-    doesNot: "Does not bypass firm risk rules or evaluation limits.",
-    firm: "Confirm your prop firm's policy on browser extensions.",
+  TradingView: {
+    does: "Uses the user interface to flip Buy/Sell on the chart right-click menu and redraw the on-chart order ticket.",
+    doesNot: "Does not click or place orders for you, change chart data, or provide signals.",
+    firm: "Depends on your connected broker. Check their policy on browser extensions.",
   },
   "Delta Exchange": {
-    does: "Flips spot and derivatives order forms we recognise in the browser.",
-    doesNot: "Does not move funds or access API keys.",
+    does: "Uses the user interface to flip Buy/Sell on the chart right-click menu and mirror the order pop-up and confirm dialog.",
+    doesNot: "Does not place orders for you, move funds, or access API keys.",
     firm: "You remain responsible for compliance with Delta and local regulations.",
-  },
-  TradingView: {
-    does: "Flips broker-connected order tickets launched from TradingView when supported.",
-    doesNot: "Does not change chart data or provide signals.",
-    firm: "Depends on your connected broker—check their extension policy.",
-  },
-  "Match-Trader": {
-    does: "Flips supported Match-Trader web order flows.",
-    doesNot: "Does not alter server-side brackets beyond mirrored flip logic.",
-    firm: "Verify with your broker or prop desk before live use.",
   },
 };

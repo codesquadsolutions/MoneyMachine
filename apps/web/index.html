@@ -3,57 +3,91 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <title>Flipur.trade – Flip every order. Same price, opposite side.</title>
+    <!--
+      Default (home) metadata. At build time, vite-route-meta.js rewrites these tags per route
+      (title, description, canonical, robots, Open Graph, Twitter, JSON-LD) from src/seo-data.js,
+      so every URL ships its own static tags before JavaScript runs.
+    -->
+    <title>Flipur – Trading Psychology Software for Chrome</title>
     <meta
       name="description"
-      content="Flipur is a Chrome extension for traders: flip order side and type before the order is sent. One subscription works on ProjectX, Delta Exchange, TradingView, and Match-Trader."
+      content="Flipur works on the user interface to give a different user experience on TradingView and Delta Exchange. You still place every order. 24-hour free trial. Not advice. No guaranteed profits."
     />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#0B0E14" />
     <link rel="canonical" href="https://flipur.trade/" />
-    <link rel="icon" href="/logo.png" />
-    <link rel="alternate" hreflang="en" href="https://flipur.trade/" />
-    <link rel="alternate" hreflang="x-default" href="https://flipur.trade/" />
+    <link rel="icon" href="/logo.png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+
+    <!-- Domain verification (Google Search Console and Meta Business Manager). -->
+    <meta name="google-site-verification" content="iR23pAG9fYpwslSE6LM-rrRhBPg8qKrpjLBfNmXxGsg" />
+    <meta name="facebook-domain-verification" content="jhpkh2g2e2mhjmlu8yffg8sh30kkqs" />
+
     <meta property="og:site_name" content="Flipur" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Flipur.trade – Flip every order. Same price, opposite side." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Flipur – Trading Psychology Software for Chrome" />
     <meta
       property="og:description"
-      content="Flipur is a Chrome extension for traders. One subscription flips orders on ProjectX, Delta Exchange, TradingView, and Match-Trader."
+      content="Flipur works on the user interface to give a different user experience on TradingView and Delta Exchange. You still place every order. 24-hour free trial. Not advice. No guaranteed profits."
     />
-    <meta property="og:type" content="website" />
     <meta property="og:url" content="https://flipur.trade/" />
-    <meta property="og:image" content="https://flipur.trade/logo.png" />
+    <meta property="og:image" content="https://flipur.trade/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Flipur.trade – Flip every order. Same price, opposite side." />
+    <meta name="twitter:title" content="Flipur – Trading Psychology Software for Chrome" />
     <meta
       name="twitter:description"
-      content="Flipur is a Chrome extension for traders. One subscription flips orders on ProjectX, Delta Exchange, TradingView, and Match-Trader."
+      content="Flipur works on the user interface to give a different user experience on TradingView and Delta Exchange. You still place every order. 24-hour free trial. Not advice. No guaranteed profits."
     />
-    <meta name="twitter:image" content="https://flipur.trade/logo.png" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "Organization",
-            "name": "Flipur",
-            "url": "https://flipur.trade/",
-            "logo": "https://flipur.trade/logo.png",
-            "sameAs": ["https://www.instagram.com/flipurtrade"]
+    <meta name="twitter:image" content="https://flipur.trade/og.png" />
+    <script type="application/ld+json" id="flipur-static-jsonld">
+      [
+        {
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "name": "Quantum Financial Analyst",
+          "alternateName": "Flipur",
+          "url": "https://flipur.trade/",
+          "logo": "https://flipur.trade/logo.png",
+          "brand": { "@type": "Brand", "name": "Flipur" },
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "42, 19th Cross, Banashankari 2nd Stage",
+            "addressLocality": "Bangalore",
+            "addressRegion": "Karnataka",
+            "postalCode": "560061",
+            "addressCountry": "IN"
           },
-          {
-            "@type": "WebSite",
-            "name": "Flipur.trade",
-            "url": "https://flipur.trade/",
-            "inLanguage": "en",
-            "publisher": { "@type": "Organization", "name": "Flipur" }
-          }
-        ]
-      }
+          "sameAs": [
+            "https://www.instagram.com/flipurtrade",
+            "https://www.youtube.com/flipur",
+            "https://discord.com/invite/zrXgKGurS",
+            "https://t.me/flipurtrade"
+          ]
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "name": "Flipur.trade",
+          "url": "https://flipur.trade/",
+          "inLanguage": "en",
+          "publisher": { "@type": "Organization", "name": "Quantum Financial Analyst" }
+        }
+      ]
     </script>
   </head>
   <body>
+    <noscript>
+      <main style="font-family: sans-serif; max-width: 640px; margin: 48px auto; padding: 0 22px; color: #111">
+        <h1>Flipur – Trading Psychology Software for Chrome</h1>
+        <p>
+          Flipur is a Chrome extension for TradingView and Delta Exchange, built by Quantum Financial Analyst. It flips
+          the Buy and Sell button text on order menus and tickets, so the button you click places the opposite order. It is
+          a software tool only and is not financial advice. Trading involves substantial risk of loss. Please enable
+          JavaScript to view this site.
+        </p>
+      </main>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

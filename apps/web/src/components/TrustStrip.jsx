@@ -1,5 +1,4 @@
-import { chromeStore, stats, testimonials } from "../content/socialProof";
-import { chromeWebStoreUrl } from "../content/download";
+import { stats, testimonials } from "../content/socialProof";
 
 export function StatsRow() {
   return (
@@ -14,28 +13,14 @@ export function StatsRow() {
   );
 }
 
-export function ChromeStoreBadge() {
-  if (!chromeStore.showBadge) return null;
-  const store = chromeWebStoreUrl();
-  return (
-    <a className="cws-badge" href={store} target="_blank" rel="noopener noreferrer">
-      <span className="cws-stars" aria-hidden="true">
-        ★★★★★
-      </span>
-      <span>
-        <strong>{chromeStore.rating.toFixed(1)}</strong> on Chrome Web Store
-        {chromeStore.reviewCount ? ` · ${chromeStore.reviewCount} reviews` : null}
-      </span>
-    </a>
-  );
-}
-
+/** Renders only when real, permitted customer quotes exist in content/socialProof.js. */
 export function TestimonialsSection({ title = "Traders using Flipur" }) {
+  if (!testimonials.length) return null;
+
   return (
     <section className="trust-section">
       <div className="w">
         <h2 className="trust-title">{title}</h2>
-        <ChromeStoreBadge />
         <div className="trust-grid">
           {testimonials.map((t) => (
             <blockquote className="card trust-quote" key={t.name}>

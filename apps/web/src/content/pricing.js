@@ -1,41 +1,24 @@
-/** Display-only catalog; checkout totals follow Dodo + selected discounts. */
+/**
+ * Display-only catalog. These amounts MUST match the prices of the Dodo products configured for checkout
+ * (see functions/affiliate/dodoProducts.js). No promotional offer is currently running.
+ */
 export const PRICING = {
   monthly: {
     id: "monthly",
     label: "Monthly",
-    listUsd: 49,
-    promoPercent: 50,
-    autoRenewExtraPercent: 5,
+    priceUsd: 49,
     interval: "month",
-    blurb: "Recurring monthly. One subscription, every supported platform.",
+    blurb: "Billed monthly. One subscription for TradingView and Delta Exchange.",
   },
   yearly: {
     id: "yearly",
     label: "Yearly",
-    listUsd: 499,
-    promoPercent: 50,
-    autoRenewExtraPercent: 5,
+    priceUsd: 499,
     interval: "year",
-    blurb: "Recurring yearly. Billed once per year; renews automatically unless you cancel.",
+    blurb: "Billed once a year. One subscription for TradingView and Delta Exchange.",
   },
 };
 
-export function priceAfterPromo(listUsd, promoPercent) {
-  return Math.round(listUsd * (1 - promoPercent / 100) * 100) / 100;
-}
-
-export function priceWithAutoRenew(baseAfterPromo, autoPercent) {
-  return Math.round(baseAfterPromo * (1 - autoPercent / 100) * 100) / 100;
-}
-
 export function formatUsd(amount) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
-}
-
-export function planTotals(planKey, autoRenew) {
-  const plan = PRICING[planKey];
-  if (!plan) return null;
-  const afterPromo = priceAfterPromo(plan.listUsd, plan.promoPercent);
-  const total = autoRenew ? priceWithAutoRenew(afterPromo, plan.autoRenewExtraPercent) : afterPromo;
-  return { listUsd: plan.listUsd, afterPromo, total, autoRenew, plan };
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 }).format(amount);
 }

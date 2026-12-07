@@ -10,12 +10,12 @@ export function ReelPage() {
       <section className="reel">
         <div className="w">
           <h1>What Flipur is, and why it exists.</h1>
-          <p className="sub">The reel shows the problem, how a flip works, and why we built it.</p>
+          <p className="sub">The reel shows the problem, how Flipur works, and why we built it.</p>
           <ProductReel />
           <InstagramFollow />
         </div>
       </section>
-      <FreeTrialCta title="Ready to flip your execution?" />
+      <FreeTrialCta title="Ready to try Flipur?" />
     </main>
   );
 }

@@ -1,7 +1,6 @@
-# Flipur.trade — public marketing site
+# /affiliate/register is a public, indexable page (listed in the sitemap). Affiliate login, dashboard and
+# checkout-success are marked noindex in their HTML and intentionally NOT disallowed here, so crawlers can read the tag.
 User-agent: *
 Allow: /
-
-# Admin app is hosted separately (flipur admin target); no admin paths here.
 
 Sitemap: https://flipur.trade/sitemap.xml

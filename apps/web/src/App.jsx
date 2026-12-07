@@ -3,7 +3,7 @@ import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate 
 import { SEO, useSeo } from "./seo";
 import { Nav } from "./components/Nav";
 import { SupportChat } from "./components/SupportChat";
-import { FloatingSocialLinks } from "./components/FloatingSocialLinks";
+import { CookieConsent } from "./components/CookieConsent";
 import { Home } from "./components/Home";
 import { Footer } from "./components/Footer";
 import { Privacy, Terms } from "./components/Legal";
@@ -14,7 +14,12 @@ import { PlatformsPage } from "./pages/PlatformsPage";
 import { FaqPage } from "./pages/FaqPage";
 import { PricingPage } from "./pages/PricingPage";
 import { CheckoutSuccess } from "./components/CheckoutSuccess.jsx";
-import { AboutPage, BillingPage, SecurityPage, SupportPage } from "./pages/TrustPages.jsx";
+import { BillingPage, SecurityPage, SupportPage } from "./pages/TrustPages.jsx";
+import { AboutPage } from "./pages/AboutPage.jsx";
+import { FeedbackPage } from "./pages/FeedbackPage.jsx";
+import { TrialPage } from "./pages/TrialPage.jsx";
+import { ReviewsPage } from "./pages/ReviewsPage.jsx";
+import { MetaLandingPage, SearchLandingPage } from "./pages/AdLandingPage.jsx";
 import { captureReferralFromSearch } from "./lib/referral.js";
 import { captureAttributionFromSearch } from "./lib/attribution.js";
 
@@ -90,12 +95,17 @@ function Shell() {
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/reviews" element={<ReviewsPage />} />
+        <Route path="/feedback" element={<FeedbackPage />} />
+        <Route path="/trial" element={<TrialPage />} />
         <Route path="/security" element={<SecurityPage />} />
         <Route path="/billing" element={<BillingPage />} />
         <Route path="/refunds" element={<Navigate to="/billing" replace />} />
         <Route path="/support" element={<SupportPage />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/lp/meta" element={<MetaLandingPage />} />
+        <Route path="/lp/search" element={<SearchLandingPage />} />
         <Route path="/checkout/success" element={<CheckoutSuccess />} />
         <Route
           path="/affiliate/*"
@@ -109,7 +119,7 @@ function Shell() {
       </Routes>
       {!isAffiliate ? <Footer /> : null}
       {!isAffiliate ? <SupportChat /> : null}
-      {!isAffiliate ? <FloatingSocialLinks /> : null}
+      <CookieConsent />
     </>
   );
 }

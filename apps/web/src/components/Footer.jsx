@@ -1,5 +1,8 @@
 import { Link } from "react-router-dom";
 import { Logo } from "./Nav";
+import { COMPANY } from "../content/trust";
+import { SocialLinks } from "./SocialLinks";
+import { openConsentSettings } from "../lib/consent";
 
 export function Footer() {
   return (
@@ -7,25 +10,34 @@ export function Footer() {
       <div className="w">
         <Logo />
         <div className="fl">
-          <a href="https://www.instagram.com/flipurtrade" target="_blank" rel="noopener noreferrer">
-            Instagram
-          </a>
-          <Link to="/about">About</Link>
-          <Link to="/support">Support</Link>
-          <Link to="/reel">Reel</Link>
           <Link to="/how-it-works">How it works</Link>
           <Link to="/pricing">Pricing</Link>
-          <Link to="/faq">FAQ</Link>
-          <Link to="/security">Security</Link>
-          <Link to="/billing">Billing & cancellation</Link>
-          <Link to="/affiliate/register">Affiliates</Link>
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>
+          <Link to="/faq">FAQ</Link>
+          <Link to="/about">About &amp; mission</Link>
+          <Link to="/reviews">Reviews</Link>
+          <Link to="/security">Security</Link>
+          <Link to="/billing">Billing & cancellation</Link>
+          <Link to="/support">Support</Link>
+          <Link to="/feedback">Request Platform / Feedback</Link>
+          <Link to="/reel">Reel</Link>
+          <Link to="/affiliate/register">Affiliates</Link>
+          <button type="button" className="link-btn" onClick={openConsentSettings}>
+            Cookie settings
+          </button>
         </div>
+        <SocialLinks className="social-footer" />
         <p className="disc">
-          Trading involves substantial risk of loss. Flipur is a psychological software tool, not financial advice, and
-          is not affiliated with ProjectX, Delta Exchange, TradingView, Match-Trader, or any prop firm. Use at your own
-          risk.
+          Trading involves substantial risk of loss and is not suitable for everyone. Flipur is a software tool, not a
+          broker, and does not provide financial advice, signals, or portfolio management. It does not guarantee any
+          result. Flipur is not affiliated with, sponsored by, or endorsed by Delta Exchange, TradingView, or any
+          prop firm; those names are used only to describe compatibility. Flipur deliberately flips the Buy/Sell
+          button text and colours, so the button you click does the opposite of what it says. Use at your own risk.
+        </p>
+        <p className="disc">
+          &copy; {new Date().getFullYear()} {COMPANY.legalName}, {COMPANY.address}. GSTIN {COMPANY.gstin}. Flipur is a
+          brand of {COMPANY.legalName}. Contact: <a href={`mailto:${COMPANY.supportEmail}`}>{COMPANY.supportEmail}</a>.
         </p>
       </div>
     </footer>

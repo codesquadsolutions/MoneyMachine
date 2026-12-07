@@ -9,7 +9,6 @@ const sides = [
 const types = [
   { id: "limit", label: "Limit" },
   { id: "stop", label: "Stop" },
-  { id: "market", label: "Market" },
 ];
 
 export function FlipDemo() {
@@ -61,15 +60,15 @@ export function FlipDemo() {
           onChange={(event) => setPrice(event.target.value)}
         />
       </div>
-      <div className="flip" role="img" aria-label={`${orderLabel(side, type)} at ${shownPrice} becomes ${orderLabel(result.side, result.type)} at ${shownPrice}`}>
+      <div className="flip" role="img" aria-label={`The ${orderLabel(side, type)} button at ${shownPrice} places a ${orderLabel(result.side, result.type)} at ${shownPrice}`}>
         <div>
-          <small>You place</small>
+          <small>Button you click</small>
           <b className={side}>{orderLabel(side, type)}</b>
           <small>{shownPrice}</small>
         </div>
         <i aria-hidden="true">→</i>
         <div>
-          <small>Flipur sends</small>
+          <small>Order placed</small>
           <b className={result.side}>{orderLabel(result.side, result.type)}</b>
           <small>{shownPrice}</small>
         </div>

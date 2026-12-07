@@ -1,121 +1,16 @@
 import { useEffect } from "react";
+import {
+  SEO,
+  SITE_URL,
+  SITE_NAME,
+  DEFAULT_OG_IMAGE,
+  ROBOTS_INDEX,
+  ORG_JSON_LD,
+  WEBSITE_JSON_LD,
+  buildSoftwareApplicationJsonLd,
+} from "./seo-data.js";
 
-export const SITE_URL = "https://flipur.trade";
-export const SITE_NAME = "Flipur";
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/og.png`;
-
-export const SEO = {
-  home: {
-    title: "Flipur.trade – Psychological trading software. Fix the click, not the chart.",
-    description:
-      "Your analysis isn't wrong—your order placing is. Flipur flips side and type in Chrome before the order sends. Five free flips, then Pro. ProjectX, Delta Exchange, TradingView, Match-Trader. Execution psychology, not financial advice.",
-  },
-  privacy: {
-    title: "Privacy Policy – Flipur.trade",
-    description:
-      "How Flipur.trade handles checkout, affiliate interest, partner accounts, the Chrome extension, and support chat. Updated November 2026.",
-  },
-  terms: {
-    title: "Terms of Service – Flipur.trade",
-    description:
-      "Terms for the Flipur Chrome extension and flipur.trade: psychological trading software, subscriptions, partners, not a broker or financial advice.",
-  },
-  security: {
-    title: "Security & data – Flipur Chrome extension",
-    description: "How Flipur handles order data in the browser, logging, payments, and what we do not access.",
-  },
-  billing: {
-    title: "Billing & cancellation – Flipur Pro",
-    description:
-      "How Flipur Pro subscriptions work with Dodo Payments and how to turn off auto-renew so you are not charged again.",
-  },
-  about: {
-    title: "About Flipur – Trading psychology in Chrome",
-    description: "Why Flipur exists, who operates it, and how to contact the team.",
-  },
-  support: {
-    title: "Support – Flipur.trade",
-    description: "Install help, Pro activation, billing, and prop firm guidance for Flipur users.",
-  },
-  checkoutSuccess: {
-    title: "Subscription received – Flipur",
-    description: "Next steps after Flipur Pro checkout: extension unlock, support, and billing.",
-  },
-  notFound: {
-    title: "Page not found – Flipur.trade",
-    description: "This page is not on Flipur.trade. Return to the Flipur Chrome extension site for traders.",
-  },
-  reel: {
-    title: "What Flipur is – Product reel | Flipur.trade",
-    description:
-      "Watch how Flipur flips trader execution in the browser: the problem, the flip, and why we built a Chrome extension for trading psychology and order placement.",
-  },
-  features: {
-    title: "Features – Instant order flip for traders | Flipur.trade",
-    description:
-      "Flipur features: instant side and order-type flip, exact limit/stop levels, mirrored brackets, console transparency, and Chrome-native execution on web trading platforms.",
-  },
-  howItWorks: {
-    title: "How Flipur works – Flip rules & demo | Flipur.trade",
-    description:
-      "Three steps to use Flipur, buy/sell limit and stop flip rules, and an interactive demo. Flip orders before they leave your browser on supported platforms.",
-  },
-  platforms: {
-    title: "Supported platforms – One Flipur subscription | Flipur.trade",
-    description:
-      "Flipur works on ProjectX, Delta Exchange, TradingView, and Match-Trader with one subscription. Flip orders on every platform your account is connected to.",
-  },
-  faq: {
-    title: "FAQ – Flipur Chrome extension | Flipur.trade",
-    description:
-      "Answers about installing Flipur, prop firm rules, supported browsers and platforms, performance, and unrecognized orders.",
-  },
-  pricing: {
-    title: "Pricing – Monthly & yearly subscription | Flipur.trade",
-    description:
-      "Flipur pricing: $49/mo or $499/yr list, 50% launch discount, plus 5% off when you opt in to auto-renew. One subscription for ProjectX, Delta Exchange, TradingView, and Match-Trader.",
-  },
-};
-
-const ORG_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Flipur",
-  url: SITE_URL,
-  logo: `${SITE_URL}/logo.png`,
-  sameAs: ["https://www.instagram.com/flipurtrade"],
-  description:
-    "Flipur builds browser tools that help traders flip order side and type on web trading platforms.",
-};
-
-const WEBSITE_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "Flipur.trade",
-  url: SITE_URL,
-  publisher: { "@type": "Organization", name: "Flipur" },
-  inLanguage: "en",
-};
-
-export function buildSoftwareApplicationJsonLd() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "Flipur",
-    applicationCategory: "BrowserApplication",
-    operatingSystem: "Chrome",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-      description: "Five free order flips; paid Pro subscription after trial.",
-    },
-    description:
-      "Psychological trading software for execution: flips order side and type in Chrome before the request is sent. Try five flips free.",
-    url: SITE_URL,
-    image: DEFAULT_OG_IMAGE,
-  };
-}
+export { SEO, SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, buildSoftwareApplicationJsonLd };
 
 export function buildFaqPageJsonLd(faqPairs) {
   return {
@@ -125,6 +20,24 @@ export function buildFaqPageJsonLd(faqPairs) {
       "@type": "Question",
       name: question,
       acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
+}
+
+/** HowTo schema for /how-it-works — steps: [{ title, body }] */
+export function buildHowToJsonLd(steps, { name, description } = {}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: name || "How Flipur works",
+    description:
+      description ||
+      "Flipur works on the user interface to give a different user experience. You still place every order yourself.",
+    step: steps.map((item, index) => ({
+      "@type": "HowToStep",
+      position: index + 1,
+      name: item.title,
+      text: item.body,
     })),
   };
 }
@@ -169,8 +82,9 @@ function setJsonLdScript(id, graphs) {
 }
 
 /**
- * Updates document title, meta description, canonical, Open Graph, Twitter, and optional JSON-LD.
- * Does not change visible page body content.
+ * Keeps title, description, canonical, Open Graph, and Twitter tags in sync during client-side navigation.
+ * The production build already ships the same values as static HTML per route (see vite-route-meta.js),
+ * so crawlers and ad reviewers see them before JavaScript runs.
  */
 export function useSeo({ title, description, path = "/", jsonLd, robots }) {
   useEffect(() => {
@@ -180,7 +94,7 @@ export function useSeo({ title, description, path = "/", jsonLd, robots }) {
     setMetaContent("name", "description", description);
     setCanonical(url);
 
-    setMetaContent("name", "robots", robots || "index, follow, max-image-preview:large");
+    setMetaContent("name", "robots", robots || ROBOTS_INDEX);
 
     setMetaContent("property", "og:site_name", SITE_NAME);
     setMetaContent("property", "og:locale", "en_US");
@@ -195,6 +109,8 @@ export function useSeo({ title, description, path = "/", jsonLd, robots }) {
     setMetaContent("name", "twitter:description", description);
     setMetaContent("name", "twitter:image", DEFAULT_OG_IMAGE);
 
+    // The static HTML ships its own JSON-LD; replace it with the per-page graph to avoid duplicates.
+    document.getElementById("flipur-static-jsonld")?.remove();
     const graphs = [ORG_JSON_LD, WEBSITE_JSON_LD, ...(jsonLd || [])];
     setJsonLdScript("flipur-page-jsonld", graphs);
 

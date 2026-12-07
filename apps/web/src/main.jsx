@@ -2,9 +2,10 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles.css";
-import { initAnalytics } from "./lib/analytics";
+import { initConsent } from "./lib/consent";
 
-initAnalytics();
+// Tracking and ad-measurement scripts load only after the visitor accepts (see lib/consent.js).
+initConsent();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

@@ -1,57 +1,53 @@
 import { useEffect } from "react";
 
-const SCRIPT_ID = "flipur-support-chat-sdk";
+/**
+ * Support chat powered by QFA (apps/chatbot-engine).
+ *
+ * The widget is only loaded when both env vars are set, so nothing broken is shown before the engine is deployed:
+ *   VITE_CHATBOT_API_BASE  e.g. https://chat.flipur.trade  (where apps/chatbot-engine is hosted)
+ *   VITE_CHATBOT_BOT_ID    the bot id configured on the chatbot server (BOT_ID, default flipur-support)
+ * Optional: VITE_CHATBOT_SDK_URL to override `${VITE_CHATBOT_API_BASE}/widget/sdk.js`.
+ */
+const API_BASE = (import.meta.env.VITE_CHATBOT_API_BASE || "").trim().replace(/\/$/, "");
+const BOT_ID = (import.meta.env.VITE_CHATBOT_BOT_ID || "").trim();
+const SDK_URL = (import.meta.env.VITE_CHATBOT_SDK_URL || (API_BASE ? `${API_BASE}/widget/sdk.js` : "")).trim();
 
-const WEBHOOK_URL =
-  import.meta.env.VITE_SUPPORT_CHAT_WEBHOOK_URL ||
-  "https://n8n.codesquadsolutions.com/webhook/54827097-2aa9-4332-bf43-323b29c99b75/chat";
-
-const SDK_URL =
-  import.meta.env.VITE_SUPPORT_CHAT_SDK_URL || "/support-widget/engine-sdk.js";
+const SCRIPT_ID = "flipur-chatbot-sdk";
+const HOST_ID = "chat-widget-host";
 
 export function SupportChat() {
   useEffect(() => {
-    if (window.__chatWidgetLoaded || document.getElementById("chat-widget-host")) {
-      return undefined;
+    if (!API_BASE || !BOT_ID || !SDK_URL) return undefined;
+
+    // The SDK is a singleton (it guards against double-loading), so load it once and just show/hide the host.
+    const existingHost = document.getElementById(HOST_ID);
+    if (existingHost) existingHost.style.display = "";
+
+    if (!document.getElementById(SCRIPT_ID)) {
+      const script = document.createElement("script");
+      script.id = SCRIPT_ID;
+      script.src = SDK_URL;
+      script.async = true;
+      script.setAttribute("data-bot-id", BOT_ID);
+      script.setAttribute("data-api-base", API_BASE);
+      script.setAttribute("data-title", "Flipur Support");
+      script.setAttribute("data-color", "#38ff3c");
+      script.setAttribute("data-on-color", "#031a12");
+      script.setAttribute("data-powered-by", "QFA");
+      script.setAttribute(
+        "data-greeting",
+        "Hi! Ask about installing Flipur, pricing, supported platforms, or billing.",
+      );
+      script.setAttribute(
+        "data-disclaimer",
+        "AI-generated answers may contain mistakes. Flipur is a software tool, not financial advice.",
+      );
+      document.body.appendChild(script);
     }
 
-    let script = document.getElementById(SCRIPT_ID);
-    if (script) script.remove();
-
-    script = document.createElement("script");
-    script.id = SCRIPT_ID;
-    script.src = SDK_URL;
-    script.defer = true;
-    script.setAttribute("data-webhook", WEBHOOK_URL);
-    script.setAttribute("data-bot-id", "n8n-flipur");
-    script.setAttribute("data-title", "Flipur Support");
-    script.setAttribute("data-color", "#00f59b");
-    script.setAttribute(
-      "data-greeting",
-      "Hey — ask about install, Pro, billing, or supported platforms.",
-    );
-    script.setAttribute(
-      "data-suggestions",
-      [
-        "Pricing:How much does Flipur Pro cost?",
-        "Install:How do I install Flipur?",
-        "Platforms:Which platforms does Flipur support?",
-        "Free trial:How many free flips do I get with Flipur?",
-      ].join("|"),
-    );
-    script.addEventListener("load", () => {
-      console.info("[Flipur] Support chat widget loaded.", {
-        sdk: SDK_URL,
-        webhook: WEBHOOK_URL,
-      });
-    });
-    script.addEventListener("error", () => {
-      console.error("[Flipur] Support chat widget failed to load.", SDK_URL);
-    });
-    document.body.appendChild(script);
-
     return () => {
-      document.getElementById(SCRIPT_ID)?.remove();
+      const host = document.getElementById(HOST_ID);
+      if (host) host.style.display = "none";
     };
   }, []);
 
