@@ -24,6 +24,8 @@ const defaultOrigins = [
   "https://flipur.trade",
   "https://www.flipur.trade",
   "https://admin.flipur.trade",
+  "https://flipur-trade.web.app",
+  "https://flipur-trade-admin.web.app",
   "https://money-machine-247.web.app",
   "https://money-machine-247-admin.web.app",
 ];

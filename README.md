@@ -8,7 +8,7 @@ Marketing site, admin CRM/affiliates, and VPS API for **Flipur** — Chrome exte
 
 | Piece | Where |
 |-------|--------|
-| `apps/web` | Public site → Firebase Hosting (`money-machine-247`) |
+| `apps/web` | Public site → Firebase Hosting (`flipur-trade`) |
 | `apps/admin` | CRM + affiliates → Firebase Hosting admin target |
 | `api` | Express + **Postgres** on VPS (**Docker** `flipur-api` + Traefik → `api.flipur.trade`) |
 | `functions/` | Legacy Cloud Functions — **not** used for go-live |

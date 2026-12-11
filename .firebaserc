@@ -1,15 +1,15 @@
 {
   "projects": {
-    "default": "money-machine-247"
+    "default": "flipur-trade"
   },
   "targets": {
-    "money-machine-247": {
+    "flipur-trade": {
       "hosting": {
         "web": [
-          "money-machine-247"
+          "flipur-trade"
         ],
         "admin": [
-          "money-machine-247-admin"
+          "flipur-trade-admin"
         ]
       }
     }

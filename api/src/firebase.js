@@ -1,8 +1,6 @@
 import fs from "node:fs";
 import { initializeApp, cert, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { getFirestore } from "firebase-admin/firestore";
-
 function loadCredential() {
   const inline = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
   if (inline) {
@@ -18,7 +16,7 @@ function loadCredential() {
 export function initFirebase() {
   if (getApps().length) return;
   const credential = loadCredential();
-  const projectId = process.env.FIREBASE_PROJECT_ID || process.env.GCLOUD_PROJECT || "money-machine-247";
+  const projectId = process.env.FIREBASE_PROJECT_ID || process.env.GCLOUD_PROJECT || "flipur-trade";
   if (credential) {
     initializeApp({ credential, projectId });
   } else {
@@ -27,4 +25,4 @@ export function initFirebase() {
   }
 }
 
-export { getAuth, getFirestore };
+export { getAuth };

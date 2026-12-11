@@ -17,9 +17,9 @@ const cliClientSecret = "j9iVZfS8kkCEFUPaAeJV0sAi";
 function projectId() {
   try {
     const rc = JSON.parse(fs.readFileSync(path.join(repoRoot, ".firebaserc"), "utf8"));
-    return rc.projects?.default || "money-machine-247";
+    return rc.projects?.default || "flipur-trade";
   } catch {
-    return "money-machine-247";
+    return "flipur-trade";
   }
 }
 

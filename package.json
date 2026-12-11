@@ -12,7 +12,6 @@
     "build:admin": "npm --prefix apps/admin run build",
     "build": "npm run build:web && npm run build:admin",
     "deploy:web": "npm run build:web && npx firebase-tools deploy --only hosting:web",
-    "deploy:admin": "npm run build:admin && npx firebase-tools deploy --only hosting:admin",
-    "deploy:firestore": "npx firebase-tools deploy --only firestore:rules,firestore:indexes"
+    "deploy:admin": "npm run build:admin && npx firebase-tools deploy --only hosting:admin"
   }
 }

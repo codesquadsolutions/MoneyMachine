@@ -1,6 +1,5 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
 import { getFunctions } from "firebase/functions";
 
 const config = {
@@ -15,12 +14,10 @@ const config = {
 export const firebaseReady = Boolean(config.apiKey && config.projectId && config.appId);
 
 export let auth = null;
-export let db = null;
 export let functions = null;
 
 if (firebaseReady) {
   const app = initializeApp(config);
   auth = getAuth(app);
-  db = getFirestore(app);
   functions = getFunctions(app, "us-central1");
 }

@@ -1,7 +1,5 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
-
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -14,13 +12,11 @@ const config = {
 export const firebaseReady = Boolean(config.apiKey && config.projectId && config.appId);
 
 export let auth = null;
-export let db = null;
 export let googleProvider = null;
 
 if (firebaseReady) {
   const app = initializeApp(config);
   auth = getAuth(app);
-  db = getFirestore(app);
   googleProvider = new GoogleAuthProvider();
   googleProvider.setCustomParameters({ prompt: "select_account" });
 }
