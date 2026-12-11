@@ -228,6 +228,26 @@ export async function migrate() {
 
     CREATE INDEX IF NOT EXISTS crm_activities_lead_idx ON crm_activities (lead_id, created_at DESC);
 
+    CREATE TABLE IF NOT EXISTS feedback (
+      id TEXT PRIMARY KEY,
+      category TEXT NOT NULL DEFAULT 'platform_request',
+      platform_name TEXT NOT NULL DEFAULT '',
+      message TEXT NOT NULL DEFAULT '',
+      contact TEXT NOT NULL DEFAULT '',
+      source TEXT NOT NULL DEFAULT 'website',
+      status TEXT NOT NULL DEFAULT 'new',
+      admin_note TEXT NOT NULL DEFAULT '',
+      page_url TEXT NOT NULL DEFAULT '',
+      user_agent TEXT NOT NULL DEFAULT '',
+      ip TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS feedback_created_idx ON feedback (created_at DESC);
+    CREATE INDEX IF NOT EXISTS feedback_status_idx ON feedback (status);
+    CREATE INDEX IF NOT EXISTS feedback_category_idx ON feedback (category);
+
     CREATE TABLE IF NOT EXISTS crm_campaigns (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,

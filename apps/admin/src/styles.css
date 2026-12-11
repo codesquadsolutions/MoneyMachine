@@ -615,6 +615,17 @@ th { color: var(--m); font-size: 12px; letter-spacing: 0.08em; text-transform: u
 tr:last-child td { border: 0; }
 .tw { overflow-x: auto; }
 
+.stats.feedback-cats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.stats.pair.feedback-status { grid-template-columns: repeat(3, minmax(0, 180px)); }
+.fb-back { color: var(--m); font-size: 14px; font-weight: 700; text-decoration: none; display: inline-block; margin-bottom: 6px; }
+.fb-back:hover { color: var(--g); }
+.fb-detail { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+.fb-card { padding: 20px; display: grid; gap: 16px; }
+.fb-field { display: grid; gap: 6px; }
+.fb-field > span { color: var(--m); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+.fb-field > div { overflow-wrap: anywhere; }
+.fb-message { white-space: pre-wrap; line-height: 1.55; }
+
 .admin-links { display: flex; gap: 12px; align-items: center; margin-left: auto; margin-right: 12px; }
 .admin-links a { color: var(--m); font-weight: 700; font-size: 14px; text-decoration: none; }
 .admin-links a.on, .admin-links a:hover { color: var(--g); }
@@ -723,6 +734,8 @@ tr:last-child td { border: 0; }
   .logo { font-size: 15px; }
   .stats, .stats.pair { grid-template-columns: 1fr 1fr; }
   .stats.pair { max-width: none; }
+  .stats.feedback-cats, .stats.pair.feedback-status { grid-template-columns: 1fr 1fr; }
+  .fb-detail { grid-template-columns: 1fr; }
   .stat { padding: 12px; }
   .stat b, .kpi b { font-size: 22px; }
   .tools { display: grid; grid-template-columns: 1fr; }

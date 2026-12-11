@@ -131,6 +131,25 @@ export async function removeWaitlistPerson(id) {
   return body.people || [];
 }
 
+export async function loadFeedback() {
+  const body = await crmRequest("feedbackList");
+  return body.feedback || [];
+}
+
+export async function getFeedbackItem(id) {
+  const body = await crmRequest("feedbackGet", { id });
+  return body.feedback;
+}
+
+export async function updateFeedbackItem(id, fields) {
+  const body = await crmRequest("feedbackUpdate", { id, fields });
+  return body.feedback;
+}
+
+export async function removeFeedbackItem(id) {
+  return crmRequest("feedbackRemove", { id });
+}
+
 export async function syncCrm() {
   return crmRequest("sync");
 }

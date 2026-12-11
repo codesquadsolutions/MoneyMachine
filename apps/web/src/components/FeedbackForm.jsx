@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FEEDBACK_CATEGORIES, submitFeedback } from "../lib/feedbackApi";
 
 const EMPTY = { platformName: "", message: "", contact: "", hp: "" };
@@ -10,6 +10,11 @@ export function FeedbackForm({ initialCategory = "platform_request" }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(null);
+  const sentRef = useRef(null);
+
+  useEffect(() => {
+    if (sent) sentRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [sent]);
 
   const current = FEEDBACK_CATEGORIES.find((item) => item.id === category) || FEEDBACK_CATEGORIES[0];
   const isPlatform = category === "platform_request";
@@ -47,11 +52,11 @@ export function FeedbackForm({ initialCategory = "platform_request" }) {
 
   if (sent) {
     return (
-      <div className="card fb-form fb-sent" role="status">
+      <div className="card fb-form fb-sent" role="status" ref={sentRef}>
         <div className="fb-tick" aria-hidden="true">
           &#10003;
         </div>
-        <h2>Thank you!</h2>
+        <h2>Thank you! Your message was sent.</h2>
         <p className="lead sm">
           {sent.category === "platform_request" && sent.platformName
             ? `Noted: ${sent.platformName}. We read every request and use them to decide where to build next.`

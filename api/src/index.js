@@ -5,6 +5,7 @@ import { migrate } from "./db.js";
 import { handleAffiliateAdmin } from "./lib/affiliateAdminService.js";
 import { handleCrmIngest } from "./lib/crmIngest.js";
 import { handleCrmAdmin, handleWaitlistJoin, handleWaitlistStatus } from "./lib/crmService.js";
+import { handleFeedbackSubmit } from "./lib/feedbackService.js";
 import affiliateRoutes from "./routes/affiliate.js";
 import webhookRoutes from "./routes/webhook.js";
 import { sendError } from "./lib/httpError.js";
@@ -52,6 +53,7 @@ app.post("/api/crm", handleCrmAdmin);
 app.post("/api/crm/ingest", handleCrmIngest);
 app.post("/api/waitlist/join", handleWaitlistJoin);
 app.post("/api/waitlist/status", handleWaitlistStatus);
+app.post("/api/feedback", handleFeedbackSubmit);
 
 app.use((err, _req, res, _next) => {
   console.error(err);

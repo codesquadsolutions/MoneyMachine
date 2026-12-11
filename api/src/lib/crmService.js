@@ -1,5 +1,6 @@
 import { query, newId } from "../db.js";
 import { requireAdmin, verifyAdminPassword, signAdminToken, adminUser } from "../authTokens.js";
+import { getFeedback, listFeedback, removeFeedback, updateFeedback } from "./feedbackService.js";
 
 function iso(value) {
   if (!value) return "";
@@ -624,6 +625,30 @@ export async function handleCrmAdmin(req, res) {
       }
       await query(`DELETE FROM waitlist WHERE id = $1`, [id]);
       res.json({ people: await listWaitlist() });
+      return;
+    }
+    if (action === "feedbackList") {
+      res.json({ feedback: await listFeedback() });
+      return;
+    }
+    if (action === "feedbackGet" || action === "feedbackUpdate" || action === "feedbackRemove") {
+      const id = String(req.body?.id || "");
+      if (!id) {
+        res.status(400).json({ error: "id required." });
+        return;
+      }
+      if (action === "feedbackRemove") {
+        await removeFeedback(id);
+        res.json({ ok: true });
+        return;
+      }
+      const item =
+        action === "feedbackUpdate" ? await updateFeedback(id, req.body?.fields || {}) : await getFeedback(id);
+      if (!item) {
+        res.status(404).json({ error: "Feedback not found." });
+        return;
+      }
+      res.json({ feedback: item });
       return;
     }
     if (action === "sync") {

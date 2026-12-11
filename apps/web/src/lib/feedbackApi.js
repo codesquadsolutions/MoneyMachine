@@ -1,8 +1,7 @@
-// Public endpoint shared with the Chrome extension (functions/feedback.js -> submitFeedback).
-const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID || "flipur-404bd";
+const API_BASE = (import.meta.env.VITE_API_BASE || "http://localhost:8080").replace(/\/$/, "");
 
-export const FEEDBACK_API_URL =
-  import.meta.env.VITE_FEEDBACK_API_URL || `https://us-central1-${projectId}.cloudfunctions.net/submitFeedback`;
+// Stored in Postgres and listed under Feedback in the admin panel.
+export const FEEDBACK_API_URL = import.meta.env.VITE_FEEDBACK_API_URL || `${API_BASE}/api/feedback`;
 
 export const FEEDBACK_CATEGORIES = [
   {
@@ -35,7 +34,7 @@ export async function submitFeedback(payload) {
     response = await fetch(FEEDBACK_API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...payload, source: "website" }),
+      body: JSON.stringify({ ...payload, source: "website", pageUrl: window.location.href }),
     });
   } catch {
     throw new Error("Network error. Check your connection and try again.");

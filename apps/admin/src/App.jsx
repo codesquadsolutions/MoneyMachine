@@ -9,6 +9,8 @@ import { CrmLeads } from "./crm/CrmLeads.jsx";
 import { CrmFunnel } from "./crm/CrmFunnel.jsx";
 import { CrmCampaigns } from "./crm/CrmCampaigns.jsx";
 import { WaitlistPage } from "./crm/WaitlistPage.jsx";
+import { FeedbackPage } from "./crm/FeedbackPage.jsx";
+import { FeedbackDetail } from "./crm/FeedbackDetail.jsx";
 import { auth, firebaseReady } from "./firebase";
 
 const adminEmail = "admin@flipur.trade";
@@ -151,6 +153,8 @@ function LocalAdmin() {
       >
         <Route path="/" element={<LocalCrmHome people={people} />} />
         <Route path="/waitlist" element={<WaitlistPage />} />
+        <Route path="/feedback" element={<FeedbackPage />} />
+        <Route path="/feedback/:id" element={<FeedbackDetail />} />
         <Route path="/leads" element={<LocalCrmHome people={people} />} />
         <Route path="/funnel" element={<LocalCrmHome people={people} />} />
         <Route path="/campaigns" element={<LocalCrmHome people={people} />} />
@@ -214,6 +218,8 @@ function FirebaseAdmin() {
           <Route path="/funnel" element={<CrmFunnel />} />
           <Route path="/campaigns" element={<CrmCampaigns />} />
           <Route path="/waitlist" element={<WaitlistPage />} />
+          <Route path="/feedback" element={<FeedbackPage />} />
+          <Route path="/feedback/:id" element={<FeedbackDetail />} />
           <Route path="/affiliate-master" element={<AffiliateMaster embedded />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
