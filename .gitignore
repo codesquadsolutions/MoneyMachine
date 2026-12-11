@@ -75,6 +75,13 @@ data/waitlist.json
 .local/
 functions/.env
 functions/.env.*
+!functions/.env.example
+apps/chatbot-engine/.env
+apps/chatbot-engine/.cache/
+.cache/
+TRIAL_SIGNING_KEY*
+**/TRIAL_SIGNING_KEY*
+*.private.txt
 api/.env
 api/serviceAccount.json
 **/serviceAccount*.json

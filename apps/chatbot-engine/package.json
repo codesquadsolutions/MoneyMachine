@@ -1,0 +1,22 @@
+{
+  "name": "qfa-chatbot-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Single-bot support chatbot (Gemini + local knowledge base), no database. Powered by QFA.",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --env-file-if-exists=.env index.js",
+    "sync:kb": "node scripts/sync-kb.mjs",
+    "test": "node --test tests/kb.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.4.0"
+  }
+}

@@ -20,6 +20,7 @@ import { FeedbackPage } from "./pages/FeedbackPage.jsx";
 import { TrialPage } from "./pages/TrialPage.jsx";
 import { ReviewsPage } from "./pages/ReviewsPage.jsx";
 import { MetaLandingPage, SearchLandingPage } from "./pages/AdLandingPage.jsx";
+import { DemoPage } from "./pages/DemoPage.jsx";
 import { captureReferralFromSearch } from "./lib/referral.js";
 import { captureAttributionFromSearch } from "./lib/attribution.js";
 
@@ -91,6 +92,7 @@ function Shell() {
         <Route path="/reel" element={<ReelPage />} />
         <Route path="/features" element={<FeaturesPage />} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
+        <Route path="/demo" element={<DemoPage />} />
         <Route path="/platforms" element={<PlatformsPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/pricing" element={<PricingPage />} />

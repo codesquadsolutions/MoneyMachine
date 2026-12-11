@@ -101,6 +101,10 @@ export function TrialPage() {
               Continue with Google so we can give each person one trial. No card needed. You get a trial code to paste
               into the Flipur extension.
             </p>
+            <p className="muted sm">
+              <strong>Bought Flipur Pro on Whop?</strong> You don&rsquo;t need this trial. Open the Flipur extension,
+              choose &ldquo;Whop marketplace&rdquo;, paste the license key from your Whop order and press Activate.
+            </p>
             <button className="btn p" type="button" disabled={busy} onClick={start}>
               {busy ? "Working…" : "Continue with Google"}
             </button>

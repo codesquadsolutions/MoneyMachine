@@ -11,7 +11,8 @@ Marketing site, admin CRM/affiliates, and VPS API for **Flipur** — Chrome exte
 | `apps/web` | Public site → Firebase Hosting (`flipur-trade`) |
 | `apps/admin` | CRM + affiliates → Firebase Hosting admin target |
 | `api` | Express + **Postgres** on VPS (**Docker** `flipur-api` + Traefik → `api.flipur.trade`) |
-| `functions/` | Legacy Cloud Functions — **not** used for go-live |
+| `apps/chatbot-engine` | Support chatbot (Gemini) → Docker `flipur-chat` on the VPS → `chat.flipur.trade` |
+| `functions/` | Only `startTrial` (free-trial codes) → `npm run deploy:trial` |
 
 Full diagram and URL map: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 

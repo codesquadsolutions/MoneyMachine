@@ -16,7 +16,8 @@ Chrome extension marketing + monetization stack: site, admin CRM/affiliates, Exp
 | API | https://api.flipur.trade |
 | API health | https://api.flipur.trade/health → `{"ok":true,"service":"flipur-api","db":"postgres"}` |
 | Dodo webhook | `https://api.flipur.trade/api/webhooks/dodo` |
-| Support chat | n8n webhook (see `SupportChat.jsx` / [flipur-n8n-knowledge-base.md](./flipur-n8n-knowledge-base.md)) |
+| Support chat | https://chat.flipur.trade (`apps/chatbot-engine`, Gemini; see [CHATBOT_ENGINE_SETUP.md](./CHATBOT_ENGINE_SETUP.md)) |
+| Free trial | Firebase callable `startTrial` (`functions/trial.js`, project `flipur-trade`) |
 
 ## Stack
 
@@ -42,7 +43,8 @@ VPS (Hostinger srv1178699)
 | Auth (API) | Admin + affiliate JWT (`ADMIN_PASSWORD` / bcrypt) | See `api/src/authTokens.js` |
 | Data | **Postgres on VPS** | Waitlist, CRM, affiliates, webhook dedup |
 | Payments | Dodo Checkout Sessions + signed webhooks | Secrets in `api/.env` on VPS |
-| Support | n8n Chat Trigger + `engine-sdk.js` | Not BotPenguin / not Render for production |
+| Support | `apps/chatbot-engine` (Gemini) as Docker service `flipur-chat` on the VPS | KB from `docs/`, `npm run sync:chatbot-kb` |
+| Trial | Cloud Function `startTrial` + Firestore `trials` | Only Cloud Function in use; `npm run deploy:trial` |
 
 ## Repo layout
 
@@ -51,7 +53,8 @@ VPS (Hostinger srv1178699)
 | `apps/web` | Marketing site, pricing, affiliate portal |
 | `apps/admin` | CRM + affiliate master |
 | `api` | **Production backend** (Express + Postgres) |
-| `functions/` | **Legacy** Cloud Functions — do **not** deploy for Flipur go-live |
+| `apps/chatbot-engine` | Support chatbot server (Gemini), served at chat.flipur.trade |
+| `functions/` | `startTrial` only (free-trial codes). Everything else is in `api/` |
 | `docs/` | Ops + KB |
 | `scripts/` | Local Dodo secret helpers (historical; live keys live on VPS `api/.env`) |
 

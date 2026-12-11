@@ -11,6 +11,7 @@ export function Footer() {
         <Logo />
         <div className="fl">
           <Link to="/how-it-works">How it works</Link>
+          <Link to="/demo">Interactive demo</Link>
           <Link to="/pricing">Pricing</Link>
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>

@@ -62,6 +62,12 @@ export const SEO = {
     description:
       "Quantum Financial Analyst builds Flipur: analytical and execution-perspective software for traders. Read who we are, our mission, and our vision.",
   },
+  demo: {
+    path: "/demo",
+    title: "Interactive Demo – Try Flipur on a Simulated Chart | Flipur",
+    description:
+      "Right-click a simulated chart and see how Flipur flips the Buy and Sell controls: Buy Limit places a Sell Stop at the same price. No account, no real orders. Not financial advice.",
+  },
   reviews: {
     path: "/reviews",
     title: "Reviews & Credibility | Flipur",
