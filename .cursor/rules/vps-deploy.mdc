@@ -1,0 +1,29 @@
+---
+description: How the user deploys the Flipur API to the VPS (browser terminal, Docker)
+alwaysApply: true
+---
+
+# VPS deploy commands
+
+The user runs VPS commands in the **Hostinger VPS browser terminal**, already logged in as root.
+
+When giving backend deploy commands:
+- Do **not** include `ssh`, `scp`, or PowerShell steps for the VPS part.
+- Give plain bash, ready to paste, using `git pull` to get code (user pushes from PC first).
+- Flipur API is Docker Compose service `flipur-api` (not pm2). Never run a bare `docker compose up`.
+
+Standard redeploy:
+
+```bash
+cd /var/www/flipur && git pull && git log --oneline -2
+cd /root && docker compose restart flipur-api
+sleep 10
+docker compose logs --tail=30 flipur-api
+docker compose port flipur-api 8082
+curl -sS https://api.flipur.trade/health
+```
+
+- Before giving VPS commands, check locally that the work is committed and pushed (`git status -sb` not "ahead"); otherwise give the push commands first.
+- Don't hardcode host port 32780 for health checks; it may be Docker-assigned. Use the public URL or `docker compose port flipur-api 8082`.
+
+If `api/package.json` changed, use `docker compose up -d --force-recreate flipur-api` instead of `restart`.

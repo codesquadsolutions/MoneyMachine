@@ -66,6 +66,8 @@ curl -sS http://127.0.0.1:32780/health
 curl -sS https://api.flipur.trade/health
 ```
 
+DB schema changes need no separate step: `migrate()` in `api/src/db.js` runs on every API start (`CREATE TABLE / ADD COLUMN IF NOT EXISTS`), so the restart above applies new tables. Verify with `sudo -u postgres psql -d flipur -c '\dt'`.
+
 If you copy files from Windows instead of `git pull`:
 
 ```powershell
