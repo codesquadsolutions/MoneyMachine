@@ -18,7 +18,7 @@ export const metaLanding = {
   headline: "Pause the impulse click.",
   subhead: `Flipur works on the user interface to give a different user experience on TradingView and Delta Exchange, so the control you click places the opposite order. You still place every order yourself. Try it free for ${TRIAL_HOURS} hours.`,
   bullets: [
-    "Local Chrome extension — no broker passwords, no exchange API keys",
+    "Local Chrome extension: no broker passwords, no exchange API keys",
     "Built as a user-interface tool, not a trade copier or automation bot",
     "No guaranteed profits. Software tool only, not financial advice",
   ],
@@ -34,13 +34,13 @@ export const metaLanding = {
 
 export const searchLanding = {
   path: "/lp/search",
-  eyebrow: "Chrome extension · TradingView & Delta Exchange",
+  eyebrow: "Chrome extension for TradingView & Delta Exchange",
   headline: "Flipur: trading psychology software for order discipline.",
-  subhead: `Flipur works on the user interface to give a different user experience. On supported menus and tickets, Buy and Sell trade places at the price you chose. It never clicks or sends an order for you. ${TRIAL_HOURS}-hour free trial — no card, Google sign-in for one trial per person.`,
+  subhead: `Flipur works on the user interface to give a different user experience. On supported menus and tickets, Buy and Sell trade places at the price you chose. It never clicks or sends an order for you. ${TRIAL_HOURS}-hour free trial, no card, Google sign-in for one trial per person.`,
   bullets: [
     "Works in Google Chrome 111+ on TradingView and Delta Exchange",
     "Pro unlocks with a license key after checkout on flipur.trade/pricing",
-    "Cancel anytime in the Dodo customer portal — see Billing & cancellation",
+    "Cancel anytime in the Dodo customer portal (see Billing & cancellation)",
   ],
   primaryCta: "Add to Chrome for free",
   secondaryCta: { label: "View pricing", to: "/pricing" },

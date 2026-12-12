@@ -9,7 +9,6 @@ export function AboutPage() {
   return (
     <main>
       <div className="w legal about">
-        <span className="pill">About {COMPANY.name}</span>
         <h1 id="who">Who We Are</h1>
         <p>
           At {COMPANY.legalName}, we are a team of quantitative researchers, data scientists, and market analysts
@@ -76,8 +75,12 @@ export function AboutPage() {
         </ul>
         <p>
           Operated by <strong>{COMPANY.legalName}</strong>, {COMPANY.city}. Contact:{" "}
-          <a href={`mailto:${COMPANY.supportEmail}`}>{COMPANY.supportEmail}</a> · <Link to="/support">Support</Link> ·{" "}
-          <Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link>
+          <a href={`mailto:${COMPANY.supportEmail}`}>{COMPANY.supportEmail}</a>
+        </p>
+        <p className="link-row">
+          <Link to="/support">Support</Link>
+          <Link to="/terms">Terms</Link>
+          <Link to="/privacy">Privacy</Link>
         </p>
       </div>
       <FreeTrialCta title="Try Flipur for yourself." />

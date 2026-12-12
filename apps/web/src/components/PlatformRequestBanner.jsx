@@ -10,9 +10,6 @@ export function PlatformRequestBanner() {
             <strong>Want Flipur on your favorite web terminal?</strong>
             <span>Tell us where to build next</span>
           </span>
-          <span className="req-banner-go" aria-hidden="true">
-            &rarr;
-          </span>
         </Link>
       </div>
     </section>

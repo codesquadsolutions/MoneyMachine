@@ -16,7 +16,6 @@ export function DemoPage() {
     <main className="demo-page">
       <section className="demo-hero">
         <div className="w">
-          <span className="pill">Interactive demo · simulated chart</span>
           <h1>Try Flipur on a simulated chart</h1>
           <p className="lead">
             {HOW_IT_WORKS_LINE} Right-click the chart (tap on mobile), pick an order, and see which order is actually
@@ -73,9 +72,10 @@ export function DemoPage() {
               </ul>
             </article>
             <article className="card">
-              <h3>Markets can go either way</h3>
+              <h3>Same move, opposite result</h3>
               <p>
-                Try <b>Simulate bounce</b>: price returns to your idea and the flipped order loses. Flipur is a
+                Use <b>Simulate sweep down</b> or <b>sweep up</b>, then replay with Flipur OFF. The scripted path is the
+                same; Flipur ON shows the profit and Flipur OFF shows the loss on 1 NQ lot ($450). Flipur is a
                 user-interface tool, not a strategy, and it does not guarantee any result.
               </p>
             </article>

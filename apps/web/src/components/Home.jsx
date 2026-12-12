@@ -20,7 +20,7 @@ export function Home() {
         <div className="rv">
           <span className="pill">Trading psychology software for Chrome</span>
           <h1>
-            Good analysis takes hours. <em>Bad execution takes one impulse click.</em>
+            Good analysis takes hours. <span className="h1-line">Bad execution takes one impulse click.</span>
           </h1>
           <p className="lead">
             {WHAT_IT_DOES} Try it free for {TRIAL_HOURS} hours. Flipur does not guarantee any trading result.
@@ -103,7 +103,7 @@ export function Home() {
             </Link>
             <Link className="card home-link-card" to="/reviews">
               <h3>Reviews</h3>
-              <p>Permissioned customer quotes only — never invented ratings.</p>
+              <p>Permissioned customer quotes only, never invented ratings.</p>
             </Link>
             <Link className="card home-link-card" to="/privacy">
               <h3>Privacy</h3>

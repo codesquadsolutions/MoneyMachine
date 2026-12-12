@@ -59,7 +59,7 @@ export function SearchLandingPage() {
   return (
     <Landing
       seo={{
-        title: "Flipur Chrome Extension – Trading Psychology Software",
+        title: "Flipur Chrome Extension: Trading Psychology Software",
         description:
           "Chrome extension for TradingView and Delta Exchange. Flipur uses the user interface to flip Buy/Sell so you place every order yourself. 24-hour free trial. Not advice.",
         robots: "noindex, follow",

@@ -22,14 +22,12 @@ export function HowItWorksPage() {
     <main>
       <section className="how-hero">
         <div className="w">
-          <span className="pill">How Flipur works</span>
           <p className="how-hook">{howItWorksStory.hook}</p>
           <h1>{HOW_IT_WORKS_LINE}</h1>
           <p className="sub">{howItWorksStory.lead}</p>
           <AdsTrustPath />
           <p className="muted sm how-next">
-            Ready next? <Link to="/pricing">See pricing</Link> · <Link to="/privacy">Privacy</Link> ·{" "}
-            <Link to="/terms">Terms</Link>
+            Ready next? <Link to="/pricing">See pricing</Link>
           </p>
         </div>
       </section>

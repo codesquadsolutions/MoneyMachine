@@ -75,7 +75,7 @@ export const howItWorksStory = {
     "When Flipur is on, the Buy and Sell controls you see on supported menus and tickets trade places. You still click. You still decide the price. The difference is the user experience: the control that looks like one side of the market places the opposite side at the same price you chose.",
   story: [
     "Your analysis stays yours. Flipur does not rewrite the chart, invent signals, or tell you what to trade.",
-    "At the moment you reach for an order, Flipur works on the user interface to give a different user experience — Buy and Sell trade places in what you see, at the price you already chose.",
+    "At the moment you reach for an order, Flipur works on the user interface to give a different user experience: Buy and Sell trade places in what you see, at the price you already chose.",
     "That pause is the product. You place every order yourself. Close the page or switch Flipur off, and the normal interface is back.",
   ],
   pillars: [
@@ -124,9 +124,11 @@ export const howItWorksStory = {
 /** What you see in the UI -> order the platform actually places (the extension's mirror pairs). */
 export const rules = [
   ["Buy Limit", "Sell Stop", "buy", "sell"],
-  ["Sell Stop", "Buy Limit", "sell", "buy"],
   ["Sell Limit", "Buy Stop", "sell", "buy"],
   ["Buy Stop", "Sell Limit", "buy", "sell"],
+  ["Sell Stop", "Buy Limit", "sell", "buy"],
+  ["Market Buy", "Market Sell", "buy", "sell"],
+  ["Market Sell", "Market Buy", "sell", "buy"],
 ];
 
 export const faqs = [

@@ -69,7 +69,7 @@ export function AffiliateRegister() {
       <form className="card aff-form" onSubmit={submit}>
         <h1>Partner with Flipur</h1>
         <p className="lead sm">
-          Tell us how to reach you. We onboard affiliates personally—no password needed on this step.
+          Tell us how to reach you. We onboard affiliates personally; no password is needed on this step.
         </p>
         <label>
           Full name

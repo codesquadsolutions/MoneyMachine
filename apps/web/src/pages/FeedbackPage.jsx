@@ -9,7 +9,6 @@ export function FeedbackPage() {
     <main>
       <section className="fb-hero">
         <div className="w">
-          <span className="pill">Feedback &amp; platform requests</span>
           <h1>Want Flipur on your favorite trading platform?</h1>
           <p className="sub">
             Flipur works on TradingView and Delta Exchange today. Tell us which web terminal or broker you trade on

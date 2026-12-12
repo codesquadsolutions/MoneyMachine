@@ -46,7 +46,7 @@ export function CheckoutSuccess() {
           Support
         </Link>
         <Link className="btn s" to="/faq">
-          FAQ — Pro not active
+          FAQ: Pro not active
         </Link>
       </div>
       <p className="muted sm">
@@ -58,8 +58,8 @@ export function CheckoutSuccess() {
         ) : (
           "use the link in your receipt email"
         )}
-        . To stop the next charge, turn off auto-renew in the portal—see{" "}
-        <Link to="/billing">Billing & cancellation</Link>. Contact{" "}
+        . To stop the next charge, turn off auto-renew in the portal (see{" "}
+        <Link to="/billing">Billing & cancellation</Link>). Contact{" "}
         <a href={`mailto:${COMPANY.supportEmail}`}>{COMPANY.supportEmail}</a>.
       </p>
     </main>

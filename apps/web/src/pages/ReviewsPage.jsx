@@ -15,7 +15,6 @@ export function ReviewsPage() {
     <main>
       <section className="fb-hero">
         <div className="w">
-          <span className="pill">Reviews &amp; credibility</span>
           <h1>What traders say about Flipur</h1>
           <p className="sub">
             We only publish quotes when a real person has given written permission. Flipur does not guarantee profits

@@ -141,7 +141,7 @@ export function PricingPage() {
             <button className="btn p pricing-checkout" type="button" disabled={busy} onClick={onCheckout}>
               {busy
                 ? "Opening checkout…"
-                : `Subscribe — ${formatUsd(selected.priceUsd)}/${selected.interval === "year" ? "year" : "month"}`}
+                : `Subscribe for ${formatUsd(selected.priceUsd)}/${selected.interval === "year" ? "year" : "month"}`}
             </button>
             {error ? <p className="err">{error}</p> : null}
             <p className="pricing-note muted sm">
@@ -160,15 +160,15 @@ export function PricingPage() {
               <li>Chrome extension that flips the Buy/Sell button text on order menus and tickets</li>
               <li>TradingView and Delta Exchange on one subscription</li>
               <li>A license key you activate in the extension popup</li>
-              <li>Software tool — not financial advice</li>
+              <li>Software tool, not financial advice</li>
             </ul>
             <h3>Plans</h3>
             <ul className="pricing-compare">
               <li>
-                <strong>Monthly</strong> — {formatUsd(PRICING.monthly.priceUsd)} per month
+                <strong>Monthly:</strong> {formatUsd(PRICING.monthly.priceUsd)} per month
               </li>
               <li>
-                <strong>Yearly</strong> — {formatUsd(PRICING.yearly.priceUsd)} per year
+                <strong>Yearly:</strong> {formatUsd(PRICING.yearly.priceUsd)} per year
               </li>
             </ul>
           </aside>

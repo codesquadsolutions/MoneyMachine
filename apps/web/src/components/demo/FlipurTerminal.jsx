@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   DEFAULT_DISTANCE,
   FLIP,
+  NQ_POINT_VALUE,
   createDemoEngine,
-  fmtPts,
+  fmtUsd,
   fmtPx,
   orderName,
+  ptsToUsd,
   snapTick,
 } from "./demoEngine";
 
@@ -36,6 +38,8 @@ export default function FlipurTerminal({ storeUrl }) {
   const [pulse, setPulse] = useState(false);
   const [helper, setHelper] = useState(true);
   const [ticket, setTicket] = useState({ mode: "LIMIT", price: "19982.00", distance: String(DEFAULT_DISTANCE) });
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const termRef = useRef(null);
 
   useEffect(() => {
     const showToast = (msg, loss = false) => {
@@ -58,8 +62,13 @@ export default function FlipurTerminal({ storeUrl }) {
         pulseTimer.current = setTimeout(() => setPulse(false), 650);
       },
       settle: (s) => {
-        setAccount((a) => ({ balance: a.balance + s.pts, session: a.session + s.pts, trades: a.trades + 1 }));
-        setCard(s);
+        const usd = s.usd ?? ptsToUsd(s.pts);
+        setAccount((a) => ({
+          balance: a.balance + usd,
+          session: a.session + usd,
+          trades: a.trades + 1,
+        }));
+        setCard({ ...s, usd });
       },
     });
     engineRef.current = engine;
@@ -91,6 +100,32 @@ export default function FlipurTerminal({ storeUrl }) {
       document.removeEventListener("pointerdown", onDown);
     };
   }, [menu, card]);
+
+  useEffect(() => {
+    const onFs = () => {
+      const node = termRef.current;
+      const active = Boolean(document.fullscreenElement && node && document.fullscreenElement === node);
+      setIsFullscreen(active);
+      // Lightweight Charts needs a resize after the box changes.
+      requestAnimationFrame(() => engineRef.current?.fit?.());
+    };
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
+
+  async function toggleFullscreen() {
+    const node = termRef.current;
+    if (!node) return;
+    try {
+      if (document.fullscreenElement === node) {
+        await document.exitFullscreen();
+      } else {
+        await node.requestFullscreen();
+      }
+    } catch {
+      /* browser blocked fullscreen; ignore */
+    }
+  }
 
   function openMenuAt(clientX, clientY) {
     const engine = engineRef.current;
@@ -167,11 +202,11 @@ export default function FlipurTerminal({ storeUrl }) {
     place(clicked, px);
   }
 
-  const badge = (clicked) => (flipurOn ? `Places ${orderName(FLIP[clicked])}` : "As clicked");
   const barUp = bar ? bar.close >= bar.open : true;
+  const menuTypes = menu?.above ? ["SELL_LIMIT", "BUY_STOP"] : ["BUY_LIMIT", "SELL_STOP"];
 
   return (
-    <div className={`demo-term ${flipurOn ? "is-on" : "is-off"}`}>
+    <div ref={termRef} className={`demo-term ${flipurOn ? "is-on" : "is-off"}${isFullscreen ? " is-fs" : ""}`}>
       <header className="demo-head">
         <div className="demo-head-group">
           <div className="demo-symbol">
@@ -219,26 +254,20 @@ export default function FlipurTerminal({ storeUrl }) {
           >
             <span className="demo-hide-sm">Simulate </span>sweep up ▲
           </button>
-          <button
-            type="button"
-            className="demo-btn"
-            onClick={() => scenario("bounce")}
-            title="Click Buy Limit below the market, then price reverses up to its target"
-          >
-            <span className="demo-hide-sm">Simulate </span>bounce ↺
-          </button>
         </div>
 
         <div className="demo-head-group">
-          <div className="demo-acct mono" title="Simulated points, not money">
+          <div className="demo-acct mono" title="Simulated 1 NQ lot P/L at $20 per point">
             <div>
               <small>Demo balance</small>
-              <span>{account.balance.toLocaleString("en-US", { minimumFractionDigits: 2 })} pts</span>
+              <span>
+                ${account.balance.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+              </span>
             </div>
             <div>
               <small>Session</small>
               <span className={account.session > 0 ? "up" : account.session < 0 ? "down" : ""}>
-                {fmtPts(account.session)}
+                {fmtUsd(account.session)}
               </span>
             </div>
           </div>
@@ -252,6 +281,30 @@ export default function FlipurTerminal({ storeUrl }) {
           </button>
           <button type="button" className="demo-btn" onClick={reset}>
             Reset
+          </button>
+          <button
+            type="button"
+            className={`demo-btn demo-fs-btn ${isFullscreen ? "active" : ""}`}
+            onClick={toggleFullscreen}
+            title={isFullscreen ? "Exit fullscreen (Esc)" : "Maximize demo"}
+            aria-label={isFullscreen ? "Exit fullscreen" : "Maximize demo"}
+            aria-pressed={isFullscreen}
+          >
+            {isFullscreen ? (
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M8 3v3H5v2h5V3H8zm6 0v5h5V6h-3V3h-2zM5 16h3v3h2v-5H5v2zm11 0v5h2v-3h3v-2h-5z"
+                />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm16 0v6h-6v-2h4v-4h2z"
+                />
+              </svg>
+            )}
           </button>
         </div>
       </header>
@@ -269,14 +322,18 @@ export default function FlipurTerminal({ storeUrl }) {
           <div className={`demo-wm ${pulse ? "pulse" : ""}`} aria-hidden="true">
             <div className="demo-wm-main">{flipurOn ? "FLIPUR ON" : "FLIPUR OFF"}</div>
             <div className="demo-wm-sub mono">
-              {flipurOn ? "BUY LIMIT ↔ SELL STOP · SELL LIMIT ↔ BUY STOP" : "ORDERS PLACED EXACTLY AS CLICKED"}
+              {flipurOn
+                ? "BUY LIMIT ↔ SELL STOP · SELL LIMIT ↔ BUY STOP · MARKET BUY ↔ MARKET SELL"
+                : "ORDERS PLACED EXACTLY AS CLICKED"}
             </div>
           </div>
           <div className={`demo-flash ${pulse ? "on" : ""}`} aria-hidden="true" />
 
           <div className="demo-legend">
             <div className="demo-legend-row mono">
-              <strong>NQ · 1m · demo</strong>
+              <strong>NQ</strong>
+              <span>1m</span>
+              <span>demo</span>
               {bar ? (
                 <span className={barUp ? "up" : "down"}>
                   O {fmtPx(bar.open)} H {fmtPx(bar.high)} L {fmtPx(bar.low)} C {fmtPx(bar.close)}
@@ -287,27 +344,16 @@ export default function FlipurTerminal({ storeUrl }) {
               <span className={`demo-status ${flipurOn ? "on" : ""}`}>
                 {flipurOn ? "Flipur ON · controls flipped" : "Flipur OFF · standard controls"}
               </span>
-              <span className="mono muted">Stop / target: {Number(ticket.distance) || DEFAULT_DISTANCE} pts</span>
+              <span className="mono muted">
+                Stop / target: {Number(ticket.distance) || DEFAULT_DISTANCE} pts · 1 NQ lot ($
+                {NQ_POINT_VALUE}/pt)
+              </span>
             </div>
           </div>
 
-          {order ? (
+          {order && order.entryY != null ? (
             <div className="demo-tags">
-              {order.entryY != null ? (
-                <div className={`demo-tag ${order.flipped ? "flipped" : order.long ? "long" : "short"}`} style={{ top: order.entryY }}>
-                  <span className="demo-tag-label">
-                    {order.flipped
-                      ? `Clicked ${orderName(order.clicked)} → ${orderName(order.placed)}`
-                      : orderName(order.placed)}
-                  </span>
-                  <span className={`demo-tag-pnl mono ${order.pnl > 0 ? "up" : order.pnl < 0 ? "down" : ""}`}>
-                    {order.status === "PENDING" ? "Working" : fmtPts(order.pnl)}
-                  </span>
-                  <button type="button" className="demo-tag-x" onClick={() => engineRef.current?.cancelOrder()} aria-label="Cancel order">
-                    ×
-                  </button>
-                </div>
-              ) : null}
+              <OrderTag order={order} onCancel={() => engineRef.current?.cancelOrder()} />
             </div>
           ) : null}
 
@@ -375,16 +421,34 @@ export default function FlipurTerminal({ storeUrl }) {
             </label>
             <p className={`demo-preview ${flipurOn ? "" : "off"}`}>
               {flipurOn
-                ? "Flipur ON: the Buy control places a Sell order and the Sell control places a Buy order, at the same price."
-                : "Flipur OFF: orders are placed exactly as clicked."}
+                ? "Flipur ON: Buy and Sell labels are flipped on the ticket. Same price."
+                : "Flipur OFF: labels match the order that gets placed."}
             </p>
-            <div className="demo-exec mono">
-              <button type="button" className="sell" onClick={() => submitTicket("SELL")}>
-                <span>SELL</span>
+            <div className={`demo-exec mono ${flipurOn ? "flipped" : ""}`}>
+              <button type="button" className={flipurOn ? "buy" : "sell"} onClick={() => submitTicket("SELL")}>
+                <span className="demo-exec-label">
+                  {flipurOn ? (
+                    <>
+                      <span className="demo-exec-was">SELL</span>
+                      <span className="demo-exec-now">BUY</span>
+                    </>
+                  ) : (
+                    "SELL"
+                  )}
+                </span>
                 <small>{fmtPx(quote.bid)}</small>
               </button>
-              <button type="button" className="buy" onClick={() => submitTicket("BUY")}>
-                <span>BUY</span>
+              <button type="button" className={flipurOn ? "sell" : "buy"} onClick={() => submitTicket("BUY")}>
+                <span className="demo-exec-label">
+                  {flipurOn ? (
+                    <>
+                      <span className="demo-exec-was">BUY</span>
+                      <span className="demo-exec-now">SELL</span>
+                    </>
+                  ) : (
+                    "BUY"
+                  )}
+                </span>
                 <small>{fmtPx(quote.ask)}</small>
               </button>
             </div>
@@ -408,26 +472,10 @@ export default function FlipurTerminal({ storeUrl }) {
       </div>
 
       {menu ? (
-        <div className="demo-menu" style={{ left: menu.left, top: menu.top }} role="menu">
-          <div className="demo-menu-hd mono">
-            <span>{menu.above ? "Above market" : "Below market"}</span>
-            <strong>{fmtPx(menu.price)}</strong>
-          </div>
-          {(menu.above ? ["SELL_LIMIT", "BUY_STOP"] : ["BUY_LIMIT", "SELL_STOP"]).map((t) => (
+        <div className={`demo-menu ${flipurOn ? "flipur-on" : ""}`} style={{ left: menu.left, top: menu.top }} role="menu">
+          {menuTypes.map((t) => (
             <button key={t} type="button" role="menuitem" onClick={() => place(t, menu.price)}>
-              <span>
-                {orderName(t)} @ <b className="mono">{fmtPx(menu.price)}</b>
-              </span>
-              <em className={flipurOn ? "" : "off"}>{badge(t)}</em>
-            </button>
-          ))}
-          <hr />
-          {["MARKET_BUY", "MARKET_SELL"].map((t) => (
-            <button key={t} type="button" role="menuitem" onClick={() => place(t, menu.market)}>
-              <span>
-                {orderName(t)} @ <b className="mono">{fmtPx(menu.market)}</b>
-              </span>
-              <em className={flipurOn ? "" : "off"}>{badge(t)}</em>
+              <TvMenuRow type={t} price={menu.price} />
             </button>
           ))}
           <button type="button" className="demo-menu-cancel" onClick={closeMenu}>
@@ -439,12 +487,78 @@ export default function FlipurTerminal({ storeUrl }) {
   );
 }
 
+/** TradingView-style line: "Buy limit 1 NQ @ 20,000.00 limit" */
+function tvOrderText(type, price) {
+  const [side, kind] = type.split("_");
+  const sideWord = `${side[0]}${side.slice(1).toLowerCase()}`;
+  const kindWord = kind.toLowerCase();
+  return `${sideWord} ${kindWord} 1 NQ @ ${fmtPx(price)} ${kindWord}`;
+}
+
+function TvMenuRow({ type, price }) {
+  const buy = type.startsWith("BUY");
+  return (
+    <span className={`demo-tv-row ${buy ? "buy" : "sell"}`}>
+      <span className="demo-tv-ico" aria-hidden="true">
+        {buy ? "︽" : "︾"}
+      </span>
+      <span className="demo-tv-text">{tvOrderText(type, price)}</span>
+    </span>
+  );
+}
+
+/** Chart shows the chosen label first; after entry fill (+ gap), Flipur flips it to the placed order. */
+function OrderTag({ order, onCancel }) {
+  const showPlaced = !order.flipped || order.labelFlipped;
+  const flipping = order.flipped && order.status === "OPEN" && !order.labelFlipped;
+  const flippedFace = order.flipped && order.labelFlipped;
+  const orderKey = `${order.clicked}-${order.placed}-${order.entry}-${order.labelFlipped}`;
+  const label = showPlaced ? orderName(order.placed) : orderName(order.clicked);
+
+  return (
+    <div
+      className={`demo-tag ${flippedFace ? "flipped" : order.long ? "long" : "short"} ${
+        flipping ? "is-flipping" : ""
+      } ${flippedFace ? "is-flipped-face" : ""}`}
+      style={{ top: order.entryY }}
+    >
+      <span className="demo-tag-label" key={`${orderKey}-${showPlaced ? "to" : "from"}`}>
+        {label}
+      </span>
+      <span
+        className={`demo-tag-pnl mono ${
+          order.status === "PENDING" ? "" : order.pnlUsd > 0 ? "up" : order.pnlUsd < 0 ? "down" : ""
+        }`}
+      >
+        {order.status === "PENDING" ? "Working" : fmtUsd(order.pnlUsd)}
+      </span>
+      <button type="button" className="demo-tag-x" onClick={onCancel} aria-label="Cancel order">
+        ×
+      </button>
+    </div>
+  );
+}
+
 function CompareCard({ card, storeUrl, onReplay, onClose }) {
-  const onPts = card.flipped ? card.pts : -card.pts;
-  const offPts = -onPts;
+  const onUsd = card.flipped ? card.usd : -card.usd;
+  const offUsd = -onUsd;
   const rows = [
-    { key: "off", label: "Flipur OFF", order: orderName(card.clicked), pts: offPts, ran: !card.flipped },
-    { key: "on", label: "Flipur ON", order: orderName(FLIP[card.clicked]), pts: onPts, ran: card.flipped },
+    {
+      key: "off",
+      label: "Flipur OFF",
+      order: orderName(card.clicked),
+      usd: offUsd,
+      ran: !card.flipped,
+      tone: "loss",
+    },
+    {
+      key: "on",
+      label: "Flipur ON",
+      order: orderName(FLIP[card.clicked]),
+      usd: onUsd,
+      ran: card.flipped,
+      tone: "win",
+    },
   ];
   return (
     <div className="demo-card" role="dialog" aria-label="Same simulated move, two outcomes">
@@ -456,23 +570,23 @@ function CompareCard({ card, storeUrl, onReplay, onClose }) {
       </div>
       <p>
         You clicked <b>{orderName(card.clicked)}</b>. With Flipur ON that click places a <b>{orderName(FLIP[card.clicked])}</b> at
-        the same price.
+        the same price. P/L is for <b>1 NQ lot</b> ($20 per point).
       </p>
       <div className="demo-card-split mono">
         {rows.map((r) => (
-          <div key={r.key} className={`demo-card-col ${r.ran ? "ran" : ""}`}>
+          <div key={r.key} className={`demo-card-col ${r.tone}${r.ran ? " ran" : ""}`}>
             <small>
               {r.label}
               {r.ran ? " · you ran this" : ""}
             </small>
             <span className="demo-card-order">{r.order}</span>
-            <strong className={r.pts > 0 ? "up" : "down"}>{fmtPts(r.pts)}</strong>
+            <strong className={r.usd > 0 ? "up" : "down"}>{fmtUsd(r.usd)}</strong>
           </div>
         ))}
       </div>
       <p className="demo-card-note">
-        This move was scripted for the demo. Real markets can move either way, and a flipped order can lose like any
-        other order.
+        This move was scripted so Flipur ON shows the profit and Flipur OFF shows the loss on the same path. Real
+        markets can move either way, and a flipped order can lose like any other order.
       </p>
       <div className="demo-card-actions">
         <button type="button" className="demo-btn active" onClick={onReplay}>

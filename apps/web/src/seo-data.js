@@ -16,25 +16,25 @@ export const ROBOTS_NOINDEX = "noindex, nofollow";
 export const SEO = {
   home: {
     path: "/",
-    title: "Flipur – Trading Psychology Software for Chrome",
+    title: "Flipur: Trading Psychology Software for Chrome",
     description:
       "Flipur works on the user interface to give a different user experience on TradingView and Delta Exchange. You still place every order. 24-hour free trial. Not advice. No guaranteed profits.",
   },
   reel: {
     path: "/reel",
-    title: "What Flipur Is – Product Reel | Flipur",
+    title: "What Flipur Is: Product Reel | Flipur",
     description:
       "Watch a short reel on what Flipur does, why it was built, and how it works in your browser. Software tool only, not financial advice.",
   },
   features: {
     path: "/features",
-    title: "Features – Chrome Extension for Traders | Flipur",
+    title: "Features: Chrome Extension for Traders | Flipur",
     description:
       "Buy/Sell button flip, limit and stop pairs, and mirrored tickets and pop-ups on TradingView and Delta Exchange. A Chrome extension that never places an order for you.",
   },
   howItWorks: {
     path: "/how-it-works",
-    title: "How Flipur Works – User Interface Flip, Step by Step | Flipur",
+    title: "How Flipur Works: User Interface Flip, Step by Step | Flipur",
     description:
       "Flipur works on the user interface to give a different user experience. See the step-by-step process, Buy/Sell swap pairs, and an interactive demo. Software tool only, not financial advice.",
   },
@@ -46,13 +46,13 @@ export const SEO = {
   },
   faq: {
     path: "/faq",
-    title: "FAQ – Flipur Chrome Extension | Flipur",
+    title: "FAQ: Flipur Chrome Extension | Flipur",
     description:
       "Answers about Flipur, profits, prop firm use, API keys, supported platforms, billing, privacy, and how the user-interface flip works. Software tool only, not financial advice.",
   },
   pricing: {
     path: "/pricing",
-    title: "Pricing – Flipur Pro Plans | Flipur",
+    title: "Pricing: Flipur Pro Plans | Flipur",
     description:
       "Flipur Pro is $49 per month or $499 per year, billed through Dodo Payments and renewing until you cancel. 24-hour free trial first. Taxes may apply.",
   },
@@ -64,7 +64,7 @@ export const SEO = {
   },
   demo: {
     path: "/demo",
-    title: "Interactive Demo – Try Flipur on a Simulated Chart | Flipur",
+    title: "Interactive Demo: Try Flipur on a Simulated Chart | Flipur",
     description:
       "Right-click a simulated chart and see how Flipur flips the Buy and Sell controls: Buy Limit places a Sell Stop at the same price. No account, no real orders. Not financial advice.",
   },
@@ -93,12 +93,12 @@ export const SEO = {
   },
   security: {
     path: "/security",
-    title: "Security & Data – Flipur Chrome Extension",
+    title: "Security & Data: Flipur Chrome Extension",
     description: "How the Flipur extension behaves in your browser, what it stores, how payments work, and what we do not access.",
   },
   billing: {
     path: "/billing",
-    title: "Billing & Cancellation – Flipur Pro",
+    title: "Billing & Cancellation: Flipur Pro",
     description:
       "How Flipur Pro subscriptions are billed through Dodo Payments and how to cancel so you are not charged again.",
   },
@@ -129,7 +129,7 @@ export const SEO = {
   },
   lpSearch: {
     path: "/lp/search",
-    title: "Flipur Chrome Extension – Trading Psychology Software",
+    title: "Flipur Chrome Extension: Trading Psychology Software",
     description:
       "Chrome extension for TradingView and Delta Exchange. UI flip, you place every order, 24-hour free trial. Not advice.",
     robots: ROBOTS_NOINDEX,
@@ -137,7 +137,7 @@ export const SEO = {
   // Public recruiting page: indexable and in the sitemap (login and dashboard stay noindex).
   affiliateRegister: {
     path: "/affiliate/register",
-    title: "Flipur Affiliate Program – Become a Partner | Flipur",
+    title: "Flipur Affiliate Program: Become a Partner | Flipur",
     description:
       "Interested in promoting Flipur? Apply to the Flipur affiliate program, tell us about your channels, and our team will review your application and get in touch.",
   },
@@ -208,14 +208,14 @@ export function buildSoftwareApplicationJsonLd() {
       },
       {
         "@type": "Offer",
-        name: "Flipur Pro – monthly",
+        name: "Flipur Pro (monthly)",
         price: "49.00",
         priceCurrency: "USD",
         description: "Billed monthly and renews until cancelled.",
       },
       {
         "@type": "Offer",
-        name: "Flipur Pro – yearly",
+        name: "Flipur Pro (yearly)",
         price: "499.00",
         priceCurrency: "USD",
         description: "Billed yearly and renews until cancelled.",

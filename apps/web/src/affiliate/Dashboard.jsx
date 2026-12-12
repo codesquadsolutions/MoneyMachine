@@ -118,7 +118,7 @@ export function AffiliateDashboard() {
           </div>
           <section className="card aff-ref">
             <h2>Referral tools</h2>
-            <p className="sm muted">Share your link or code. Buyer PII is never shown—only order references and amounts.</p>
+            <p className="sm muted">Share your link or code. Buyer PII is never shown, only order references and amounts.</p>
             <div className="aff-copy-row">
               <div>
                 <span className="lbl">Coupon</span>

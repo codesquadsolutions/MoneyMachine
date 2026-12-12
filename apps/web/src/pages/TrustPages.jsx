@@ -77,7 +77,7 @@ export function SupportPage() {
     <TrustLayout title="Support">
       <p>
         Email us at <a href={`mailto:${COMPANY.supportEmail}`}>{COMPANY.supportEmail}</a> for support, billing help,
-        and partner questions—or use the chat widget on this site.
+        and partner questions, or use the chat widget on this site.
       </p>
       <h2>Common topics</h2>
       <ul className="support-list">
@@ -88,8 +88,10 @@ export function SupportPage() {
           </li>
         ))}
       </ul>
-      <p>
-        <Link to="/faq">FAQ</Link> · <Link to="/billing">Billing & cancellation</Link> · <Link to="/security">Security</Link>
+      <p className="link-row">
+        <Link to="/faq">FAQ</Link>
+        <Link to="/billing">Billing & cancellation</Link>
+        <Link to="/security">Security</Link>
       </p>
     </TrustLayout>
   );
