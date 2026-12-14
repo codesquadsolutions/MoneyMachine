@@ -1,6 +1,8 @@
 import "dotenv/config";
+import "./instrument.js";
 import express from "express";
 import cors from "cors";
+import * as Sentry from "@sentry/node";
 import { migrate } from "./db.js";
 import { handleAffiliateAdmin } from "./lib/affiliateAdminService.js";
 import { handleCrmIngest } from "./lib/crmIngest.js";
@@ -9,9 +11,21 @@ import { handleFeedbackSubmit } from "./lib/feedbackService.js";
 import affiliateRoutes from "./routes/affiliate.js";
 import webhookRoutes from "./routes/webhook.js";
 import { sendError } from "./lib/httpError.js";
+import { applySecurity, warnIfInsecureConfig } from "./middleware/security.js";
+import {
+  globalLimiter,
+  authLimiter,
+  formLimiter,
+  ingestLimiter,
+  webhookLimiter,
+} from "./middleware/rateLimit.js";
+import { sentryEnabled } from "./instrument.js";
 
 const app = express();
 const port = Number(process.env.PORT || 8080);
+
+applySecurity(app);
+warnIfInsecureConfig();
 
 const allowedOrigins = String(process.env.ALLOWED_ORIGINS || "")
   .split(",")
@@ -43,22 +57,34 @@ app.use(
 );
 
 app.get("/health", (_req, res) => {
-  res.json({ ok: true, service: "flipur-api", db: "postgres" });
+  res.json({ ok: true, service: "flipur-api", db: "postgres", sentry: sentryEnabled });
 });
 
-app.use("/api/webhooks", express.raw({ type: "*/*" }), webhookRoutes);
+/** Rate-limit only password login actions on multiplexed admin/CRM POSTs. */
+function loginActionLimiter(req, res, next) {
+  if (String(req.body?.action || "").toLowerCase() === "login") {
+    return authLimiter(req, res, next);
+  }
+  return next();
+}
+
+app.use("/api/webhooks", webhookLimiter, express.raw({ type: "*/*" }), webhookRoutes);
+
 app.use(express.json({ limit: "1mb" }));
+app.use(globalLimiter);
+
 app.use("/api/affiliate", affiliateRoutes);
-app.post("/api/affiliate-admin", handleAffiliateAdmin);
-app.post("/affiliateAdmin", handleAffiliateAdmin);
-app.post("/api/crm", handleCrmAdmin);
-app.post("/api/crm/ingest", handleCrmIngest);
-app.post("/api/waitlist/join", handleWaitlistJoin);
-app.post("/api/waitlist/status", handleWaitlistStatus);
-app.post("/api/feedback", handleFeedbackSubmit);
+app.post("/api/affiliate-admin", loginActionLimiter, handleAffiliateAdmin);
+app.post("/affiliateAdmin", loginActionLimiter, handleAffiliateAdmin);
+app.post("/api/crm", loginActionLimiter, handleCrmAdmin);
+app.post("/api/crm/ingest", ingestLimiter, handleCrmIngest);
+app.post("/api/waitlist/join", formLimiter, handleWaitlistJoin);
+app.post("/api/waitlist/status", formLimiter, handleWaitlistStatus);
+app.post("/api/feedback", formLimiter, handleFeedbackSubmit);
 
 app.use((err, _req, res, _next) => {
   console.error(err);
+  if (sentryEnabled) Sentry.captureException(err);
   sendError(res, err);
 });
 
@@ -66,10 +92,12 @@ async function start() {
   await migrate();
   app.listen(port, () => {
     console.log(`[flipur-api] listening on http://localhost:${port} (postgres)`);
+    if (sentryEnabled) console.log("[flipur-api] Sentry error reporting enabled");
   });
 }
 
 start().catch((err) => {
   console.error("[flipur-api] failed to start:", err.message || err);
+  if (sentryEnabled) Sentry.captureException(err);
   process.exit(1);
 });

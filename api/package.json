@@ -8,17 +8,21 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
+    "smoke": "node scripts/smoke.js",
     "migrate": "node -e \"import('dotenv/config'); import('./src/db.js').then(m => m.migrate().then(() => console.log('ok')).then(() => process.exit(0)))\"",
     "migrate:firestore": "node scripts/migrate-firestore-to-postgres.js"
   },
   "dependencies": {
+    "@sentry/node": "^11.27.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dodopayments": "^1.14.0",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
     "firebase": "^11.10.0",
     "firebase-admin": "^13.6.0",
+    "helmet": "^9.0.0",
     "pg": "^8.13.3",
     "standardwebhooks": "^1.1.1"
   }

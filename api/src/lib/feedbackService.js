@@ -1,28 +1,11 @@
 import { query, newId } from "../db.js";
+import { clientIp } from "./clientIp.js";
 
 export const FEEDBACK_CATEGORIES = ["platform_request", "feature", "issue", "appreciation"];
 export const FEEDBACK_STATUSES = ["new", "in_progress", "resolved"];
 
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX = 10;
-const recentByIp = new Map();
-
 function clip(value, max) {
   return String(value ?? "").trim().slice(0, max);
-}
-
-function clientIp(req) {
-  const forwarded = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
-  return forwarded || req.socket?.remoteAddress || "";
-}
-
-function rateLimited(ip) {
-  if (!ip) return false;
-  const now = Date.now();
-  const hits = (recentByIp.get(ip) || []).filter((at) => now - at < RATE_WINDOW_MS);
-  hits.push(now);
-  recentByIp.set(ip, hits);
-  return hits.length > RATE_MAX;
 }
 
 function toFeedback(row) {
@@ -78,11 +61,8 @@ export async function handleFeedbackSubmit(req, res) {
       return;
     }
 
+    // IP rate limiting is applied on the route (formLimiter in index.js).
     const ip = clientIp(req);
-    if (rateLimited(ip)) {
-      res.status(429).json({ error: "Too many messages. Please try again in a few minutes." });
-      return;
-    }
 
     const category = FEEDBACK_CATEGORIES.includes(body.category) ? body.category : "feature";
     const platformName = clip(body.platformName, 80);

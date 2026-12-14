@@ -13,6 +13,7 @@ import { createFlipurCheckoutSession, productIdsConfigured } from "../lib/dodo.j
 import { normalizePlan, PRICING_PLANS } from "../lib/pricing.js";
 import { siteOrigin } from "../lib/constants.js";
 import { httpError, sendError } from "../lib/httpError.js";
+import { authLimiter, checkoutLimiter, formLimiter, openLimiter } from "../middleware/rateLimit.js";
 
 const router = Router();
 
@@ -22,7 +23,7 @@ function normalizeEmail(email) {
     .toLowerCase();
 }
 
-router.post("/open", async (req, res) => {
+router.post("/open", openLimiter, async (req, res) => {
   try {
     const code = normalizeCode(req.body?.code);
     const visitorKey = String(req.body?.visitorKey || "").trim();
@@ -54,7 +55,7 @@ router.post("/open", async (req, res) => {
   }
 });
 
-router.post("/interest", async (req, res) => {
+router.post("/interest", formLimiter, async (req, res) => {
   try {
     const displayName = String(req.body?.displayName || "").trim().slice(0, 120);
     const email = normalizeEmail(req.body?.email);
@@ -100,7 +101,7 @@ router.post("/interest", async (req, res) => {
   }
 });
 
-router.post("/login", async (req, res) => {
+router.post("/login", authLimiter, async (req, res) => {
   try {
     const email = normalizeEmail(req.body?.email);
     const password = String(req.body?.password || "");
@@ -264,7 +265,7 @@ router.post("/ticket", async (req, res) => {
   }
 });
 
-router.post("/checkout", async (req, res) => {
+router.post("/checkout", checkoutLimiter, async (req, res) => {
   try {
     const email = String(req.body?.email || "").trim();
     if (!email) throw httpError(400, "Email is required.");
@@ -289,7 +290,7 @@ router.get("/pricing", (_req, res) => {
 });
 
 /** Optional: change password after onboard */
-router.post("/change-password", async (req, res) => {
+router.post("/change-password", authLimiter, async (req, res) => {
   try {
     const payload = requireAffiliate(req);
     if (!payload) throw httpError(401, "Sign in required.");

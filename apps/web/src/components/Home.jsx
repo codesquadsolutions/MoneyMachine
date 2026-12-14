@@ -23,7 +23,7 @@ export function Home() {
   return (
     <main id="top">
       <div className="w hero hero--demo">
-        <div className="rv">
+        <div className="rv-intro">
           <span className="pill">Flipur, trading psychology software for Chrome</span>
           <h1>
             Good analysis takes hours. <span className="h1-line">Bad execution takes one impulse click.</span>
@@ -32,6 +32,16 @@ export function Home() {
             {WHAT_IT_DOES} You still place every order. Try it free for {TRIAL_HOURS} hours. Flipur does not execute
             trades automatically and does not guarantee any trading result.
           </p>
+        </div>
+        <div className="vis hero-demo-widget" aria-label="Interactive Flipur demo">
+          <p className="hero-demo-hint">
+            Right-click the chart (tap on mobile). <Link to="/demo">Full demo</Link>
+          </p>
+          <Suspense fallback={<div className="demo-loading hero-demo-loading">Loading…</div>}>
+            <FlipurTerminal storeUrl={store} compact />
+          </Suspense>
+        </div>
+        <div className="rv-actions">
           <div className="cta">
             <a className="btn p" href={store} target="_blank" rel="noopener noreferrer">
               {ADD_TO_CHROME_LABEL}
@@ -53,24 +63,6 @@ export function Home() {
           </p>
         </div>
       </div>
-      <section className="hero-demo-band" aria-label="Interactive Flipur demo">
-        <div className="demo-shell">
-          <p className="hero-demo-hint">
-            Interactive demo: right-click the chart (tap on mobile), keep Flipur on, and click Buy Limit.{" "}
-            <Link to="/demo">Open full demo page</Link>
-          </p>
-          <Suspense fallback={<div className="demo-loading hero-demo-loading">Loading simulated chart…</div>}>
-            <FlipurTerminal storeUrl={store} />
-          </Suspense>
-          <p className="demo-credit">
-            Simulated prices for demonstration only, not live market data. Charts by{" "}
-            <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">
-              TradingView Lightweight Charts™
-            </a>
-            . Flipur is not affiliated with TradingView.
-          </p>
-        </div>
-      </section>
       <PlatformBar />
       <PlatformRequestBanner />
       <section className="trust-section trust-section--inline">

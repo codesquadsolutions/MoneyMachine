@@ -18,7 +18,7 @@ function nowTime() {
   return new Date().toTimeString().split(" ")[0];
 }
 
-export default function FlipurTerminal({ storeUrl }) {
+export default function FlipurTerminal({ storeUrl, compact = false }) {
   const chartRef = useRef(null);
   const engineRef = useRef(null);
   const pressRef = useRef(null);
@@ -206,21 +206,26 @@ export default function FlipurTerminal({ storeUrl }) {
   const menuTypes = menu?.above ? ["SELL_LIMIT", "BUY_STOP"] : ["BUY_LIMIT", "SELL_STOP"];
 
   return (
-    <div ref={termRef} className={`demo-term ${flipurOn ? "is-on" : "is-off"}${isFullscreen ? " is-fs" : ""}`}>
+    <div
+      ref={termRef}
+      className={`demo-term ${flipurOn ? "is-on" : "is-off"}${isFullscreen ? " is-fs" : ""}${compact ? " demo-term--compact" : ""}`}
+    >
       <header className="demo-head">
         <div className="demo-head-group">
           <div className="demo-symbol">
             <strong>NQ</strong>
             <span>Simulated feed</span>
           </div>
-          <div className="demo-quotes mono">
-            <span className="demo-q sell">{fmtPx(quote.bid)}</span>
-            <span className="demo-q buy">{fmtPx(quote.ask)}</span>
-            <span className={quote.pct >= 0 ? "up" : "down"}>
-              {quote.pct >= 0 ? "+" : ""}
-              {quote.pct.toFixed(2)}%
-            </span>
-          </div>
+          {!compact ? (
+            <div className="demo-quotes mono">
+              <span className="demo-q sell">{fmtPx(quote.bid)}</span>
+              <span className="demo-q buy">{fmtPx(quote.ask)}</span>
+              <span className={quote.pct >= 0 ? "up" : "down"}>
+                {quote.pct >= 0 ? "+" : ""}
+                {quote.pct.toFixed(2)}%
+              </span>
+            </div>
+          ) : null}
         </div>
 
         <div className="demo-head-group">
@@ -238,47 +243,55 @@ export default function FlipurTerminal({ storeUrl }) {
               <span className="demo-thumb" />
             </span>
           </button>
-          <button
-            type="button"
-            className="demo-btn down"
-            onClick={() => scenario("sweepDown")}
-            title="Click Buy Limit below the market, then price keeps falling through its stop"
-          >
-            <span className="demo-hide-sm">Simulate </span>sweep down ▼
-          </button>
-          <button
-            type="button"
-            className="demo-btn up"
-            onClick={() => scenario("sweepUp")}
-            title="Click Sell Limit above the market, then price keeps rising through its stop"
-          >
-            <span className="demo-hide-sm">Simulate </span>sweep up ▲
-          </button>
+          {!compact ? (
+            <>
+              <button
+                type="button"
+                className="demo-btn down"
+                onClick={() => scenario("sweepDown")}
+                title="Click Buy Limit below the market, then price keeps falling through its stop"
+              >
+                <span className="demo-hide-sm">Simulate </span>sweep down ▼
+              </button>
+              <button
+                type="button"
+                className="demo-btn up"
+                onClick={() => scenario("sweepUp")}
+                title="Click Sell Limit above the market, then price keeps rising through its stop"
+              >
+                <span className="demo-hide-sm">Simulate </span>sweep up ▲
+              </button>
+            </>
+          ) : null}
         </div>
 
         <div className="demo-head-group">
-          <div className="demo-acct mono" title="Simulated 1 NQ lot P/L at $20 per point">
-            <div>
-              <small>Demo balance</small>
-              <span>
-                ${account.balance.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-              </span>
+          {!compact ? (
+            <div className="demo-acct mono" title="Simulated 1 NQ lot P/L at $20 per point">
+              <div>
+                <small>Demo balance</small>
+                <span>
+                  ${account.balance.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                </span>
+              </div>
+              <div>
+                <small>Session</small>
+                <span className={account.session > 0 ? "up" : account.session < 0 ? "down" : ""}>
+                  {fmtUsd(account.session)}
+                </span>
+              </div>
             </div>
-            <div>
-              <small>Session</small>
-              <span className={account.session > 0 ? "up" : account.session < 0 ? "down" : ""}>
-                {fmtUsd(account.session)}
-              </span>
-            </div>
-          </div>
-          <button
-            type="button"
-            className={`demo-btn ${panelOpen ? "active" : ""}`}
-            onClick={() => setPanelOpen((v) => !v)}
-            aria-expanded={panelOpen}
-          >
-            Order ticket
-          </button>
+          ) : null}
+          {!compact ? (
+            <button
+              type="button"
+              className={`demo-btn ${panelOpen ? "active" : ""}`}
+              onClick={() => setPanelOpen((v) => !v)}
+              aria-expanded={panelOpen}
+            >
+              Order ticket
+            </button>
+          ) : null}
           <button type="button" className="demo-btn" onClick={reset}>
             Reset
           </button>

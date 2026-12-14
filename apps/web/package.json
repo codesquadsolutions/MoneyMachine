@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@sentry/react": "^11.27.0",
     "firebase": "^11.10.0",
     "lightweight-charts": "^4.2.3",
     "react": "^19.1.0",

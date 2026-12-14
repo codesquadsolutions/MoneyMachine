@@ -252,21 +252,46 @@ nav.top.nav-open .nav-burger span:nth-child(3) {
   align-items: center;
 }
 
+/* Desktop: demo widget matches height of pill + headline + lead (row 1). CTAs sit in row 2. */
 .hero.hero--demo {
-  grid-template-columns: 1fr;
-  align-items: start;
-  padding-bottom: 28px;
+  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-rows: auto auto;
+  align-items: stretch;
+  column-gap: 44px;
+  row-gap: 20px;
 }
 
-.hero.hero--demo .rv {
-  max-width: 720px;
+.hero.hero--demo .rv-intro {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
 }
 
-.hero-demo-band {
-  padding: 0 0 48px;
+.hero.hero--demo .rv-intro .lead {
+  margin-bottom: 0;
+}
+
+.hero.hero--demo .rv-actions {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+}
+
+.hero-demo-widget {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  align-self: stretch;
 }
 
 .hero-demo-hint {
+  flex: 0 0 auto;
   margin: 0 0 10px;
   font-size: 13px;
   color: var(--m);
@@ -278,12 +303,33 @@ nav.top.nav-open .nav-burger span:nth-child(3) {
   text-underline-offset: 3px;
 }
 
-.hero-demo-band .demo-term {
-  height: min(560px, 70dvh);
+.hero-demo-widget .demo-term,
+.demo-term--compact {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 280px;
+  border-radius: 14px;
 }
 
 .hero-demo-loading {
-  height: min(560px, 70dvh);
+  flex: 1 1 auto;
+  min-height: 280px;
+  height: auto;
+  border-radius: 14px;
+}
+
+.demo-term--compact .demo-head {
+  gap: 6px;
+  padding: 6px 8px;
+}
+
+.demo-term--compact .demo-panel {
+  display: none;
+}
+
+.demo-term--compact .demo-chart-area {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .pill {
@@ -819,6 +865,24 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
 @media (max-width: 860px) {
   .w { padding: 0 16px; }
   .hero { grid-template-columns: 1fr; padding-top: 24px; padding-bottom: 24px; gap: 18px; }
+  .hero.hero--demo {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+  .hero.hero--demo .rv-intro,
+  .hero.hero--demo .rv-actions,
+  .hero-demo-widget {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .hero-demo-widget { max-width: none; margin-left: 0; }
+  .hero-demo-widget .demo-term,
+  .demo-term--compact,
+  .hero-demo-loading {
+    flex: none;
+    height: min(420px, 62dvh);
+    min-height: 0;
+  }
   nav.top { z-index: 20; }
   nav.top .w {
     flex-wrap: wrap;
@@ -1510,12 +1574,26 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
 .demo-toast.loss { border-color: var(--red); color: var(--red-soft); }
 
 .demo-card {
-  position: absolute; left: 16px; bottom: 18px; z-index: 9; width: 390px; max-width: calc(100% - 32px);
-  padding: 16px; border-radius: 14px; background: var(--bg2); color: var(--t);
-  border: 1px solid color-mix(in srgb, var(--g) 50%, transparent); box-shadow: 0 16px 42px color-mix(in srgb, var(--shade) 65%, transparent);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  bottom: auto;
+  z-index: 9;
+  width: 390px;
+  max-width: calc(100% - 32px);
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--bg2);
+  color: var(--t);
+  border: 1px solid color-mix(in srgb, var(--g) 50%, transparent);
+  box-shadow: 0 16px 42px color-mix(in srgb, var(--shade) 65%, transparent);
+  transform: translate(-50%, -50%);
   animation: demoCardIn 0.22s ease-out;
 }
-@keyframes demoCardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes demoCardIn {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
 .demo-card-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
 .demo-card-hd strong { font-size: 13.5px; }
 .demo-card p { color: var(--m); font-size: 12px; line-height: 1.45; }
@@ -1663,7 +1741,15 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
   }
   .demo-menu button { padding: 12px 16px; font-size: 13px; }
   .demo-menu .demo-menu-cancel { display: flex; }
-  .demo-card { left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none; }
+  .demo-card {
+    left: 50%;
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    width: calc(100% - 24px);
+    max-width: none;
+    transform: translate(-50%, -50%);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .demo-helper, .demo-card { animation: none; }
