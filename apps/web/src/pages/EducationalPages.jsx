@@ -36,7 +36,7 @@ export function HowButtonFlipPsychologyPage() {
   return (
     <EduLayout
       title="How button-flip trading psychology works"
-      lead="Flipping Buy and Sell labels breaks the autopilot path from intention to click—cognitive friction that invites a System 2 pause. Flipur does not place trades for you."
+      lead="Flipping Buy and Sell labels breaks the autopilot path from intention to click - cognitive friction that invites a System 2 pause. Flipur does not place trades for you."
       related={[
         { to: "/how-it-works", label: "How Flipur works" },
         { to: "/flipur-vs-rule-lock-extensions", label: "vs rule-lock tools" },
@@ -47,7 +47,7 @@ export function HowButtonFlipPsychologyPage() {
       <p>
         Fast, habitual clicking (System 1) is what impulse trades feel like: the green or red button is familiar, so the
         finger moves before a second check. When Buy and Sell labels swap, that familiar mapping breaks. The mismatch is
-        the pause—not a lockout, and not an automated decision.
+        the pause - not a lockout, and not an automated decision.
       </p>
       <p>
         Flipur, trading psychology software for Chrome, applies that label friction on TradingView and Delta Exchange.
@@ -83,13 +83,13 @@ export function FlipurVsRuleLockPage() {
       </p>
       <h2>Rule-lock / lockout extensions</h2>
       <p>
-        Hard rule-lock tools typically enforce account-level or session-level restrictions—blocking size, disabling
+        Hard rule-lock tools typically enforce account-level or session-level restrictions - blocking size, disabling
         trading, or locking access after limits. That can be useful for some traders; it is a different mechanic from
         Flipur’s UI label swap.
       </p>
       <h2>Compliance</h2>
       <p>
-        Neither approach guarantees trading results. Flipur is trading psychology software for Chrome—behavioral
+        Neither approach guarantees trading results. Flipur is trading psychology software for Chrome - behavioral
         friction only, not financial advice, and not a promise of profits or loss prevention.
       </p>
     </EduLayout>
@@ -111,7 +111,7 @@ export function TradingViewImpulsePage() {
       <h2>What changes on TradingView</h2>
       <p>
         On supported chart menus, order tickets, and confirms, Buy and Sell (including limit and stop pairs) trade places
-        in the user interface. Flipur never places or executes the order for you—it only alters labels and related UI.
+        in the user interface. Flipur never places or executes the order for you - it only alters labels and related UI.
       </p>
       <p>
         Turn Flipur off from the Chrome extension popup anytime, or disable/remove it at chrome://extensions, to restore
@@ -119,7 +119,7 @@ export function TradingViewImpulsePage() {
       </p>
       <h2>Important</h2>
       <p>
-        Flipur is not affiliated with TradingView. It is a behavioral friction tool only—not financial advice—and does
+        Flipur is not affiliated with TradingView. It is a behavioral friction tool only - not financial advice - and does
         not guarantee profits or prevent losses. Trading involves substantial risk of loss.
       </p>
     </EduLayout>
@@ -150,7 +150,7 @@ export function DeltaExchangeImpulsePage() {
       <h2>Important</h2>
       <p>
         Flipur is not affiliated with Delta Exchange. Flipur, trading psychology software for Chrome, is a UI friction
-        tool only—not financial advice, and no guaranteed profits or loss prevention.
+        tool only - not financial advice, and no guaranteed profits or loss prevention.
       </p>
     </EduLayout>
   );

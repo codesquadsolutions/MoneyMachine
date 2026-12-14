@@ -16,7 +16,7 @@ export function FlipDemo() {
   const [type, setType] = useState("limit");
   const [price, setPrice] = useState("100.34");
   const result = flipOrder(side, type);
-  const shownPrice = price.trim() || "—";
+  const shownPrice = price.trim() || "-";
 
   return (
     <div className="demo">

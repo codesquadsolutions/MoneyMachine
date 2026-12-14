@@ -75,7 +75,7 @@ const PAGE_BODIES = {
   "/about": () =>
     articleShell({
       h1: "About Flipur",
-      lead: `${BRAND_LINE}. Built by ${COMPANY.legalName} in Bangalore, India, as a behavioral friction tool for traders—not a broker, signal service, or auto-trader.`,
+      lead: `${BRAND_LINE}. Built by ${COMPANY.legalName} in Bangalore, India, as a behavioral friction tool for traders - not a broker, signal service, or auto-trader.`,
       sections: [
         {
           h2: "Who builds Flipur",
@@ -116,7 +116,7 @@ const PAGE_BODIES = {
   "/how-button-flip-trading-psychology-works": () =>
     articleShell({
       h1: "How button-flip trading psychology works",
-      lead: `${BRAND_LINE} uses label friction—not lockouts—to interrupt System 1 impulse clicks and invite a System 2 pause before you place an order.`,
+      lead: `${BRAND_LINE} uses label friction - not lockouts - to interrupt System 1 impulse clicks and invite a System 2 pause before you place an order.`,
       sections: [
         {
           h2: "Cognitive friction at the click",
@@ -158,7 +158,7 @@ const PAGE_BODIES = {
         {
           h2: "Compliance note",
           paras: [
-            "Neither approach guarantees profits or prevents losses. Flipur is trading psychology software for Chrome—behavioral UI friction only, not financial advice.",
+            "Neither approach guarantees profits or prevents losses. Flipur is trading psychology software for Chrome - behavioral UI friction only, not financial advice.",
           ],
         },
       ],
@@ -208,7 +208,7 @@ const PAGE_BODIES = {
         {
           h2: "Important",
           paras: [
-            "Flipur is not affiliated with Delta Exchange. It is a behavioral friction tool only—not financial advice, and no guaranteed profits or loss prevention.",
+            "Flipur is not affiliated with Delta Exchange. It is a behavioral friction tool only - not financial advice, and no guaranteed profits or loss prevention.",
           ],
         },
       ],

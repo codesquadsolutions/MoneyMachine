@@ -17,27 +17,27 @@ export const WHAT_IT_DOES =
 
 export const features = [
   [
-    "🔁",
+    "01",
     "Buy/Sell flip in the UI",
     "On supported order menus, Buy and Sell (and their colours) trade places in the user interface, so the control you click places the opposite order.",
   ],
   [
-    "🎯",
+    "02",
     "Limit and stop pairs",
     "In the chart right-click menu, Buy limit and Sell stop swap, and Sell limit and Buy stop swap, at the price you pick.",
   ],
   [
-    "🧾",
+    "03",
     "Tickets and pop-ups",
     "On TradingView the on-chart order ticket is redrawn, and on Delta Exchange the order pop-up and confirm dialog are mirrored the same way.",
   ],
   [
-    "🖱️",
+    "04",
     "You still click",
     "Flipur never clicks, places, or sends an order for you. The platform still receives the order you place yourself.",
   ],
-  ["🔌", "One-tap on/off", "Tap the infinity in the extension popup to switch Flipur on or off at any time."],
-  ["🧩", "Browser-native", "It runs inside Google Chrome as an extension. There is nothing else to install."],
+  ["05", "One-tap on/off", "Tap the infinity in the extension popup to switch Flipur on or off at any time."],
+  ["06", "Browser-native", "It runs inside Google Chrome as an extension. There is nothing else to install."],
 ];
 
 export const steps = [

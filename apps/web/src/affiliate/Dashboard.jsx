@@ -111,9 +111,9 @@ export function AffiliateDashboard() {
           <div className="aff-metrics">
             <Metric label="Lifetime earnings" value={money(metrics?.totalLifetimeEarningsCents)} />
             <Metric label="Pending payout" value={money(metrics?.pendingPayoutCents)} />
-            <Metric label="Conversions (range)" value={metrics?.rangeConversions ?? "—"} />
-            <Metric label="Link opens (range)" value={metrics?.rangeLinkOpens ?? "—"} />
-            <Metric label="Link opens (lifetime)" value={metrics?.totalLinkOpens ?? "—"} />
+            <Metric label="Conversions (range)" value={metrics?.rangeConversions ?? "-"} />
+            <Metric label="Link opens (range)" value={metrics?.rangeLinkOpens ?? "-"} />
+            <Metric label="Link opens (lifetime)" value={metrics?.totalLinkOpens ?? "-"} />
             <Metric label="Commission rate" value={bpsToPercent(profile?.commissionRateBps)} />
           </div>
           <section className="card aff-ref">
@@ -122,7 +122,7 @@ export function AffiliateDashboard() {
             <div className="aff-copy-row">
               <div>
                 <span className="lbl">Coupon</span>
-                <strong>{profile?.couponCode || "—"}</strong>
+                <strong>{profile?.couponCode || "-"}</strong>
               </div>
               <button className="btn s sm" type="button" onClick={() => copy(profile?.couponCode || "")}>
                 Copy code
@@ -131,7 +131,7 @@ export function AffiliateDashboard() {
             <div className="aff-copy-row">
               <div className="code-wrap">
                 <span className="lbl">Link</span>
-                <code>{profile?.shareUrl || "—"}</code>
+                <code>{profile?.shareUrl || "-"}</code>
               </div>
               <button className="btn s sm" type="button" onClick={() => copy(profile?.shareUrl || "")}>
                 Copy link
@@ -185,7 +185,7 @@ function Metric({ label, value }) {
   return (
     <div className="card aff-metric">
       <span>{label}</span>
-      <b>{value ?? "—"}</b>
+      <b>{value ?? "-"}</b>
     </div>
   );
 }
@@ -211,7 +211,7 @@ function ConversionsTable({ rows }) {
           ) : (
             rows.map((row) => (
               <tr key={row.id}>
-                <td data-label="Date">{row.orderAt?.slice(0, 10) || "—"}</td>
+                <td data-label="Date">{row.orderAt?.slice(0, 10) || "-"}</td>
                 <td data-label="Order">{row.orderId}</td>
                 <td data-label="Sale">{money(row.saleAmountCents)}</td>
                 <td data-label="Commission">{money(row.commissionAmountCents)}</td>

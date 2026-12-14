@@ -20,7 +20,7 @@ export function FaqPage() {
         <div className="w" style={{ maxWidth: 780 }}>
           <h1>FAQ</h1>
           <p className="sub">
-            Flipur, trading psychology software for Chrome — answers about profits, prop firms, billing, and how the
+            Flipur, trading psychology software for Chrome: answers about profits, prop firms, billing, and how the
             user interface works. You still place every order.
           </p>
           <AdsTrustPath />

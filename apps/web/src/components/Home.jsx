@@ -1,7 +1,6 @@
-import { useMemo } from "react";
+import { Suspense, lazy, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { buildFaqPageJsonLd, buildSoftwareApplicationJsonLd, SEO, useSeo } from "../seo";
-import { NeonInfinity } from "./NeonInfinity";
 import { PlatformBar } from "./PlatformBar";
 import { PlatformRequestBanner } from "./PlatformRequestBanner";
 import { AdsTrustPath } from "./AdsTrustPath";
@@ -11,16 +10,19 @@ import { StatsRow, TestimonialsSection } from "./TrustStrip";
 import { WHAT_IT_DOES } from "../content/marketing";
 import { AEO_FAQS } from "../content/aeoFaq";
 
+const FlipurTerminal = lazy(() => import("./demo/FlipurTerminal.jsx"));
+
 export function Home() {
   const jsonLd = useMemo(
     () => [buildSoftwareApplicationJsonLd(), buildFaqPageJsonLd(AEO_FAQS)],
     [],
   );
   useSeo({ ...SEO.home, jsonLd });
+  const store = chromeWebStoreUrl();
 
   return (
     <main id="top">
-      <div className="w hero">
+      <div className="w hero hero--demo">
         <div className="rv">
           <span className="pill">Flipur, trading psychology software for Chrome</span>
           <h1>
@@ -31,7 +33,7 @@ export function Home() {
             trades automatically and does not guarantee any trading result.
           </p>
           <div className="cta">
-            <a className="btn p" href={chromeWebStoreUrl()} target="_blank" rel="noopener noreferrer">
+            <a className="btn p" href={store} target="_blank" rel="noopener noreferrer">
               {ADD_TO_CHROME_LABEL}
             </a>
             <Link className="btn s" to="/how-it-works">
@@ -50,23 +52,25 @@ export function Home() {
             predict future results.
           </p>
         </div>
-        <div className="vis">
-          <NeonInfinity />
-          <div className="flip" role="img" aria-label="The Buy limit button at 100.34 places a Sell stop at 100.34">
-            <div>
-              <small>Button you click</small>
-              <b className="buy">BUY LIMIT</b>
-              <small>100.34</small>
-            </div>
-            <i aria-hidden="true">→</i>
-            <div>
-              <small>Order placed</small>
-              <b className="sell">SELL STOP</b>
-              <small>100.34</small>
-            </div>
-          </div>
-        </div>
       </div>
+      <section className="hero-demo-band" aria-label="Interactive Flipur demo">
+        <div className="demo-shell">
+          <p className="hero-demo-hint">
+            Interactive demo: right-click the chart (tap on mobile), keep Flipur on, and click Buy Limit.{" "}
+            <Link to="/demo">Open full demo page</Link>
+          </p>
+          <Suspense fallback={<div className="demo-loading hero-demo-loading">Loading simulated chart…</div>}>
+            <FlipurTerminal storeUrl={store} />
+          </Suspense>
+          <p className="demo-credit">
+            Simulated prices for demonstration only, not live market data. Charts by{" "}
+            <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">
+              TradingView Lightweight Charts™
+            </a>
+            . Flipur is not affiliated with TradingView.
+          </p>
+        </div>
+      </section>
       <PlatformBar />
       <PlatformRequestBanner />
       <section className="trust-section trust-section--inline">
@@ -79,7 +83,7 @@ export function Home() {
         <div className="w" style={{ maxWidth: 780 }}>
           <h2 id="home-faq-title">FAQ</h2>
           <p className="sub">
-            Flipur, trading psychology software for Chrome — straight answers. More on the{" "}
+            Flipur, trading psychology software for Chrome: straight answers. More on the{" "}
             <Link to="/faq">full FAQ</Link>.
           </p>
           {AEO_FAQS.map(([q, a]) => (
@@ -136,7 +140,7 @@ export function Home() {
             </Link>
             <Link className="card home-link-card" to="/about">
               <h3>Who we are</h3>
-              <p>Quantum Financial Analyst, Bangalore — mission and vision.</p>
+              <p>Quantum Financial Analyst, Bangalore: mission and vision.</p>
             </Link>
             <Link className="card home-link-card" to="/reviews">
               <h3>Reviews</h3>

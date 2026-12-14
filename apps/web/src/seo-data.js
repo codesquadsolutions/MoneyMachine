@@ -65,7 +65,7 @@ export const SEO = {
     path: "/about",
     title: "About Flipur: Trading Psychology Software for Chrome",
     description:
-      "Quantum Financial Analyst in Bangalore builds Flipur, trading psychology software for Chrome—a behavioral friction tool for traders. Not financial advice.",
+      "Quantum Financial Analyst in Bangalore builds Flipur, trading psychology software for Chrome: a behavioral friction tool for traders. Not financial advice.",
   },
   demo: {
     path: "/demo",
@@ -162,7 +162,7 @@ export const SEO = {
     path: "/how-button-flip-trading-psychology-works",
     title: "How Button-Flip Trading Psychology Works | Flipur",
     description:
-      "How flipping Buy/Sell labels creates cognitive friction—a System 1 to System 2 pause—before impulse trades. Flipur does not place orders for you.",
+      "How flipping Buy/Sell labels creates cognitive friction: a System 1 to System 2 pause before impulse trades. Flipur does not place orders for you.",
   },
   vsRuleLock: {
     path: "/flipur-vs-rule-lock-extensions",
