@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { buildSoftwareApplicationJsonLd, SEO, useSeo } from "../seo";
+import { buildFaqPageJsonLd, buildSoftwareApplicationJsonLd, SEO, useSeo } from "../seo";
 import { NeonInfinity } from "./NeonInfinity";
 import { PlatformBar } from "./PlatformBar";
 import { PlatformRequestBanner } from "./PlatformRequestBanner";
@@ -9,21 +9,26 @@ import { DownloadForm } from "./DownloadForm";
 import { ADD_TO_CHROME_LABEL, TRIAL_HOURS, chromeWebStoreUrl } from "../content/download";
 import { StatsRow, TestimonialsSection } from "./TrustStrip";
 import { WHAT_IT_DOES } from "../content/marketing";
+import { AEO_FAQS } from "../content/aeoFaq";
 
 export function Home() {
-  const jsonLd = useMemo(() => [buildSoftwareApplicationJsonLd()], []);
+  const jsonLd = useMemo(
+    () => [buildSoftwareApplicationJsonLd(), buildFaqPageJsonLd(AEO_FAQS)],
+    [],
+  );
   useSeo({ ...SEO.home, jsonLd });
 
   return (
     <main id="top">
       <div className="w hero">
         <div className="rv">
-          <span className="pill">Trading psychology software for Chrome</span>
+          <span className="pill">Flipur, trading psychology software for Chrome</span>
           <h1>
             Good analysis takes hours. <span className="h1-line">Bad execution takes one impulse click.</span>
           </h1>
           <p className="lead">
-            {WHAT_IT_DOES} Try it free for {TRIAL_HOURS} hours. Flipur does not guarantee any trading result.
+            {WHAT_IT_DOES} You still place every order. Try it free for {TRIAL_HOURS} hours. Flipur does not execute
+            trades automatically and does not guarantee any trading result.
           </p>
           <div className="cta">
             <a className="btn p" href={chromeWebStoreUrl()} target="_blank" rel="noopener noreferrer">
@@ -40,8 +45,9 @@ export function Home() {
           <DownloadForm hideButton />
           <p className="risk-note">
             Flipur works on the user interface to give a different user experience, so the control you click places the
-            opposite order. Trading involves substantial risk of loss. Flipur is a software tool, not financial advice,
-            and is operated by Quantum Financial Analyst. Past or simulated results do not predict future results.
+            opposite order. You still place every order. Trading involves substantial risk of loss. Flipur is a software
+            tool, not financial advice, and is operated by Quantum Financial Analyst. Past or simulated results do not
+            predict future results.
           </p>
         </div>
         <div className="vis">
@@ -69,6 +75,21 @@ export function Home() {
         </div>
       </section>
       <TestimonialsSection />
+      <section className="home-faq" aria-labelledby="home-faq-title">
+        <div className="w" style={{ maxWidth: 780 }}>
+          <h2 id="home-faq-title">FAQ</h2>
+          <p className="sub">
+            Flipur, trading psychology software for Chrome — straight answers. More on the{" "}
+            <Link to="/faq">full FAQ</Link>.
+          </p>
+          {AEO_FAQS.map(([q, a]) => (
+            <details key={q}>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
       <section className="home-links">
         <div className="w">
           <h2 className="home-links-title">Explore Flipur</h2>
@@ -85,6 +106,22 @@ export function Home() {
               <h3>How it works</h3>
               <p>Flipur works on the user interface to give a different user experience.</p>
             </Link>
+            <Link className="card home-link-card" to="/how-button-flip-trading-psychology-works">
+              <h3>Button-flip psychology</h3>
+              <p>How label friction creates a pause before impulse clicks.</p>
+            </Link>
+            <Link className="card home-link-card" to="/flipur-vs-rule-lock-extensions">
+              <h3>vs rule-lock tools</h3>
+              <p>Label friction compared with hard lockout extensions.</p>
+            </Link>
+            <Link className="card home-link-card" to="/tradingview-impulse-trade-prevention">
+              <h3>TradingView</h3>
+              <p>Using Flipur on TradingView order menus and tickets.</p>
+            </Link>
+            <Link className="card home-link-card" to="/delta-exchange-impulse-trade-prevention">
+              <h3>Delta Exchange</h3>
+              <p>Using Flipur on Delta Exchange order UI.</p>
+            </Link>
             <Link className="card home-link-card" to="/platforms">
               <h3>Platforms</h3>
               <p>TradingView and Delta Exchange, in Chrome.</p>
@@ -99,7 +136,7 @@ export function Home() {
             </Link>
             <Link className="card home-link-card" to="/about">
               <h3>Who we are</h3>
-              <p>Our team, mission, and vision.</p>
+              <p>Quantum Financial Analyst, Bangalore — mission and vision.</p>
             </Link>
             <Link className="card home-link-card" to="/reviews">
               <h3>Reviews</h3>

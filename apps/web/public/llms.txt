@@ -1,0 +1,41 @@
+# Flipur
+
+> Flipur, trading psychology software for Chrome.
+
+Flipur is a Chrome extension that flips Buy/Sell button labels on TradingView and Delta Exchange to add a pause before impulse trades. It does not place or execute orders. You still place every order yourself.
+
+## Product
+
+- **What it is:** Behavioral UI friction / trading psychology tool for chart traders in Google Chrome.
+- **How it works:** On supported order menus, tickets, and confirms, Buy and Sell labels (and related limit/stop pairs) trade places in the interface, so the control you click places the opposite side at the price you chose.
+- **What it is not:** Not a broker, not financial advice, not a signal service, not an auto-trader, and not a guarantee of profits or loss prevention.
+- **Platforms:** TradingView and Delta Exchange (Chrome extension). One Pro subscription covers both.
+- **Trial:** 24-hour free trial via Chrome Web Store install + Google sign-in on https://flipur.trade/trial (no card; one trial per Google account).
+- **Pricing:** Flipur Pro is $49 per month or $499 per year through Dodo Payments; renews until cancelled. Taxes may apply.
+- **Disable:** Toggle off in the Flipur extension popup, or disable/remove at chrome://extensions.
+
+## Publisher
+
+- **Brand:** Flipur
+- **Operator:** Quantum Financial Analyst
+- **Location:** Bangalore, India
+- **Support:** support@flipur.trade
+- **Site:** https://flipur.trade/
+
+## Key pages
+
+- [Home](https://flipur.trade/)
+- [How it works](https://flipur.trade/how-it-works)
+- [Features](https://flipur.trade/features)
+- [Platforms](https://flipur.trade/platforms)
+- [FAQ](https://flipur.trade/faq)
+- [Pricing](https://flipur.trade/pricing)
+- [About](https://flipur.trade/about)
+- [Support](https://flipur.trade/support)
+- [How button-flip trading psychology works](https://flipur.trade/how-button-flip-trading-psychology-works)
+- [Flipur vs rule-lock extensions](https://flipur.trade/flipur-vs-rule-lock-extensions)
+- [TradingView impulse trade prevention](https://flipur.trade/tradingview-impulse-trade-prevention)
+- [Delta Exchange impulse trade prevention](https://flipur.trade/delta-exchange-impulse-trade-prevention)
+- [Privacy](https://flipur.trade/privacy)
+- [Terms](https://flipur.trade/terms)
+- [Chrome Web Store](https://chromewebstore.google.com/detail/flipur/fogehichjcaodeemoeiojkkihnbbonci)

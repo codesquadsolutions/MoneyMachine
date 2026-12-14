@@ -12,13 +12,18 @@ export const OPERATOR_NAME = "Quantum Financial Analyst";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og.png`;
 export const ROBOTS_INDEX = "index, follow, max-image-preview:large";
 export const ROBOTS_NOINDEX = "noindex, nofollow";
+/** Keep in sync with DEFAULT_CHROME_WEB_STORE_URL in content/download.js */
+export const CHROME_WEB_STORE_URL =
+  "https://chromewebstore.google.com/detail/flipur/fogehichjcaodeemoeiojkkihnbbonci";
+
+export const HOME_META_DESCRIPTION =
+  "Chrome extension that flips Buy/Sell button labels on TradingView and Delta Exchange to add a pause before impulse trades. 24-hour free trial.";
 
 export const SEO = {
   home: {
     path: "/",
     title: "Flipur: Trading Psychology Software for Chrome",
-    description:
-      "Flipur works on the user interface to give a different user experience on TradingView and Delta Exchange. You still place every order. 24-hour free trial. Not advice. No guaranteed profits.",
+    description: HOME_META_DESCRIPTION,
   },
   reel: {
     path: "/reel",
@@ -58,9 +63,9 @@ export const SEO = {
   },
   about: {
     path: "/about",
-    title: "Who We Are, Our Mission & Vision | Flipur",
+    title: "About Flipur: Trading Psychology Software for Chrome",
     description:
-      "Quantum Financial Analyst builds Flipur: analytical and execution-perspective software for traders. Read who we are, our mission, and our vision.",
+      "Quantum Financial Analyst in Bangalore builds Flipur, trading psychology software for Chrome—a behavioral friction tool for traders. Not financial advice.",
   },
   demo: {
     path: "/demo",
@@ -153,12 +158,41 @@ export const SEO = {
     description: "Flipur partner dashboard.",
     robots: ROBOTS_NOINDEX,
   },
+  howButtonFlip: {
+    path: "/how-button-flip-trading-psychology-works",
+    title: "How Button-Flip Trading Psychology Works | Flipur",
+    description:
+      "How flipping Buy/Sell labels creates cognitive friction—a System 1 to System 2 pause—before impulse trades. Flipur does not place orders for you.",
+  },
+  vsRuleLock: {
+    path: "/flipur-vs-rule-lock-extensions",
+    title: "Flipur vs Rule-Lock Extensions | Flipur",
+    description:
+      "Compare Flipur’s Buy/Sell label friction with hard rule-lock or account lockout extensions. Behavioral UI tool vs trading lockouts.",
+  },
+  tradingViewImpulse: {
+    path: "/tradingview-impulse-trade-prevention",
+    title: "TradingView Impulse Trade Prevention | Flipur",
+    description:
+      "Use Flipur on TradingView to flip Buy/Sell button labels and add a pause before impulse clicks. You still place every order. Not financial advice.",
+  },
+  deltaExchangeImpulse: {
+    path: "/delta-exchange-impulse-trade-prevention",
+    title: "Delta Exchange Impulse Trade Prevention | Flipur",
+    description:
+      "Use Flipur on Delta Exchange to flip Buy/Sell labels on supported order UI. You still place every order. Chrome extension; not financial advice.",
+  },
   notFound: {
     path: "/404",
     title: "Page Not Found | Flipur",
     description: "This page is not on flipur.trade. Return to the Flipur home page.",
     robots: ROBOTS_NOINDEX,
   },
+};
+
+const sameAsLinks = () => {
+  const social = activeSocialLinks().map((s) => s.url);
+  return [CHROME_WEB_STORE_URL, ...social];
 };
 
 export const ORG_JSON_LD = {
@@ -169,7 +203,8 @@ export const ORG_JSON_LD = {
   url: SITE_URL,
   logo: `${SITE_URL}/logo.png`,
   brand: { "@type": "Brand", name: SITE_NAME },
-  sameAs: activeSocialLinks().map((s) => s.url),
+  email: "support@flipur.trade",
+  sameAs: sameAsLinks(),
   address: {
     "@type": "PostalAddress",
     streetAddress: "42, 19th Cross, Banashankari 2nd Stage",
@@ -179,7 +214,7 @@ export const ORG_JSON_LD = {
     addressCountry: "IN",
   },
   description:
-    "Quantum Financial Analyst builds Flipur, a Chrome extension for TradingView and Delta Exchange that uses the user interface to give a different user experience on order menus and tickets.",
+    "Quantum Financial Analyst builds Flipur, trading psychology software for Chrome: a Chrome extension for TradingView and Delta Exchange that flips Buy/Sell button labels to add a pause before impulse trades.",
 };
 
 export const WEBSITE_JSON_LD = {
@@ -222,9 +257,11 @@ export function buildSoftwareApplicationJsonLd() {
       },
     ],
     description:
-      "Trading psychology software: a Chrome extension for TradingView and Delta Exchange that uses the user interface to give a different user experience so the control you click places the opposite order. Software tool only, not financial advice. No guaranteed profits.",
+      "Flipur, trading psychology software for Chrome: flips Buy/Sell button labels on TradingView and Delta Exchange to add a pause before impulse trades. You still place every order. Software tool only, not financial advice. No guaranteed profits.",
     url: SITE_URL,
     image: DEFAULT_OG_IMAGE,
+    downloadUrl: CHROME_WEB_STORE_URL,
+    sameAs: sameAsLinks(),
     publisher: { "@type": "Organization", name: OPERATOR_NAME },
   };
 }

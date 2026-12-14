@@ -21,6 +21,12 @@ import { TrialPage } from "./pages/TrialPage.jsx";
 import { ReviewsPage } from "./pages/ReviewsPage.jsx";
 import { MetaLandingPage, SearchLandingPage } from "./pages/AdLandingPage.jsx";
 import { DemoPage } from "./pages/DemoPage.jsx";
+import {
+  HowButtonFlipPsychologyPage,
+  FlipurVsRuleLockPage,
+  TradingViewImpulsePage,
+  DeltaExchangeImpulsePage,
+} from "./pages/EducationalPages.jsx";
 import { captureReferralFromSearch } from "./lib/referral.js";
 import { captureAttributionFromSearch } from "./lib/attribution.js";
 
@@ -97,6 +103,10 @@ function Shell() {
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/how-button-flip-trading-psychology-works" element={<HowButtonFlipPsychologyPage />} />
+        <Route path="/flipur-vs-rule-lock-extensions" element={<FlipurVsRuleLockPage />} />
+        <Route path="/tradingview-impulse-trade-prevention" element={<TradingViewImpulsePage />} />
+        <Route path="/delta-exchange-impulse-trade-prevention" element={<DeltaExchangeImpulsePage />} />
         <Route path="/reviews" element={<ReviewsPage />} />
         <Route path="/feedback" element={<FeedbackPage />} />
         <Route path="/trial" element={<TrialPage />} />

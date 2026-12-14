@@ -13,6 +13,7 @@ export function Logo() {
 
 const NAV_LINKS = [
   { to: "/how-it-works", label: "How it works" },
+  { to: "/demo", label: "Interactive demo" },
   { to: "/pricing", label: "Pricing" },
   { to: "/about", label: "About" },
   { to: "/reviews", label: "Reviews", muted: true },

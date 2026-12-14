@@ -13,8 +13,8 @@ export const COMPANY = {
   addressCountry: "IN",
   gstin: "29DYOPP8692E1ZG",
   site: "https://flipur.trade",
-  supportEmail: "makemoney@flipur.trade",
-  partnerEmail: "makemoney@flipur.trade",
+  supportEmail: "support@flipur.trade",
+  partnerEmail: "support@flipur.trade",
   instagram: "https://www.instagram.com/flipurtrade",
 };
 

@@ -11,6 +11,8 @@ import {
   buildSoftwareApplicationJsonLd,
   sitemapPaths,
 } from "./src/seo-data.js";
+import { AEO_FAQS } from "./src/content/aeoFaq.js";
+import { staticBodyForRoute } from "./src/content/seoStaticBody.js";
 
 const escAttr = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -27,6 +29,27 @@ function setMeta(html, attr, key, content) {
 
 function urlFor(path) {
   return path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
+}
+
+function buildFaqPageJsonLd(faqPairs) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqPairs.map(([question, answer]) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
+}
+
+function injectStaticBody(html, route) {
+  const body = staticBodyForRoute(route);
+  // Place crawlable copy inside #root. React createRoot replaces it when JS runs.
+  if (/<div id="root"><\/div>/i.test(html)) {
+    return html.replace(/<div id="root"><\/div>/i, `<div id="root">${body}</div>`);
+  }
+  return html.replace(/<div id="root">[\s\S]*?<\/div>/i, `<div id="root">${body}</div>`);
 }
 
 /** Applies one route's title, description, canonical, robots, OG/Twitter tags, and JSON-LD to the HTML shell. */
@@ -54,10 +77,15 @@ export function applyRouteMeta(shell, route) {
   html = setMeta(html, "name", "twitter:image", DEFAULT_OG_IMAGE);
 
   const graphs = [ORG_JSON_LD, WEBSITE_JSON_LD];
-  if (route.path === "/") graphs.push(buildSoftwareApplicationJsonLd());
+  if (route.path === "/") {
+    graphs.push(buildSoftwareApplicationJsonLd());
+    graphs.push(buildFaqPageJsonLd(AEO_FAQS));
+  }
   const ld = `<script type="application/ld+json" id="flipur-static-jsonld">${JSON.stringify(graphs)}</script>`;
   html = html.replace(/<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>\s*/gi, "");
   html = html.replace("</head>", () => `    ${ld}\n  </head>`);
+
+  html = injectStaticBody(html, route);
 
   return html;
 }
@@ -73,7 +101,7 @@ function buildSitemap() {
 /**
  * Vite plugin: after the build, writes one static HTML file per route (home -> index.html,
  * /pricing -> pricing.html, /checkout/success -> checkout/success.html, 404.html) with that route's
- * own meta tags, so crawlers and ad reviewers see correct metadata before JavaScript runs.
+ * own meta tags and crawlable body copy, so crawlers see correct metadata and text before JavaScript runs.
  * Firebase Hosting serves these via "cleanUrls": true (see firebase.json).
  */
 export function routeMetaPlugin() {

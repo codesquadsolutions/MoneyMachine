@@ -106,6 +106,6 @@ More detail: [docs/VPS_API.md](./docs/VPS_API.md).
 | [docs/flipur-n8n-knowledge-base.md](./docs/flipur-n8n-knowledge-base.md) | Support agent KB |
 | [api/README.md](./api/README.md) | API local setup |
 
-Support: makemoney@flipur.trade
+Support: support@flipur.trade
 
 .

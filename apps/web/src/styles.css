@@ -467,6 +467,14 @@ main > section:first-of-type {
   padding-top: 20px;
 }
 
+.home-faq {
+  padding: 48px 0 24px;
+}
+
+.home-faq .sub {
+  margin-bottom: 20px;
+}
+
 .home-links {
   padding: 64px 0 84px;
 }

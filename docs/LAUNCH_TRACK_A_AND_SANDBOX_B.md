@@ -10,7 +10,7 @@ Firebase Hosting project: **`money-machine-247`**. Backend: **VPS API** ([ARCHIT
 
 ### What goes live
 
-- Home, trust pages, `/billing`, psychology copy, `makemoney@flipur.trade`, logo, `og.png`
+- Home, trust pages, `/billing`, psychology copy, `support@flipur.trade`, logo, `og.png`
 - **No requirement** for Dodo live or bank approval
 - Pricing page **can** stay visible; checkout only works after Sandbox B API + Dodo test keys
 
@@ -36,7 +36,7 @@ npx firebase-tools deploy --only hosting:web --project money-machine-247
 | 3 | `/about`, `/security`, `/billing`, `/support` load | |
 | 4 | Footer — Billing & cancellation, Privacy, Terms | |
 | 5 | `/og.png` — share card | |
-| 6 | Email links → `makemoney@flipur.trade` | |
+| 6 | Email links → `support@flipur.trade` | |
 | 7 | Support chat bubble opens (n8n) | |
 
 ### Rollback Track A
@@ -208,6 +208,6 @@ npx firebase-tools use money-machine-247
 
 ## What to tell the market today
 
-- **Yes:** Install free from Chrome, psychology story, support `makemoney@flipur.trade`
+- **Yes:** Install free from Chrome, psychology story, support `support@flipur.trade`
 - **Not yet (until live Dodo):** “Subscribe now with real money” in paid ads
 - **Practice:** Sandbox B with test cards only

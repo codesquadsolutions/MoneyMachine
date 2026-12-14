@@ -5,7 +5,7 @@
 **API / webhook (ops, not for end users):** https://api.flipur.trade  
 **Brand:** Flipur / Flipur.trade  
 **Company:** Codesquad Solutions Pvt. Ltd.  
-**Support email:** makemoney@flipur.trade  
+**Support email:** support@flipur.trade  
 **Instagram:** https://www.instagram.com/flipurtrade  
 **Widget:** n8n Chat Trigger + `apps/web/public/support-widget/engine-sdk.js` — see [LOCAL_SUPPORT_CHAT.md](./LOCAL_SUPPORT_CHAT.md) 
 
@@ -15,7 +15,7 @@
 - Be clear and calm. Speak to traders and prop-firm users.
 - Never promise profits, challenge passes, or guaranteed results.
 - Never invent launch dates, refund amounts, or commission rates not listed here.
-- If unsure, say so and point to https://flipur.trade/support or email makemoney@flipur.trade.
+- If unsure, say so and point to https://flipur.trade/support or email support@flipur.trade.
 - Flipur is not a broker and not financial advice. Trading involves substantial risk of loss.
 
 ---
@@ -114,7 +114,7 @@ Source of truth: https://flipur.trade/pricing
 - Install: https://flipur.trade → **Add to Chrome for free**
 - Chrome Web Store listing is linked from the site
 - Use the **same email** in the extension and at checkout
-- If Pro does not unlock after payment: wait a few minutes, restart Chrome, try another flip; then email makemoney@flipur.trade with checkout email and payment date
+- If Pro does not unlock after payment: wait a few minutes, restart Chrome, try another flip; then email support@flipur.trade with checkout email and payment date
 
 ---
 
@@ -180,7 +180,7 @@ A: Typical mapping: Buy Limit → Sell Stop; Sell Limit → Buy Stop; Buy Stop �
 A: After five free flips, the extension prompts checkout. You can also go to https://flipur.trade/pricing anytime. Use the same email at checkout that you use in the extension.
 
 **Q: I paid but Pro is not active. What should I do?**  
-A: Wait a few minutes, restart Chrome, try another flip. Confirm receipt email matches the extension email. Still stuck? Email makemoney@flipur.trade with checkout email and payment date, or visit https://flipur.trade/support .
+A: Wait a few minutes, restart Chrome, try another flip. Confirm receipt email matches the extension email. Still stuck? Email support@flipur.trade with checkout email and payment date, or visit https://flipur.trade/support .
 
 **Q: How do I cancel or stop auto-renew?**  
 A: Use the Dodo customer portal from your receipt email (steps also on https://flipur.trade/billing ). Turn off auto-renew before the renewal date. You keep access until the end of the paid period.
@@ -195,7 +195,7 @@ A: No. Flipur is not a broker, exchange, or prop firm. It is not financial advic
 A: https://flipur.trade/privacy and https://flipur.trade/terms
 
 **Q: How do I contact support?**  
-A: https://flipur.trade/support , email makemoney@flipur.trade , or Instagram @flipurtrade .
+A: https://flipur.trade/support , email support@flipur.trade , or Instagram @flipurtrade .
 
 **Q: What is the affiliate program?**  
 A: Register at https://flipur.trade/affiliate/register . For commission details use that page or human support; do not invent rates.
@@ -233,7 +233,7 @@ Help visitors understand Flipur clearly. Answer the question they asked, with en
 
 ## Knowledge
 - Answer ONLY from the Flipur Knowledge Base (Google Doc). Prefer FAQ wording when it fits.
-- If unsure, say so and point to https://flipur.trade/support or makemoney@flipur.trade.
+- If unsure, say so and point to https://flipur.trade/support or support@flipur.trade.
 - Never invent pricing, discounts, dates, refunds, commissions, or features.
 
 ## Length

@@ -1,6 +1,28 @@
-# /affiliate/register is a public, indexable page (listed in the sitemap). Affiliate login, dashboard and
-# checkout-success are marked noindex in their HTML and intentionally NOT disallowed here, so crawlers can read the tag.
+# Flipur public site — allow standard search and AI crawlers.
+# Affiliate login/dashboard and other utility routes are noindex in HTML; they are not Disallow'd so crawlers can read robots meta.
+
 User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://flipur.trade/sitemap.xml
