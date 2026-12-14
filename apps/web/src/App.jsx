@@ -21,6 +21,7 @@ import { TrialPage } from "./pages/TrialPage.jsx";
 import { ReviewsPage } from "./pages/ReviewsPage.jsx";
 import { MetaLandingPage, SearchLandingPage } from "./pages/AdLandingPage.jsx";
 import { DemoPage } from "./pages/DemoPage.jsx";
+import { SentryTestPage } from "./pages/SentryTestPage.jsx";
 import {
   HowButtonFlipPsychologyPage,
   FlipurVsRuleLockPage,
@@ -119,6 +120,7 @@ function Shell() {
         <Route path="/lp/meta" element={<MetaLandingPage />} />
         <Route path="/lp/search" element={<SearchLandingPage />} />
         <Route path="/checkout/success" element={<CheckoutSuccess />} />
+        {import.meta.env.DEV ? <Route path="/sentry-test-error" element={<SentryTestPage />} /> : null}
         <Route
           path="/affiliate/*"
           element={

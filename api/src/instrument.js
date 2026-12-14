@@ -5,12 +5,17 @@
 import * as Sentry from "@sentry/node";
 
 const dsn = String(process.env.SENTRY_DSN || "").trim();
+const isProd = (process.env.SENTRY_ENVIRONMENT || process.env.NODE_ENV || "production") === "production";
 
 if (dsn) {
   Sentry.init({
     dsn,
     environment: process.env.SENTRY_ENVIRONMENT || process.env.DODO_PAYMENTS_ENVIRONMENT || "production",
-    tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE || 0.1),
+    // Local/dev: sample everything so verification is easy. Production: stay low by default.
+    tracesSampleRate: Number(
+      process.env.SENTRY_TRACES_SAMPLE_RATE ?? (isProd ? 0.1 : 1.0),
+    ),
+    enableLogs: true,
     sendDefaultPii: false,
   });
 }

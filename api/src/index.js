@@ -60,6 +60,14 @@ app.get("/health", (_req, res) => {
   res.json({ ok: true, service: "flipur-api", db: "postgres", sentry: sentryEnabled });
 });
 
+/** Temporary verification route — only when SENTRY_ALLOW_TEST_ERROR=1 */
+app.get("/api/sentry-test-error", (_req, _res) => {
+  if (process.env.SENTRY_ALLOW_TEST_ERROR !== "1") {
+    return _res.status(404).json({ error: "Not found" });
+  }
+  throw new Error(`Sentry test error ${Date.now()}`);
+});
+
 /** Rate-limit only password login actions on multiplexed admin/CRM POSTs. */
 function loginActionLimiter(req, res, next) {
   if (String(req.body?.action || "").toLowerCase() === "login") {
@@ -82,9 +90,12 @@ app.post("/api/waitlist/join", formLimiter, handleWaitlistJoin);
 app.post("/api/waitlist/status", formLimiter, handleWaitlistStatus);
 app.post("/api/feedback", formLimiter, handleFeedbackSubmit);
 
+if (sentryEnabled) {
+  Sentry.setupExpressErrorHandler(app);
+}
+
 app.use((err, _req, res, _next) => {
   console.error(err);
-  if (sentryEnabled) Sentry.captureException(err);
   sendError(res, err);
 });
 
