@@ -245,9 +245,23 @@ app.post("/api/v1/chat/:botId", perIp, async (req, res) => {
     }
 
     if (!isFlipurRelevant(message)) {
-      const reply = "I am best with Flipur — trial, pricing, how it works, billing, or affiliates. What would help?";
+      const reply =
+        "I am best with Flipur — trial, pricing, how it works, the interactive demo, billing, or affiliates. What would help?";
       remember(session, message, reply);
       return res.set("Cache-Control", "no-store").json({ reply, source: "guard" });
+    }
+
+    // Soft fallback if scoring missed but the user clearly asked about the interactive demo.
+    if (
+      topic === "demo" ||
+      /\b(try\s+(a\s+)?demo|interactive\s+demo|simulated\s+chart|demo\s+chart)\b/i.test(message)
+    ) {
+      const reply = withSoftCta(
+        "Yes — try the interactive demo at https://flipur.trade/demo (simulated chart, no account, no real orders).",
+        "demo",
+      );
+      remember(session, message, reply);
+      return res.set("Cache-Control", "no-store").json({ reply, source: "demo-fallback" });
     }
 
     if (!hasKey) {

@@ -92,6 +92,11 @@ function scoreEntry(entry, terms, queryLower = "") {
   if (/\b(cost|price|pricing|how much)\b/.test(queryLower) && /how fast|access after|billing and privacy/.test(hay)) {
     s -= 4;
   }
+  // Prefer interactive-demo FAQs over "demo or paper" prop-firm wording.
+  if (/\bdemo\b/.test(queryLower) && /flipur\.trade\/demo|interactive demo|simulated chart/.test(hay)) s += 10;
+  if (/\bdemo\b/.test(queryLower) && /demo or paper|practice or paper/.test(hay) && !/flipur\.trade\/demo/.test(hay)) {
+    s -= 6;
+  }
   return s;
 }
 
@@ -155,6 +160,9 @@ export function detectTopic(query) {
 /** True when the message looks Flipur-related enough to allow a Gemini fallback. */
 export function isFlipurRelevant(query) {
   const q = String(query || "").toLowerCase();
+  // Demo / try-before-install — never treat as off-topic (was falling through to the guard reply).
+  if (/\b(demo|interactive|simulated\s+chart)\b/.test(q)) return true;
+  if (/\btry\b/.test(q) && /\b(demo|chart|flipur|before|without|install)\b/.test(q)) return true;
   if (
     /\b(flipur|tradingview|delta|chrome|extension|trial|license|whop|dodo|prop|billing|pricing|affiliate|partner)\b/.test(
       q,

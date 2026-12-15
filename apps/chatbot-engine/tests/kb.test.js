@@ -70,8 +70,17 @@ test("merging semantic and keyword hits de-duplicates by body", () => {
 test("detectTopic and relevance helpers", () => {
   assert.equal(detectTopic("how much is monthly plan"), "pricing");
   assert.equal(detectTopic("I want to become an affiliate"), "affiliate");
+  assert.equal(detectTopic("can i try a demo?"), "demo");
   assert.equal(isFlipurRelevant("how do I install Flipur"), true);
+  assert.equal(isFlipurRelevant("can i try a demo?"), true);
   assert.equal(isFlipurRelevant("what is the weather in Paris"), false);
+});
+
+test("demo questions retrieve the interactive demo link", () => {
+  const entries = loadKnowledge(kbDir);
+  const direct = bestDirectAnswer(entries, "can i try a demo?");
+  assert.ok(direct, "expected a direct demo answer");
+  assert.match(direct.answer, /flipur\.trade\/demo/i);
 });
 
 test("soft CTA is appended once", () => {
