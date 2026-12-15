@@ -2,8 +2,19 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadKnowledge, keywordSearch, chunkText, faqBlocks } from "../lib/kb.js";
+import {
+  loadKnowledge,
+  keywordSearch,
+  chunkText,
+  faqBlocks,
+  bestDirectAnswer,
+  detectTopic,
+  isFlipurRelevant,
+  parseFaqEntry,
+} from "../lib/kb.js";
 import { mergeHits } from "../lib/embeddings.js";
+import { withSoftCta } from "../lib/sales.js";
+import { wantsAffiliateIntake, startAffiliateIntake, handleAffiliateTurn } from "../lib/affiliateIntake.js";
 
 const kbDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../kb");
 
@@ -27,15 +38,62 @@ test("the shipped knowledge base loads", () => {
 
 test("pricing questions retrieve the pricing facts and never a discount", () => {
   const entries = loadKnowledge(kbDir);
-  const hits = keywordSearch(entries, "how much does Flipur Pro cost").map((h) => h.body).join("\n");
+  const hits = keywordSearch(entries, "how much does Flipur Pro cost")
+    .map((h) => h.body)
+    .join("\n");
   assert.match(hits, /\$49/);
-  // No discounted prices may appear as an answer (the rule text may still say "never mention 50% off").
   assert.doesNotMatch(hits, /\$24\.50|\$23\.28|\$249\.50|\$237\.03/);
   assert.doesNotMatch(hits, /Launch offer:\s*\*\*50% off/i);
+});
+
+test("pricing questions get a strong direct KB answer without Gemini", () => {
+  const entries = loadKnowledge(kbDir);
+  const direct = bestDirectAnswer(entries, "how much does Flipur Pro cost");
+  assert.ok(direct, "expected a direct FAQ answer");
+  assert.match(direct.answer, /\$49/);
+  assert.ok(direct.score >= 10);
+});
+
+test("parseFaqEntry extracts Answer text", () => {
+  const parsed = parseFaqEntry("Question: Cost?\nAnswer: It is $49/month.");
+  assert.equal(parsed.question, "Cost?");
+  assert.match(parsed.answer, /\$49/);
 });
 
 test("merging semantic and keyword hits de-duplicates by body", () => {
   const merged = mergeHits([{ body: "a", score: 0.9 }], [{ body: "a", score: 3 }, { body: "b", score: 1 }], 5);
   assert.equal(merged.filter((m) => m.body === "a").length, 1);
   assert.equal(merged[0].body, "a");
+});
+
+test("detectTopic and relevance helpers", () => {
+  assert.equal(detectTopic("how much is monthly plan"), "pricing");
+  assert.equal(detectTopic("I want to become an affiliate"), "affiliate");
+  assert.equal(isFlipurRelevant("how do I install Flipur"), true);
+  assert.equal(isFlipurRelevant("what is the weather in Paris"), false);
+});
+
+test("soft CTA is appended once", () => {
+  const withCta = withSoftCta("Flipur flips Buy and Sell.", "general");
+  assert.match(withCta, /flipur\.trade/i);
+  const already = withSoftCta("Try Add to Chrome for free on https://flipur.trade .", "general");
+  assert.equal(already, "Try Add to Chrome for free on https://flipur.trade .");
+});
+
+test("affiliate intent: apply yes, FAQ no", () => {
+  assert.equal(wantsAffiliateIntake("I want to become an affiliate"), true);
+  assert.equal(wantsAffiliateIntake("join as a partner"), true);
+  assert.equal(wantsAffiliateIntake("What is the affiliate program?"), false);
+});
+
+test("affiliate intake collects name then email", async () => {
+  const session = { affiliate: null };
+  const start = startAffiliateIntake(session);
+  assert.match(start, /full name/i);
+  const r1 = await handleAffiliateTurn(session, "Ada Lovelace", { apiBase: "http://127.0.0.1:9" });
+  assert.equal(r1.handled, true);
+  assert.match(r1.reply, /email/i);
+  assert.equal(session.affiliate.data.displayName, "Ada Lovelace");
+  const r2 = await handleAffiliateTurn(session, "not-an-email", {});
+  assert.match(r2.reply, /email/i);
 });

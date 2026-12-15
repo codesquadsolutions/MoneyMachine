@@ -1,14 +1,17 @@
 /**
- * Flipur support chatbot, powered by QFA.
+ * Flipur sales + support chatbot, powered by QFA.
  *
- * One process, no database. Chat history lives in memory per browser session; the knowledge base is read from
- * ./kb on boot; semantic search vectors are cached in ./.cache. Restarting the process clears chat history.
+ * Answer order:
+ *   1) Affiliate multi-turn intake → POST Flipur API /api/affiliate/interest
+ *   2) Strong KB/FAQ hit → reply from knowledge (no Gemini)
+ *   3) Flipur-relevant + weak KB → Gemini with retrieved context
+ *   4) Otherwise → short FAQ redirect + soft CTA
  *
- * Endpoints (the contract used by public/widget/sdk.js):
+ * Endpoints (contract used by public/widget/sdk.js):
  *   GET     /health
  *   GET     /widget/sdk.js
- *   OPTIONS /api/v1/chat/:botId   CORS preflight
- *   GET     /api/v1/chat/:botId   widget config { name, welcomeMessage, themeColor }
+ *   OPTIONS /api/v1/chat/:botId
+ *   GET     /api/v1/chat/:botId   widget config
  *   POST    /api/v1/chat/:botId   { message, sessionId } -> { reply }
  */
 import express from "express";
@@ -16,9 +19,11 @@ import cors from "cors";
 import rateLimit from "express-rate-limit";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadKnowledge, keywordSearch } from "./lib/kb.js";
+import { loadKnowledge, keywordSearch, bestDirectAnswer, detectTopic, isFlipurRelevant } from "./lib/kb.js";
 import { EmbeddingIndex, mergeHits } from "./lib/embeddings.js";
 import { buildSystemPrompt, formatContext } from "./lib/prompt.js";
+import { withSoftCta, WELCOME_SALES } from "./lib/sales.js";
+import { handleAffiliateTurn, isAffiliateActive, wantsAffiliateIntake } from "./lib/affiliateIntake.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -26,18 +31,19 @@ const env = process.env;
 const PORT = Number(env.PORT || 3000);
 const BOT_ID = env.BOT_ID || "flipur-support";
 const BOT_NAME = env.BOT_NAME || "Flipur Support";
-const WELCOME = env.WELCOME_MESSAGE || "Hi! Ask about installing Flipur, pricing, supported platforms, or billing.";
+const WELCOME = env.WELCOME_MESSAGE || WELCOME_SALES;
 const THEME_COLOR = env.THEME_COLOR || "#00f59b";
 const GEMINI_API_KEY = (env.GEMINI_API_KEY || "").trim();
 const GEMINI_MODEL = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const EMBEDDING_MODEL = env.EMBEDDING_MODEL || "gemini-embedding-001";
-const DAILY_LIMIT = Number(env.DAILY_MESSAGE_LIMIT || 300); // protects the shared free-tier Gemini quota
+const DAILY_LIMIT = Number(env.DAILY_MESSAGE_LIMIT || 300);
+const FLIPUR_API_BASE = (env.FLIPUR_API_BASE || "https://api.flipur.trade").replace(/\/$/, "");
 const ALLOWED_ORIGINS = (env.ALLOWED_ORIGINS || "https://flipur.trade,https://www.flipur.trade,http://localhost:5173")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
 
-const SESSION_IDLE_MS = 2 * 60 * 60 * 1000; // forget a visitor's chat after 2 hours idle
+const SESSION_IDLE_MS = 2 * 60 * 60 * 1000;
 const HISTORY_TURNS = 10;
 
 // ---------------------------------------------------------------- knowledge --
@@ -46,12 +52,16 @@ console.log(`Knowledge base: ${knowledge.length} chunk(s) from ${new Set(knowled
 
 const hasKey = GEMINI_API_KEY.length > 0;
 const embedder = hasKey
-  ? new EmbeddingIndex({ apiKey: GEMINI_API_KEY, model: EMBEDDING_MODEL, cachePath: path.join(here, ".cache", "kb-embeddings.json") })
+  ? new EmbeddingIndex({
+      apiKey: GEMINI_API_KEY,
+      model: EMBEDDING_MODEL,
+      cachePath: path.join(here, ".cache", "kb-embeddings.json"),
+    })
   : null;
 if (embedder) {
   embedder.build(knowledge).catch((e) => console.error("Embedding build failed; keyword search only:", e.message));
 } else {
-  console.warn("GEMINI_API_KEY is not set: the chat API will return 503 until it is added.");
+  console.warn("GEMINI_API_KEY is not set: FAQ/KB answers still work; Gemini fallback is off.");
 }
 
 async function retrieve(query) {
@@ -67,12 +77,12 @@ async function retrieve(query) {
 }
 
 // ----------------------------------------------------------------- sessions --
-const sessions = new Map(); // sessionId -> { turns: [{ role, text }], touched }
+const sessions = new Map();
 
 function getSession(id) {
   let s = sessions.get(id);
   if (!s) {
-    s = { turns: [], touched: Date.now() };
+    s = { turns: [], touched: Date.now(), affiliate: null };
     sessions.set(id, s);
   }
   s.touched = Date.now();
@@ -85,7 +95,7 @@ setInterval(() => {
 }, 10 * 60 * 1000).unref();
 
 // ------------------------------------------------------------- daily budget --
-// Counted per Pacific day, matching Google's free-tier quota reset.
+// Counts Gemini generations only (KB-direct answers are free).
 let dayKey = "";
 let usedToday = 0;
 function underDailyLimit() {
@@ -99,7 +109,6 @@ function underDailyLimit() {
   return true;
 }
 
-// Per-bot per-minute throttle (protects the single shared API key).
 const botWindow = { start: Date.now(), count: 0 };
 function botUnderMinuteLimit(limit = 60) {
   if (Date.now() - botWindow.start > 60_000) {
@@ -132,10 +141,22 @@ async function askGemini({ system, turns }) {
   return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "Sorry, I could not answer that right now.";
 }
 
+function remember(session, message, reply) {
+  session.turns.push({ role: "user", text: message }, { role: "assistant", text: reply });
+  session.turns = session.turns.slice(-HISTORY_TURNS * 2);
+}
+
+function offlineFallback(topic) {
+  return withSoftCta(
+    "I do not have a confident answer for that in my Flipur knowledge base right now. See https://flipur.trade/faq or email support@flipur.trade .",
+    topic,
+  );
+}
+
 // ------------------------------------------------------------------- app --
 const app = express();
 app.disable("x-powered-by");
-app.set("trust proxy", 1); // behind Render / Fly / a reverse proxy: use the real client IP
+app.set("trust proxy", 1);
 
 app.use(
   "/api",
@@ -150,7 +171,13 @@ app.use(express.json({ limit: "10kb" }));
 app.use("/widget", express.static(path.join(here, "public", "widget"), { maxAge: "1h" }));
 
 app.get("/health", (_req, res) => {
-  res.json({ ok: true, embeddings: Boolean(embedder?.ready), knowledgeChunks: knowledge.length });
+  res.json({
+    ok: true,
+    embeddings: Boolean(embedder?.ready),
+    gemini: hasKey,
+    knowledgeChunks: knowledge.length,
+    apiBase: FLIPUR_API_BASE,
+  });
 });
 
 const perIp = rateLimit({
@@ -174,35 +201,80 @@ app.post("/api/v1/chat/:botId", perIp, async (req, res) => {
   const sessionId = typeof req.body?.sessionId === "string" ? req.body.sessionId : "";
   if (!message || !/^[\w-]{8,64}$/.test(sessionId)) return res.status(400).json({ error: "Invalid request" });
 
-  if (!hasKey) return res.status(503).json({ error: "The assistant is not configured yet." });
   if (!botUnderMinuteLimit()) return res.status(429).json({ error: "Too many messages. Please slow down." });
-  if (!underDailyLimit()) {
-    return res.status(429).json({ error: "The assistant has reached its daily limit. Please try again tomorrow." });
-  }
 
   const session = getSession(sessionId);
+  const topic = detectTopic(message);
+
   try {
+    // 1) Affiliate intake (active flow or clear apply/join intent)
+    if (isAffiliateActive(session) || wantsAffiliateIntake(message)) {
+      const aff = await handleAffiliateTurn(session, message, { apiBase: FLIPUR_API_BASE });
+      if (aff.handled) {
+        remember(session, message, aff.reply);
+        return res.set("Cache-Control", "no-store").json({ reply: aff.reply, source: "affiliate" });
+      }
+    }
+
+    // 2) Strong KB / FAQ hit — no Gemini
+    const direct = bestDirectAnswer(knowledge, message);
+    if (direct) {
+      const reply = withSoftCta(direct.answer, topic);
+      remember(session, message, reply);
+      return res.set("Cache-Control", "no-store").json({ reply, source: "kb" });
+    }
+
+    // 3) Gemini only for Flipur-relevant questions not covered by KB
+    if (!isFlipurRelevant(message)) {
+      const reply = withSoftCta(
+        "I am here for Flipur — install, trial, pricing, platforms, billing, and affiliates. See https://flipur.trade/faq or ask about those topics.",
+        "general",
+      );
+      remember(session, message, reply);
+      return res.set("Cache-Control", "no-store").json({ reply, source: "guard" });
+    }
+
+    if (!hasKey) {
+      const reply = offlineFallback(topic);
+      remember(session, message, reply);
+      return res.set("Cache-Control", "no-store").json({ reply, source: "kb-fallback" });
+    }
+
+    if (!underDailyLimit()) {
+      const reply = withSoftCta(
+        "I have reached today's AI answer limit. For Flipur help see https://flipur.trade/faq or https://flipur.trade/support .",
+        topic,
+      );
+      remember(session, message, reply);
+      return res.set("Cache-Control", "no-store").json({ reply, source: "quota" });
+    }
+
     const context = await retrieve(message);
     const turns = [...session.turns.slice(-HISTORY_TURNS), { role: "user", text: message }];
-    // Gemini expects the first turn to be the user's; drop a leading assistant turn if present.
     while (turns.length && turns[0].role !== "user") turns.shift();
-    // Retrieved text rides along with the latest user turn, never inside the system prompt.
     const lastIdx = turns.length - 1;
     turns[lastIdx] = {
       role: "user",
       text: `CONTEXT:\n${formatContext(context.map((body) => ({ body })))}\n\nCustomer message:\n${message}`,
     };
 
-    const reply = await askGemini({ system: buildSystemPrompt({ botName: BOT_NAME }), turns });
-    session.turns.push({ role: "user", text: message }, { role: "assistant", text: reply });
-    session.turns = session.turns.slice(-HISTORY_TURNS * 2);
-    res.set("Cache-Control", "no-store").json({ reply });
+    try {
+      let reply = await askGemini({ system: buildSystemPrompt({ botName: BOT_NAME }), turns });
+      reply = withSoftCta(reply, topic);
+      remember(session, message, reply);
+      return res.set("Cache-Control", "no-store").json({ reply, source: "gemini" });
+    } catch (err) {
+      console.error("[chat] Gemini failed, using offline fallback:", err.message);
+      const reply = offlineFallback(topic);
+      remember(session, message, reply);
+      return res.set("Cache-Control", "no-store").json({ reply, source: "fallback" });
+    }
   } catch (err) {
-    console.error("[chat] generation failed:", err.message);
+    console.error("[chat] handler failed:", err.message);
     res.status(502).json({ error: "The assistant is temporarily unavailable. Please try again shortly." });
   }
 });
 
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));
 
-app.listen(PORT, () => console.log(`Flipur support chatbot (QFA) listening on :${PORT}`));
+app.listen(PORT, () => console.log(`Flipur sales chatbot (QFA) listening on :${PORT}`));
