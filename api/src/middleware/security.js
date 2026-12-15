@@ -45,4 +45,9 @@ export function warnIfInsecureConfig() {
       "[flipur-api] WARNING: TRIAL_SIGNING_KEY is missing. /api/trial/start will fail until it is set.",
     );
   }
+  if (!String(process.env.FIREBASE_WEB_API_KEY || process.env.VITE_FIREBASE_API_KEY || "").trim()) {
+    console.warn(
+      "[flipur-api] WARNING: FIREBASE_WEB_API_KEY is missing. /api/trial/start cannot verify Google sign-in.",
+    );
+  }
 }

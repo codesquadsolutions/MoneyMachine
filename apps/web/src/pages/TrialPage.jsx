@@ -135,7 +135,11 @@ export function TrialPage() {
             </p>
           </>
         )}
-        {error ? <p className="err">{error}</p> : null}
+        {error ? (
+          <p className="err" role="alert">
+            {error}
+          </p>
+        ) : null}
       </div>
     </main>
   );

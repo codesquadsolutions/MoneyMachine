@@ -1,6 +1,5 @@
 import crypto from "node:crypto";
 import { query } from "../db.js";
-import { initFirebase, getAuth } from "../firebase.js";
 import { httpError } from "./httpError.js";
 
 export const TRIAL_HOURS = 24;
@@ -32,16 +31,43 @@ function loadKey() {
   return crypto.createPrivateKey({ key: Buffer.from(value, "base64"), format: "der", type: "pkcs8" });
 }
 
+/**
+ * Verify Firebase ID token via Identity Toolkit (web API key).
+ * Avoids needing a service-account JSON on the VPS.
+ */
+async function verifyFirebaseIdToken(idToken) {
+  const apiKey = String(
+    process.env.FIREBASE_WEB_API_KEY || process.env.VITE_FIREBASE_API_KEY || "",
+  ).trim();
+  if (!apiKey) {
+    throw httpError(503, "FIREBASE_WEB_API_KEY is not configured.", "failed-precondition");
+  }
+  const url = `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`;
+  const resp = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idToken }),
+  });
+  const json = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    throw httpError(401, "Sign in with Google to start your free trial.", "unauthenticated");
+  }
+  const user = json.users?.[0];
+  if (!user?.localId || !user?.email) {
+    throw httpError(401, "Sign in with Google to start your free trial.", "unauthenticated");
+  }
+  return {
+    uid: user.localId,
+    email: user.email,
+    email_verified: user.emailVerified === true,
+  };
+}
+
 async function verifyBearer(req) {
   const header = String(req.get("authorization") || "");
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
   if (!token) throw httpError(401, "Sign in with Google to start your free trial.", "unauthenticated");
-  initFirebase();
-  try {
-    return await getAuth().verifyIdToken(token);
-  } catch {
-    throw httpError(401, "Sign in with Google to start your free trial.", "unauthenticated");
-  }
+  return verifyFirebaseIdToken(token);
 }
 
 /**
@@ -91,6 +117,7 @@ export async function handleStartTrial(req, res) {
     return res.json({ ok: true, expired: false, fresh, code, startedAt, expiresAt });
   } catch (err) {
     const status = err.status || 500;
+    console.error("[trial/start]", err.message || err);
     return res.status(status).json({ error: err.message || "Could not start trial.", code: err.code || undefined });
   }
 }
