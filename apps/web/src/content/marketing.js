@@ -215,6 +215,7 @@ export const faqs = [
   ],
   [
     "Are there any discounts?",
+    // Live copy is overridden on the FAQ page while the holiday window is open (see content/holiday.js).
     "No promotional offer is running right now. The price on the pricing page is the price you pay, plus any applicable taxes. If a valid partner referral code is applied at checkout, any discount it carries is shown at checkout before you pay.",
   ],
   [

@@ -1,6 +1,6 @@
 /**
  * Display-only catalog. These amounts MUST match the prices of the Dodo products configured for checkout
- * (see functions/affiliate/dodoProducts.js). No promotional offer is currently running.
+ * (see functions/affiliate/dodoProducts.js). Holiday sale UI is gated in content/holiday.js.
  */
 export const PRICING = {
   monthly: {
@@ -20,5 +20,11 @@ export const PRICING = {
 };
 
 export function formatUsd(amount) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 }).format(amount);
+  const fraction = Number.isInteger(amount) ? 0 : 2;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: fraction,
+    maximumFractionDigits: 2,
+  }).format(amount);
 }

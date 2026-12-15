@@ -67,10 +67,13 @@ body {
   color: var(--t);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  /* Base green wash + soft seasonal corners (still secondary to Flipur green). */
+  background-image: radial-gradient(900px 500px at 75% -5%, color-mix(in srgb, var(--g) 12%, transparent), transparent 60%);
+}
+
+body.xmas-season {
   background-image:
-    radial-gradient(820px 420px at 6% -6%, color-mix(in srgb, #c43b3b 16%, transparent), transparent 58%),
-    radial-gradient(640px 360px at 94% 105%, color-mix(in srgb, #c9a227 10%, transparent), transparent 52%),
+    radial-gradient(820px 420px at 6% -6%, color-mix(in srgb, #c43b3b 18%, transparent), transparent 58%),
+    radial-gradient(640px 360px at 94% 105%, color-mix(in srgb, #c9a227 12%, transparent), transparent 52%),
     radial-gradient(900px 500px at 75% -5%, color-mix(in srgb, var(--g) 12%, transparent), transparent 60%);
 }
 
@@ -225,9 +228,13 @@ nav.top.nav-open .nav-burger span:nth-child(3) {
 .btn.p {
   background: var(--g);
   color: var(--on-g);
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--shade) 80%, transparent);
+}
+
+body.xmas-season .btn.p {
   box-shadow:
     0 6px 18px -8px color-mix(in srgb, var(--shade) 80%, transparent),
-    0 0 0 1px color-mix(in srgb, #c9a227 12%, transparent);
+    0 0 0 1px color-mix(in srgb, #c9a227 14%, transparent);
 }
 
 .btn.p:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--shade) 90%, transparent); }
@@ -1762,7 +1769,7 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
   .demo-wm-main, .demo-wm-sub, .demo-flash, .demo-panel, .demo-toast { transition: none; }
 }
 
-/* —— Christmas accent (light layer; Flipur theme stays primary) —— */
+/* —— Holiday Market Edge (~25% seasonal; gated by body.xmas-season / isHolidayLive) —— */
 .xmas {
   pointer-events: none;
   position: fixed;
@@ -1771,9 +1778,27 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
   overflow: hidden;
 }
 
+.xmas-corner {
+  position: absolute;
+  width: 140px;
+  height: 110px;
+  opacity: 0.55;
+  background:
+    radial-gradient(circle at 20% 30%, color-mix(in srgb, #c43b3b 55%, transparent) 0 4px, transparent 5px),
+    radial-gradient(circle at 38% 42%, color-mix(in srgb, #c43b3b 55%, transparent) 0 3px, transparent 4px),
+    radial-gradient(ellipse 70% 40% at 35% 70%, color-mix(in srgb, #1f8f3a 55%, transparent), transparent 70%),
+    radial-gradient(ellipse 55% 35% at 55% 55%, color-mix(in srgb, #166b2c 50%, transparent), transparent 70%);
+  filter: blur(0.2px);
+}
+
+.xmas-corner-tl { top: -8px; left: -10px; transform: rotate(-8deg); }
+.xmas-corner-tr { top: -8px; right: -10px; transform: scaleX(-1) rotate(-8deg); }
+.xmas-corner-bl { bottom: -12px; left: -10px; transform: scaleY(-1) rotate(-6deg); opacity: 0.4; }
+.xmas-corner-br { bottom: -12px; right: -10px; transform: scale(-1) rotate(-6deg); opacity: 0.4; }
+
 .xmas-lights {
   position: absolute;
-  top: 62px;
+  top: 34px;
   left: 0;
   right: 0;
   display: flex;
@@ -1812,10 +1837,7 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
   50% { opacity: 1; filter: brightness(1.25); }
 }
 
-.xmas-snow {
-  position: absolute;
-  inset: 0;
-}
+.xmas-snow { position: absolute; inset: 0; }
 
 .xmas-flake {
   position: absolute;
@@ -1873,8 +1895,190 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
   height: 4px;
 }
 
-nav.top {
-  border-bottom-color: color-mix(in srgb, #c43b3b 18%, var(--line));
+body.xmas-season nav.top {
+  border-bottom-color: color-mix(in srgb, #c43b3b 22%, var(--line));
+}
+
+/* Option A — slim holiday strip (single row, above nav) */
+.hb--bar {
+  border-bottom: 1px solid color-mix(in srgb, var(--g) 22%, var(--line));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, #c43b3b 10%, transparent), transparent 28%),
+    linear-gradient(90deg, transparent 72%, color-mix(in srgb, var(--g) 10%, transparent)),
+    color-mix(in srgb, var(--bg2) 88%, #0a120e);
+}
+
+.hb-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 16px;
+  overflow: hidden;
+}
+
+.hb-bar-msg {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--t);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.hb-bar-accent { color: var(--g); }
+
+.hb-bar-sep {
+  color: var(--m);
+  font-weight: 600;
+}
+
+.hb-ticket,
+.pricing-sale-ticket {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--g) 45%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, #c43b3b 18%, transparent), 0 10px 28px -18px var(--shade);
+  background: color-mix(in srgb, var(--bg2) 80%, #07140c);
+}
+
+.hb-ticket--bar {
+  border-radius: 8px;
+  box-shadow: none;
+  flex-shrink: 0;
+  height: 28px;
+}
+
+.hb-ticket-label {
+  display: grid;
+  place-items: center;
+  padding: 0 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--g-soft);
+  background: color-mix(in srgb, var(--g) 12%, transparent);
+  border-right: 1px dashed color-mix(in srgb, var(--g) 35%, transparent);
+}
+
+.hb-ticket--bar .hb-ticket-label { padding: 0 8px; font-size: 9px; }
+
+.hb-ticket-code {
+  padding: 8px 12px;
+  font-family: var(--mono);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--on-g);
+  background: var(--g);
+}
+
+.hb-ticket--bar .hb-ticket-code {
+  padding: 0 10px;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+}
+
+.pricing-sale-ticket .hb-ticket-label { padding: 0 12px; font-size: 11px; }
+.pricing-sale-ticket .hb-ticket-code { padding: 12px 16px; font-size: 18px; }
+
+.hb-bar-cta {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.hb-bar-cta-short { display: none; }
+
+/* Option C pricing sale panel */
+.pricing-sale-panel { padding: 8px 0 4px; }
+
+.pricing-sale-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--g) 30%, var(--line));
+  background:
+    radial-gradient(400px 120px at 0% 0%, color-mix(in srgb, #c43b3b 12%, transparent), transparent 60%),
+    linear-gradient(160deg, color-mix(in srgb, var(--t) 5%, transparent), color-mix(in srgb, var(--g) 4%, transparent));
+}
+
+.pricing-sale-kicker {
+  color: var(--g);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.pricing-sale-copy h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.pricing-sale-copy p { color: var(--m); font-size: 14px; max-width: 46ch; }
+
+.pricing-sale-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.pricing-card--sale {
+  border-color: color-mix(in srgb, var(--g) 35%, var(--line));
+}
+
+.pricing-price--sale {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 10px;
+}
+
+.pricing-was {
+  font-size: 16px;
+  color: var(--m);
+  text-decoration: line-through;
+  font-weight: 600;
+}
+
+.pricing-now {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--g);
+  font-variant-numeric: tabular-nums;
+}
+
+.pricing-now small {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--m);
+  margin-left: 4px;
+}
+
+.pricing-save {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--g-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1886,6 +2090,21 @@ nav.top {
 
 @media (max-width: 640px) {
   .xmas-flake:nth-child(n + 10) { display: none; }
-  .xmas-lights { top: 60px; padding: 0 2%; }
+  .xmas-lights { top: 32px; padding: 0 2%; }
   .xmas-bulb:nth-child(n + 12) { display: none; }
+  .xmas-corner { width: 96px; height: 76px; opacity: 0.4; }
+  .hb-bar {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 10px;
+    gap: 6px 8px;
+  }
+  .hb-bar-msg { font-size: 12px; }
+  .hb-bar-accent { display: none; }
+  .hb-bar-sep { display: none; }
+  .hb-ticket--bar .hb-ticket-label { display: none; }
+  .hb-bar-cta { padding: 5px 10px; font-size: 11px; }
+  .hb-bar-cta-full { display: none; }
+  .hb-bar-cta-short { display: inline; }
 }

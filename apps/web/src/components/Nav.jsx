@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ADD_TO_CHROME_LABEL, hasChromeWebStoreUrl, chromeWebStoreUrl } from "../content/download";
+import { isHolidayLive } from "../content/holiday";
 
 export function Logo() {
   return (
     <Link className="logo" to="/" aria-label="Flipur home">
       <img src="/neon/mark.png" alt="" width={34} height={34} decoding="async" />
       <span className="word">FLIPUR</span>
-      <span className="xmas-holly" aria-hidden="true">
-        <span className="xmas-leaf" />
-        <span className="xmas-berry" />
-        <span className="xmas-berry xmas-berry-2" />
-      </span>
+      {isHolidayLive() ? (
+        <span className="xmas-holly" aria-hidden="true">
+          <span className="xmas-leaf" />
+          <span className="xmas-berry" />
+          <span className="xmas-berry xmas-berry-2" />
+        </span>
+      ) : null}
     </Link>
   );
 }

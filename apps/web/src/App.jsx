@@ -5,8 +5,10 @@ import { Nav } from "./components/Nav";
 import { SupportChat } from "./components/SupportChat";
 import { CookieConsent } from "./components/CookieConsent";
 import { ChristmasAccent } from "./components/ChristmasAccent";
+import { HolidayBanner } from "./components/HolidayBanner";
 import { Home } from "./components/Home";
 import { Footer } from "./components/Footer";
+import { isHolidayLive } from "./content/holiday";
 import { Privacy, Terms } from "./components/Legal";
 import { ReelPage } from "./pages/ReelPage";
 import { FeaturesPage } from "./pages/FeaturesPage";
@@ -85,16 +87,23 @@ function NotFound() {
 function Shell() {
   const location = useLocation();
   const isAffiliate = location.pathname.startsWith("/affiliate");
+  const holiday = isHolidayLive();
 
   useEffect(() => {
     captureReferralFromSearch(location.search);
     captureAttributionFromSearch(location.search);
   }, [location.search]);
 
+  useEffect(() => {
+    document.body.classList.toggle("xmas-season", holiday);
+    return () => document.body.classList.remove("xmas-season");
+  }, [holiday]);
+
   return (
     <>
-      <ChristmasAccent />
+      {holiday ? <ChristmasAccent /> : null}
       <ScrollToHash />
+      {!isAffiliate && holiday ? <HolidayBanner /> : null}
       {!isAffiliate ? <Nav /> : null}
       <Routes>
         <Route path="/" element={<Home />} />
