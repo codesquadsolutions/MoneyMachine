@@ -21,8 +21,8 @@
  *    written out as plain CSS. Shipping the Tailwind runtime/CDN to third-party
  *    sites would add ~300 KB and global style side effects; this is the same look
  *    at a fraction of the weight.
- *  - Bot/visitor text is always inserted with textContent (never innerHTML), so
- *    model output can't inject markup into the host page.
+ *  - Message text is built with createTextNode / safe <a> nodes (never innerHTML),
+ *    so model output can't inject markup. http(s) URLs become clickable links.
  */
 (function () {
   "use strict";
@@ -94,6 +94,10 @@ transition:opacity .18s ease,transform .18s ease,visibility .18s}\
 .m.bot{align-self:flex-start;background:#fff;border:1px solid #e2e8f0;border-bottom-left-radius:4px}\
 .m.user{align-self:flex-end;background:var(--accent);color:var(--on);border-bottom-right-radius:4px}\
 .m.err{align-self:center;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px}\
+.m a{color:inherit;text-decoration:underline;text-underline-offset:2px;font-weight:600;cursor:pointer}\
+.m.bot a{color:#0f766e}\
+.m.user a{color:var(--on)}\
+.m.err a{color:#991b1b}\
 .typing{display:flex;gap:4px;padding:12px 14px}\
 .typing i{width:6px;height:6px;border-radius:9999px;background:#94a3b8;animation:b 1.1s infinite ease-in-out}\
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}\
@@ -175,12 +179,55 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb
 
   function scrollDown() { msgs.scrollTop = msgs.scrollHeight; }
 
+  function stripMarkdown(text) {
+    return String(text == null ? "" : text)
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1 $2")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/__([^_]+)__/g, "$1")
+      .replace(/\*([^*\n]+)\*/g, "$1")
+      .replace(/_([^_\n]+)_/g, "$1")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/^#{1,6}\s+/gm, "")
+      .replace(/^\s*[-*]\s+/gm, "• ");
+  }
+
+  /** Turn http(s) URLs into safe <a> nodes; everything else stays as text nodes. */
+  function fillWithLinks(node, text) {
+    var raw = String(text == null ? "" : text);
+    var re = /(https?:\/\/[^\s<>"']+)/g;
+    var last = 0;
+    var match;
+    node.textContent = "";
+    while ((match = re.exec(raw))) {
+      if (match.index > last) {
+        node.appendChild(document.createTextNode(raw.slice(last, match.index)));
+      }
+      var href = match[1].replace(/[.,;:!?)\]}]+$/g, "");
+      var trailing = match[1].slice(href.length);
+      if (/^https?:\/\//i.test(href)) {
+        var a = document.createElement("a");
+        a.href = href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = href;
+        node.appendChild(a);
+      } else {
+        node.appendChild(document.createTextNode(match[1]));
+      }
+      if (trailing) node.appendChild(document.createTextNode(trailing));
+      last = match.index + match[1].length;
+    }
+    if (last < raw.length) node.appendChild(document.createTextNode(raw.slice(last)));
+  }
+
   function addMessage(role, text, persist) {
-    var m = el("div", "m " + role, text);
+    var clean = role === "bot" || role === "err" ? stripMarkdown(text) : text;
+    var m = el("div", "m " + role);
+    fillWithLinks(m, clean);
     msgs.appendChild(m);
     scrollDown();
     if (persist) {
-      history.push({ role: role, text: text });
+      history.push({ role: role, text: clean });
       history = history.slice(-40);
       session.set(historyKey, JSON.stringify(history));
     }
