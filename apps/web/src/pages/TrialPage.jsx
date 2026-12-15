@@ -8,11 +8,29 @@ import { TRIAL_HOURS } from "../content/download";
 
 function friendly(err) {
   const code = String(err?.code || "");
-  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return "";
-  if (code === "auth/popup-blocked") return "Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.";
-  if (code === "auth/unauthorized-domain") return "Sign-in is not enabled for this address yet. Please try again from flipur.trade.";
-  if (code === "auth/operation-not-allowed") return "Google sign-in is not switched on yet. Please try again later.";
-  const detail = err?.message && err.message !== "internal" ? err.message : "";
+  const msg = String(err?.message || "");
+  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+    return "Google sign-in was closed before it finished. Click Continue with Google again.";
+  }
+  if (code === "auth/popup-blocked") {
+    return "Your browser blocked the Google sign-in window. Allow pop-ups for flipur.trade and try again.";
+  }
+  if (code === "auth/unauthorized-domain") {
+    return "Sign-in is not enabled for this address yet. Open https://flipur.trade/trial and try again.";
+  }
+  if (code === "auth/operation-not-allowed") {
+    return "Google sign-in is not switched on yet. Please try again later.";
+  }
+  if (/requested action is invalid/i.test(msg)) {
+    return "Google sign-in is misconfigured for this site. Email support@flipur.trade if this keeps happening.";
+  }
+  if (code === "functions/not-found" || code === "functions/unavailable" || /NOT_FOUND|404/i.test(msg)) {
+    return "Trial service is not available yet. Please try again in a few minutes, or email support@flipur.trade.";
+  }
+  if (code.startsWith("functions/")) {
+    return msg && msg !== "internal" ? msg : "Could not start your trial. Please try again.";
+  }
+  const detail = msg && msg !== "internal" ? msg : "";
   return detail || "Could not start your trial. Please try again.";
 }
 

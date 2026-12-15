@@ -8,6 +8,7 @@ import { handleAffiliateAdmin } from "./lib/affiliateAdminService.js";
 import { handleCrmIngest } from "./lib/crmIngest.js";
 import { handleCrmAdmin, handleWaitlistJoin, handleWaitlistStatus } from "./lib/crmService.js";
 import { handleFeedbackSubmit } from "./lib/feedbackService.js";
+import { handleStartTrial } from "./lib/trialService.js";
 import affiliateRoutes from "./routes/affiliate.js";
 import webhookRoutes from "./routes/webhook.js";
 import { sendError } from "./lib/httpError.js";
@@ -89,6 +90,7 @@ app.post("/api/crm/ingest", ingestLimiter, handleCrmIngest);
 app.post("/api/waitlist/join", formLimiter, handleWaitlistJoin);
 app.post("/api/waitlist/status", formLimiter, handleWaitlistStatus);
 app.post("/api/feedback", formLimiter, handleFeedbackSubmit);
+app.post("/api/trial/start", formLimiter, handleStartTrial);
 
 if (sentryEnabled) {
   Sentry.setupExpressErrorHandler(app);

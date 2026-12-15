@@ -260,5 +260,20 @@ export async function migrate() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    CREATE TABLE IF NOT EXISTS trials (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL,
+      normalized_email TEXT NOT NULL,
+      uid TEXT NOT NULL DEFAULT '',
+      started_at BIGINT NOT NULL,
+      expires_at BIGINT NOT NULL,
+      visits INTEGER NOT NULL DEFAULT 1,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS trials_normalized_email_idx ON trials (normalized_email);
   `);
 }

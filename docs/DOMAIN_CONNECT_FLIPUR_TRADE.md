@@ -54,9 +54,12 @@ Optional admin subdomain:
 
 ## Phase 3 — Firebase Auth authorized domains
 
-1. [Authentication → Settings → Authorized domains](https://console.firebase.google.com/project/money-machine-247/authentication/settings)
-2. Add: `flipur.trade`, `www.flipur.trade`, admin host if used.
-3. Keep `money-machine-247.web.app` / `localhost` for staging/dev.
+Project: **`flipur-trade`** (not the old `money-machine-247` project).
+
+1. [Authentication → Settings → Authorized domains](https://console.firebase.google.com/project/flipur-trade/authentication/settings)
+2. Must include: `flipur.trade`, `www.flipur.trade`, `flipur-trade.web.app`, `flipur-trade.firebaseapp.com`, `localhost`.
+3. Google sign-in provider must be enabled (Sign-in method → Google).
+4. Free trial also needs Cloud Function `startTrial` deployed (`npm run deploy:trial`) on the **Blaze** plan.
 
 ---
 
@@ -100,7 +103,8 @@ On **https://flipur.trade**:
 |--------|------|-----------|
 | A | `@` | Firebase Hosting IPs (from Console) |
 | A / CNAME | `www` | per Firebase |
-| A | `api` | **VPS IP** |
+| A | `api` | **VPS IP** (currently `31.97.207.229`) |
+| A | `chat` | **same VPS IP as `api`** — required for support chatbot |
 | A / CNAME | `admin` | Firebase admin site (optional) |
 | AAAA `@` | — | **Remove** if it points at Hostinger, not Firebase |
 

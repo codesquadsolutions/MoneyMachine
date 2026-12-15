@@ -40,4 +40,9 @@ export function warnIfInsecureConfig() {
   if (site && !site.startsWith("https://") && !site.includes("localhost")) {
     console.warn("[flipur-api] WARNING: FLIPUR_SITE_ORIGIN should be https in production.");
   }
+  if (!String(process.env.TRIAL_SIGNING_KEY || "").trim()) {
+    console.warn(
+      "[flipur-api] WARNING: TRIAL_SIGNING_KEY is missing. /api/trial/start will fail until it is set.",
+    );
+  }
 }
