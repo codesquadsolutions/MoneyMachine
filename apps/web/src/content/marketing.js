@@ -1,5 +1,5 @@
-import { COMPANY } from "./trust";
-import { TRIAL_HOURS } from "./download";
+import { COMPANY } from "./trust.js";
+import { TRIAL_HOURS } from "./download.js";
 
 /**
  * Platforms the current Chrome extension build actually runs on (see its manifest content_scripts).

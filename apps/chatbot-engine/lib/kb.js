@@ -81,11 +81,16 @@ function expandTerms(terms) {
   return [...out];
 }
 
-function scoreEntry(entry, terms) {
+function scoreEntry(entry, terms, queryLower = "") {
   const hay = `${entry.source} ${entry.body}`.toLowerCase();
   let s = entry.weight;
   if (entry.faq && hay.includes("question:")) s += 2;
   for (const t of terms) if (hay.includes(t)) s += t.length > 4 ? 3 : 1;
+  // Prefer price FAQs when the user asks about cost.
+  if (/\b(cost|price|pricing|how much|\$)\b/.test(queryLower) && /\$49|\$499/.test(hay)) s += 8;
+  if (/\b(cost|price|pricing|how much)\b/.test(queryLower) && /how fast|access after|billing and privacy/.test(hay)) {
+    s -= 4;
+  }
   return s;
 }
 
@@ -94,8 +99,9 @@ export function keywordSearch(entries, query, limit = 8) {
   if (!terms.length) terms = query.toLowerCase().match(/[a-z0-9]{2,}/g) || [];
   terms = expandTerms(terms.slice(0, 14));
 
+  const queryLower = String(query || "").toLowerCase();
   let scored = entries
-    .map((e) => ({ body: e.body, score: scoreEntry(e, terms), faq: e.faq, source: e.source }))
+    .map((e) => ({ body: e.body, score: scoreEntry(e, terms, queryLower), faq: e.faq, source: e.source }))
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);

@@ -1,20 +1,17 @@
 /**
- * Soft sales CTAs for KB-direct and Gemini fallback replies.
- * Never invent discounts; prices stay $49/mo and $499/yr.
+ * Soft sales CTAs — short, mentor tone. Never invent discounts.
  */
 
 const CTA = {
-  install:
-    "You can try Flipur free for 24 hours — Add to Chrome for free on https://flipur.trade (no card).",
-  pricing:
-    "When you are ready, subscribe at https://flipur.trade/pricing ($49/month or $499/year). Or start with the free 24-hour trial on https://flipur.trade .",
-  trial:
-    "After the trial, Pro keeps Flipur on at https://flipur.trade/pricing — $49/month or $499/year.",
-  billing: "Manage billing at https://flipur.trade/billing . To keep Flipur on, see plans at https://flipur.trade/pricing .",
-  whop:
-    "Bought on Whop? Open the Flipur popup, choose Whop marketplace, paste your Whop license key, and press Activate. Official site pricing is always at https://flipur.trade/pricing .",
-  general:
-    "Want to try it? Add to Chrome for free on https://flipur.trade — 24-hour trial, then Pro at https://flipur.trade/pricing if it fits.",
+  install: "Want to try it free? https://flipur.trade",
+  pricing: "Ready when you are: https://flipur.trade/pricing",
+  trial: "After the trial, Pro is at https://flipur.trade/pricing if you like it.",
+  billing: "Billing help: https://flipur.trade/billing",
+  whop: "Whop buyers: open the Flipur popup → Whop marketplace → paste your key.",
+  general: "Curious to try? Free 24-hour trial at https://flipur.trade",
+  flip: "Want to feel it yourself? Free trial at https://flipur.trade",
+  platform: "Want to try Flipur on those charts? https://flipur.trade",
+  prop: "If your firm allows extensions, you can try Flipur free at https://flipur.trade",
   affiliate: "",
 };
 
@@ -22,28 +19,44 @@ export function softCtaFor(topic) {
   return CTA[topic] || CTA.general;
 }
 
-/** Append a soft CTA when the answer does not already push install/pricing. */
+/** Append at most one short soft CTA when the reply does not already nudge. */
 export function withSoftCta(answer, topic) {
   const text = String(answer || "").trim();
   const cta = softCtaFor(topic);
   if (!text || !cta) return text;
 
   const lower = text.toLowerCase();
-  if (topic === "pricing" || topic === "billing") {
-    if (lower.includes("flipur.trade/pricing") || lower.includes("$49")) return text;
-  }
-  if (topic === "install" || topic === "trial") {
-    if (lower.includes("pricing") || lower.includes("$49")) return text;
-  }
-  if (topic === "general" || topic === "flip" || topic === "platform" || topic === "prop") {
-    if (lower.includes("add to chrome") || lower.includes("flipur.trade/pricing") || lower.includes("24-hour")) {
-      return text;
-    }
-  }
-  if (topic === "whop" && lower.includes("whop marketplace")) return text;
+  if (lower.includes("flipur.trade")) return text;
+  if (topic === "whop" && lower.includes("whop")) return text;
 
   return `${text} ${cta}`;
 }
 
 export const WELCOME_SALES =
-  "Hi! I can help with Flipur — the Chrome extension for TradingView and Delta Exchange. Ask about the free trial, pricing, license keys, or becoming an affiliate. You can also Add to Chrome for free on https://flipur.trade .";
+  "Hey — I'm here to help with Flipur. Want the free trial, pricing, or something else?";
+
+/** True for short hellos — answer with a warm greeting, not a FAQ dump. */
+export function isGreeting(message) {
+  const q = String(message || "").trim();
+  if (q.length > 48) return false;
+  return /^(hi|hii+|hello|hey|yo|sup|hiya|good\s+(morning|afternoon|evening))([\s!,.]*)$/i.test(q);
+}
+
+/** User asked for more depth — allow longer answers. */
+export function wantsDetail(message) {
+  return /\b(how (do|does|to)|step|steps|detail|explain|more|walk me|full|everything)\b/i.test(
+    String(message || ""),
+  );
+}
+
+/** Keep mentor replies short unless the user asked for detail. */
+export function shortenAnswer(text, detailed = false) {
+  const raw = String(text || "").trim();
+  if (!raw || detailed) return raw;
+  const parts = raw.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g);
+  if (!parts || parts.length <= 2) return raw;
+  return parts
+    .slice(0, 2)
+    .join("")
+    .trim();
+}

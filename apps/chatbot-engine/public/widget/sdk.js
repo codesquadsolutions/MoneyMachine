@@ -27,7 +27,7 @@
 (function () {
   "use strict";
   // Bump when the SDK changes so a new script can replace a stale in-memory widget.
-  var WIDGET_VERSION = "2026-12-15-links";
+  var WIDGET_VERSION = "2026-12-15-human-pause";
   if (window.__chatWidgetLoaded === WIDGET_VERSION) return;
   if (window.__chatWidgetLoaded) {
     var stale = document.getElementById("chat-widget-host");
@@ -262,6 +262,16 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb
     sendBtn.disabled = next;
   }
 
+  function humanPauseMs(replyText, startedAt) {
+    // At least 200ms after send; a bit longer for longer replies (capped).
+    var target = Math.min(2200, Math.max(200, String(replyText || "").length * 22));
+    return Math.max(0, target - (Date.now() - startedAt));
+  }
+
+  function wait(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
   async function send() {
     var text = input.value.trim();
     if (!text || busy) return;
@@ -270,6 +280,7 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb
     addMessage("user", text, true);
     setBusy(true);
     var typing = showTyping();
+    var startedAt = Date.now();
 
     var ctrl = new AbortController();
     var timer = setTimeout(function () { ctrl.abort(); }, 35000);
@@ -282,12 +293,19 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb
         signal: ctrl.signal,
       });
       var data = await res.json().catch(function () { return {}; });
-      typing.remove();
 
-      if (res.ok && data.reply) addMessage("bot", data.reply, true);
-      else if (res.status === 429) addMessage("err", data.error || "You're sending messages too quickly. Wait a moment and try again.");
-      else addMessage("err", data.error || "Something went wrong. Please try again.");
+      if (res.ok && data.reply) {
+        await wait(humanPauseMs(data.reply, startedAt));
+        typing.remove();
+        addMessage("bot", data.reply, true);
+      } else {
+        await wait(humanPauseMs("", startedAt));
+        typing.remove();
+        if (res.status === 429) addMessage("err", data.error || "You're sending messages too quickly. Wait a moment and try again.");
+        else addMessage("err", data.error || "Something went wrong. Please try again.");
+      }
     } catch (e) {
+      await wait(humanPauseMs("", startedAt));
       typing.remove();
       addMessage("err", e && e.name === "AbortError"
         ? "The assistant took too long to respond. Please try again."

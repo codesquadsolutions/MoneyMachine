@@ -10,7 +10,7 @@ export const DEFAULT_CHROME_WEB_STORE_URL =
 
 // Paste the final store link into VITE_CHROME_WEB_STORE_URL (see .env.example). Anything that is not a real https
 // link, including the CHROME_WEB_STORE_URL_PLACEHOLDER marker, is ignored so the download button never breaks.
-const envUrl = String(import.meta.env.VITE_CHROME_WEB_STORE_URL || "").trim();
+const envUrl = String((import.meta.env && import.meta.env.VITE_CHROME_WEB_STORE_URL) || "").trim();
 const storeUrl = /^https:\/\//i.test(envUrl) ? envUrl : DEFAULT_CHROME_WEB_STORE_URL;
 
 export function chromeWebStoreUrl() {

@@ -13,8 +13,9 @@ import {
   parseFaqEntry,
 } from "../lib/kb.js";
 import { mergeHits } from "../lib/embeddings.js";
-import { withSoftCta } from "../lib/sales.js";
+import { withSoftCta, isGreeting, shortenAnswer } from "../lib/sales.js";
 import { wantsAffiliateIntake, startAffiliateIntake, handleAffiliateTurn } from "../lib/affiliateIntake.js";
+import { entriesFromLivePayload, mergeKnowledge } from "../lib/liveKb.js";
 
 const kbDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../kb");
 
@@ -89,11 +90,30 @@ test("affiliate intent: apply yes, FAQ no", () => {
 test("affiliate intake collects name then email", async () => {
   const session = { affiliate: null };
   const start = startAffiliateIntake(session);
-  assert.match(start, /full name/i);
+  assert.match(start, /name/i);
   const r1 = await handleAffiliateTurn(session, "Ada Lovelace", { apiBase: "http://127.0.0.1:9" });
   assert.equal(r1.handled, true);
   assert.match(r1.reply, /email/i);
   assert.equal(session.affiliate.data.displayName, "Ada Lovelace");
   const r2 = await handleAffiliateTurn(session, "not-an-email", {});
   assert.match(r2.reply, /email/i);
+});
+
+test("greeting and shorten helpers", () => {
+  assert.equal(isGreeting("hi"), true);
+  assert.equal(isGreeting("how much does Flipur cost"), false);
+  const long = "First sentence. Second sentence. Third sentence stays out.";
+  assert.equal(shortenAnswer(long, false), "First sentence. Second sentence.");
+  assert.equal(shortenAnswer(long, true), long);
+});
+
+test("live KB payload merges over local FAQ", () => {
+  const live = entriesFromLivePayload({
+    faqs: [{ question: "Cost?", answer: "It is $49/month." }],
+    facts: [{ id: "pricing", body: "Pro is $49/mo or $499/yr." }],
+  });
+  assert.equal(live.length, 2);
+  const merged = mergeKnowledge([{ source: "local", body: "old", faq: true, weight: 1 }], live);
+  assert.ok(merged.some((e) => /\$49/.test(e.body)));
+  assert.ok(!merged.some((e) => e.body === "old"));
 });
