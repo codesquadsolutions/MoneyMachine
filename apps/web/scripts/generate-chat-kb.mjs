@@ -53,6 +53,10 @@ const facts = [
     body: `${ADD_TO_CHROME_LABEL} on https://flipur.trade . Continue with Google at https://flipur.trade/trial for a ${TRIAL_HOURS}-hour trial code, then paste it into the Flipur popup.`,
   },
   {
+    id: "demo",
+    body: `Interactive demo (simulated chart): https://flipur.trade/demo — no account, no real orders, no live data. Right-click the chart, pick Buy Limit / Sell Limit / stops, and see the flipped order at the same price. Toggle Flipur ON/OFF in the demo to compare. Same experience idea as the homepage interactive chart. After trying the demo, install free from https://flipur.trade .`,
+  },
+  {
     id: "company",
     body: `Flipur is a brand of ${COMPANY.legalName}, ${COMPANY.city}. Contact ${COMPANY.supportEmail}. See https://flipur.trade/about .`,
   },

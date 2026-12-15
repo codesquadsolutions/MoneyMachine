@@ -29,4 +29,8 @@ export const AEO_FAQS = [
     "How do I turn Flipur off or disable it?",
     "Open the Flipur Chrome extension popup and toggle it off, or go to chrome://extensions and disable or remove Flipur. When Flipur is off, TradingView and Delta Exchange show their normal Buy/Sell labels again.",
   ],
+  [
+    "Is there an interactive demo before I install?",
+    "Yes. Open https://flipur.trade/demo for a simulated chart — no account and no real orders. Right-click, place a sample order, and see how Flipur flips what gets placed at the same price. You can also try the interactive chart on the homepage.",
+  ],
 ];

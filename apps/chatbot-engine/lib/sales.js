@@ -10,6 +10,7 @@ const CTA = {
   whop: "Whop buyers: open the Flipur popup → Whop marketplace → paste your key.",
   general: "Curious to try? Free 24-hour trial at https://flipur.trade",
   flip: "Want to feel it yourself? Free trial at https://flipur.trade",
+  demo: "Liked the demo? Install free at https://flipur.trade",
   platform: "Want to try Flipur on those charts? https://flipur.trade",
   prop: "If your firm allows extensions, you can try Flipur free at https://flipur.trade",
   affiliate: "",

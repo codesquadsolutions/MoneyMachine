@@ -20,6 +20,7 @@ const SYNONYMS = {
   trial: ["trial", "free", "flt", "hours", "card"],
   whop: ["whop", "marketplace"],
   affiliate: ["affiliate", "affiliates", "partner", "partners", "referral", "commission", "promote"],
+  demo: ["demo", "interactive", "simulate", "simulated", "try", "chart", "playground"],
 };
 
 /** Minimum keyword score to answer from the KB without calling Gemini. */
@@ -144,6 +145,9 @@ export function detectTopic(query) {
   if (/\b(install|download|chrome|extension|add to chrome)\b/.test(q)) return "install";
   if (/\b(platform|tradingview|delta|projectx|match.?trader)\b/.test(q)) return "platform";
   if (/\b(prop|firm|funded)\b/.test(q)) return "prop";
+  if (/\b(demo|interactive\s+demo|simulated\s+chart|try\s+(it\s+)?(before|without)\s+install)\b/.test(q)) {
+    return "demo";
+  }
   if (/\b(flip|button|limit|stop|how (does|do) .*work)\b/.test(q)) return "flip";
   return "general";
 }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T13:48:43.387Z",
+  "updatedAt": "2026-12-15T14:12:07.677Z",
   "source": "apps/web/src/content",
   "faqs": [
     {
@@ -26,6 +26,18 @@
     {
       "question": "How do I turn Flipur off or disable it?",
       "answer": "Open the Flipur Chrome extension popup and toggle it off, or go to chrome://extensions and disable or remove Flipur. When Flipur is off, TradingView and Delta Exchange show their normal Buy/Sell labels again."
+    },
+    {
+      "question": "Is there an interactive demo before I install?",
+      "answer": "Yes. Open https://flipur.trade/demo for a simulated chart — no account and no real orders. Right-click, place a sample order, and see how Flipur flips what gets placed at the same price. You can also try the interactive chart on the homepage."
+    },
+    {
+      "question": "Is there an interactive demo?",
+      "answer": "Yes. Try Flipur on a simulated chart at https://flipur.trade/demo — no account, no real orders, no live market data. Right-click the chart, pick an order (for example Buy Limit), and see which order is actually placed at the same price. You can also open Flipur ON/OFF in the demo to compare. The homepage chart is the same idea. When you are ready, Add to Chrome for free on https://flipur.trade ."
+    },
+    {
+      "question": "Where can I try Flipur before installing?",
+      "answer": "Use the interactive demo at https://flipur.trade/demo (also linked as Interactive demo in the site nav). It is a simulated chart only. For the real extension, install from https://flipur.trade and start the free trial."
     },
     {
       "question": "When can I install it?",
@@ -128,6 +140,10 @@
     {
       "id": "install",
       "body": "Add to Chrome for free on https://flipur.trade . Continue with Google at https://flipur.trade/trial for a 24-hour trial code, then paste it into the Flipur popup."
+    },
+    {
+      "id": "demo",
+      "body": "Interactive demo (simulated chart): https://flipur.trade/demo — no account, no real orders, no live data. Right-click the chart, pick Buy Limit / Sell Limit / stops, and see the flipped order at the same price. Toggle Flipur ON/OFF in the demo to compare. Same experience idea as the homepage interactive chart. After trying the demo, install free from https://flipur.trade ."
     },
     {
       "id": "company",

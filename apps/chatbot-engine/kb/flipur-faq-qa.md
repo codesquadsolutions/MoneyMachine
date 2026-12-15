@@ -16,6 +16,15 @@ Answer: Flipur is a trading psychology and UI friction tool only. It is not fina
 Question: How do I turn Flipur off or disable it?
 Answer: Open the Flipur Chrome extension popup and toggle it off, or go to chrome://extensions and disable or remove Flipur. When Flipur is off, TradingView and Delta Exchange show their normal Buy/Sell labels again.
 
+Question: Is there an interactive demo before I install?
+Answer: Yes. Open https://flipur.trade/demo for a simulated chart — no account and no real orders. Right-click, place a sample order, and see how Flipur flips what gets placed at the same price. You can also try the interactive chart on the homepage.
+
+Question: Is there an interactive demo?
+Answer: Yes. Try Flipur on a simulated chart at https://flipur.trade/demo — no account, no real orders, no live market data. Right-click the chart, pick an order (for example Buy Limit), and see which order is actually placed at the same price. You can also open Flipur ON/OFF in the demo to compare. The homepage chart is the same idea. When you are ready, Add to Chrome for free on https://flipur.trade .
+
+Question: Where can I try Flipur before installing?
+Answer: Use the interactive demo at https://flipur.trade/demo (also linked as Interactive demo in the site nav). It is a simulated chart only. For the real extension, install from https://flipur.trade and start the free trial.
+
 Question: When can I install it?
 Answer: Download Flipur free from the Chrome Web Store link on flipur.trade. No waitlist.
 
