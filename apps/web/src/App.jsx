@@ -4,6 +4,7 @@ import { SEO, useSeo } from "./seo";
 import { Nav } from "./components/Nav";
 import { SupportChat } from "./components/SupportChat";
 import { CookieConsent } from "./components/CookieConsent";
+import { ChristmasAccent } from "./components/ChristmasAccent";
 import { Home } from "./components/Home";
 import { Footer } from "./components/Footer";
 import { Privacy, Terms } from "./components/Legal";
@@ -92,6 +93,7 @@ function Shell() {
 
   return (
     <>
+      <ChristmasAccent />
       <ScrollToHash />
       {!isAffiliate ? <Nav /> : null}
       <Routes>

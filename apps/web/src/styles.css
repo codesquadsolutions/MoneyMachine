@@ -67,7 +67,11 @@ body {
   color: var(--t);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  background-image: radial-gradient(900px 500px at 75% -5%, color-mix(in srgb, var(--g) 12%, transparent), transparent 60%);
+  /* Base green wash + soft seasonal corners (still secondary to Flipur green). */
+  background-image:
+    radial-gradient(820px 420px at 6% -6%, color-mix(in srgb, #c43b3b 16%, transparent), transparent 58%),
+    radial-gradient(640px 360px at 94% 105%, color-mix(in srgb, #c9a227 10%, transparent), transparent 52%),
+    radial-gradient(900px 500px at 75% -5%, color-mix(in srgb, var(--g) 12%, transparent), transparent 60%);
 }
 
 a { color: inherit; text-decoration: none; }
@@ -221,7 +225,9 @@ nav.top.nav-open .nav-burger span:nth-child(3) {
 .btn.p {
   background: var(--g);
   color: var(--on-g);
-  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--shade) 80%, transparent);
+  box-shadow:
+    0 6px 18px -8px color-mix(in srgb, var(--shade) 80%, transparent),
+    0 0 0 1px color-mix(in srgb, #c9a227 12%, transparent);
 }
 
 .btn.p:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--shade) 90%, transparent); }
@@ -1754,4 +1760,132 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
 @media (prefers-reduced-motion: reduce) {
   .demo-helper, .demo-card { animation: none; }
   .demo-wm-main, .demo-wm-sub, .demo-flash, .demo-panel, .demo-toast { transition: none; }
+}
+
+/* —— Christmas accent (light layer; Flipur theme stays primary) —— */
+.xmas {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+}
+
+.xmas-lights {
+  position: absolute;
+  top: 62px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-start;
+  height: 14px;
+  padding: 0 4%;
+  z-index: 1;
+}
+
+.xmas-bulb {
+  width: 7px;
+  height: 9px;
+  border-radius: 40% 40% 45% 45%;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor, 0 0 2px #fff8;
+  animation: xmas-twinkle 2.4s ease-in-out infinite;
+}
+
+.xmas-bulb::before {
+  content: "";
+  display: block;
+  width: 3px;
+  height: 3px;
+  margin: -2px auto 0;
+  background: #5a6358;
+  border-radius: 1px;
+}
+
+.xmas-bulb-0 { color: #e84d4d; background: linear-gradient(180deg, #ff8f8f, #c62828); }
+.xmas-bulb-1 { color: #38ff3c; background: linear-gradient(180deg, #9dff9f, #1f9a28); }
+.xmas-bulb-2 { color: #f0c94a; background: linear-gradient(180deg, #ffe08a, #c9a227); }
+
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 0.55; filter: brightness(0.9); }
+  50% { opacity: 1; filter: brightness(1.25); }
+}
+
+.xmas-snow {
+  position: absolute;
+  inset: 0;
+}
+
+.xmas-flake {
+  position: absolute;
+  top: -24px;
+  line-height: 1;
+  color: #eef6ff;
+  text-shadow: 0 0 6px rgba(200, 230, 255, 0.55);
+  animation-name: xmas-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+  user-select: none;
+}
+
+@keyframes xmas-fall {
+  0% { transform: translate3d(0, -4vh, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--xmas-drift, 10px), 110vh, 0) rotate(360deg); }
+}
+
+.logo .xmas-holly {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  margin-top: -8px;
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+
+.logo .xmas-leaf {
+  position: absolute;
+  inset: 2px 1px auto;
+  height: 8px;
+  background: #1f8f3a;
+  border-radius: 0 8px 0 8px;
+  transform: rotate(-28deg);
+  box-shadow: 5px 1px 0 #166b2c;
+}
+
+.logo .xmas-berry {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  right: 1px;
+  bottom: 1px;
+  background: radial-gradient(circle at 35% 30%, #ff8a8a, #b91c1c 70%);
+  box-shadow: 0 0 6px color-mix(in srgb, #c43b3b 50%, transparent);
+}
+
+.logo .xmas-berry-2 {
+  right: 6px;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+}
+
+nav.top {
+  border-bottom-color: color-mix(in srgb, #c43b3b 18%, var(--line));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-flake { animation: none; opacity: 0.35; top: 18%; }
+  .xmas-flake:nth-child(odd) { top: 42%; }
+  .xmas-flake:nth-child(3n) { top: 68%; }
+  .xmas-bulb { animation: none; opacity: 0.85; }
+}
+
+@media (max-width: 640px) {
+  .xmas-flake:nth-child(n + 10) { display: none; }
+  .xmas-lights { top: 60px; padding: 0 2%; }
+  .xmas-bulb:nth-child(n + 12) { display: none; }
 }

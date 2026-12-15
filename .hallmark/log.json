@@ -1,0 +1,38 @@
+[
+  {
+    "entry": "redesign",
+    "mode": "redesign",
+    "depth": "polish",
+    "scope": "site",
+    "theme": "project",
+    "shape": "kept",
+    "hero": "interactive chart under home hero",
+    "nav": "kept",
+    "footer": "kept",
+    "imagery": "product",
+    "photos": [],
+    "sections": [],
+    "signature": "FlipurTerminal in home hero band",
+    "waived": ["72"],
+    "prompt": "hallmark polish + replace infinity with interactive demo",
+    "date": "2026-12-14",
+    "redesign": "polish"
+  },
+  {
+    "entry": "redesign",
+    "redesign": "polish",
+    "theme": "project",
+    "shape": "kept",
+    "hero": "kept",
+    "nav": "kept",
+    "footer": "kept",
+    "imagery": "product",
+    "photos": [],
+    "sections": [],
+    "signature": "neon infinity mark with the BUY LIMIT to SELL STOP card",
+    "waived": ["72", "81"],
+    "prompt": "hallmark polish apps/web",
+    "date": "2026-12-11",
+    "mode": "build"
+  }
+]
