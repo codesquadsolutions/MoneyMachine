@@ -10,7 +10,12 @@ import { useEffect } from "react";
  */
 const API_BASE = (import.meta.env.VITE_CHATBOT_API_BASE || "").trim().replace(/\/$/, "");
 const BOT_ID = (import.meta.env.VITE_CHATBOT_BOT_ID || "").trim();
-const SDK_URL = (import.meta.env.VITE_CHATBOT_SDK_URL || (API_BASE ? `${API_BASE}/widget/sdk.js` : "")).trim();
+/** Bump with widget SDK changes so browsers fetch a new script URL (cache bust). */
+const SDK_VERSION = (import.meta.env.VITE_CHATBOT_SDK_VERSION || "2026-12-15-links").trim();
+const SDK_BASE = (import.meta.env.VITE_CHATBOT_SDK_URL || (API_BASE ? `${API_BASE}/widget/sdk.js` : "")).trim();
+const SDK_URL = SDK_BASE
+  ? `${SDK_BASE}${SDK_BASE.includes("?") ? "&" : "?"}v=${encodeURIComponent(SDK_VERSION)}`
+  : "";
 
 const SCRIPT_ID = "flipur-chatbot-sdk";
 const HOST_ID = "chat-widget-host";
@@ -19,9 +24,20 @@ export function SupportChat() {
   useEffect(() => {
     if (!API_BASE || !BOT_ID || !SDK_URL) return undefined;
 
-    // The SDK is a singleton (it guards against double-loading), so load it once and just show/hide the host.
+    const existingScript = document.getElementById(SCRIPT_ID);
     const existingHost = document.getElementById(HOST_ID);
-    if (existingHost) existingHost.style.display = "";
+    // Replace a stale script/host when the cache-bust version changes.
+    if (existingScript && existingScript.src && !existingScript.src.includes(`v=${encodeURIComponent(SDK_VERSION)}`)) {
+      existingScript.remove();
+      if (existingHost) existingHost.remove();
+      try {
+        delete window.__chatWidgetLoaded;
+      } catch {
+        window.__chatWidgetLoaded = undefined;
+      }
+    } else if (existingHost) {
+      existingHost.style.display = "";
+    }
 
     if (!document.getElementById(SCRIPT_ID)) {
       const script = document.createElement("script");

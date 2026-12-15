@@ -26,8 +26,14 @@
  */
 (function () {
   "use strict";
-  if (window.__chatWidgetLoaded) return;
-  window.__chatWidgetLoaded = true;
+  // Bump when the SDK changes so a new script can replace a stale in-memory widget.
+  var WIDGET_VERSION = "2026-12-15-links";
+  if (window.__chatWidgetLoaded === WIDGET_VERSION) return;
+  if (window.__chatWidgetLoaded) {
+    var stale = document.getElementById("chat-widget-host");
+    if (stale && stale.parentNode) stale.parentNode.removeChild(stale);
+  }
+  window.__chatWidgetLoaded = WIDGET_VERSION;
 
   var script = document.currentScript || document.querySelector("script[data-bot-id]");
   if (!script) return;
@@ -94,9 +100,9 @@ transition:opacity .18s ease,transform .18s ease,visibility .18s}\
 .m.bot{align-self:flex-start;background:#fff;border:1px solid #e2e8f0;border-bottom-left-radius:4px}\
 .m.user{align-self:flex-end;background:var(--accent);color:var(--on);border-bottom-right-radius:4px}\
 .m.err{align-self:center;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px}\
-.m a{color:inherit;text-decoration:underline;text-underline-offset:2px;font-weight:600;cursor:pointer}\
-.m.bot a{color:#0f766e}\
-.m.user a{color:var(--on)}\
+.m a{color:#0b6e4f;text-decoration:underline!important;text-underline-offset:2px;font-weight:700;cursor:pointer}\
+.m.bot a{color:#0b6e4f}\
+.m.user a{color:var(--on);text-decoration:underline!important}\
 .m.err a{color:#991b1b}\
 .typing{display:flex;gap:4px;padding:12px 14px}\
 .typing i{width:6px;height:6px;border-radius:9999px;background:#94a3b8;animation:b 1.1s infinite ease-in-out}\

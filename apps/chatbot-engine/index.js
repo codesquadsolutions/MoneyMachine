@@ -168,7 +168,15 @@ app.use(
   }),
 );
 app.use(express.json({ limit: "10kb" }));
-app.use("/widget", express.static(path.join(here, "public", "widget"), { maxAge: "1h" }));
+// Do not long-cache the widget SDK — browsers were stuck on a pre-linkify build for up to an hour.
+app.get("/widget/sdk.js", (_req, res) => {
+  res.set({
+    "Cache-Control": "no-cache, must-revalidate",
+    "Content-Type": "application/javascript; charset=utf-8",
+  });
+  res.sendFile(path.join(here, "public", "widget", "sdk.js"));
+});
+app.use("/widget", express.static(path.join(here, "public", "widget"), { maxAge: "5m" }));
 
 app.get("/health", (_req, res) => {
   res.json({
