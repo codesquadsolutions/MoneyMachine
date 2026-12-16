@@ -93,10 +93,10 @@ export default function FlipurTerminal({ storeUrl, compact = false }) {
           trades: a.trades + 1,
         }));
         setCard({ ...s, usd });
-        // Teaching path: loss with Flipur OFF → try ON; win with Flipur ON → target hit.
-        if (!s.won && !s.flipped) {
+        // Always voice the outcome: stop on loss, target on profit.
+        if (!s.won) {
           speakDemoLine("stopThenTryFlipur", { muted: voiceMutedRef.current });
-        } else if (s.won && s.flipped) {
+        } else {
           speakDemoLine("targetHit", { muted: voiceMutedRef.current });
         }
       },
