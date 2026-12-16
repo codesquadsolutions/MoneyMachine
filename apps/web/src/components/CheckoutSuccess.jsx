@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { SEO, useSeo } from "../seo";
 import { COMPANY } from "../content/trust";
+import { queryExtensionProStatus } from "../lib/extensionHandoff.js";
 
 export function CheckoutSuccess() {
   useSeo({ ...SEO.checkoutSuccess, path: "/checkout/success", robots: "noindex, follow" });
@@ -19,6 +21,18 @@ export function CheckoutSuccess() {
       status === "active" ||
       (hasIds && !status));
   const portal = import.meta.env.VITE_DODO_CUSTOMER_PORTAL_URL || "";
+  const [extPro, setExtPro] = useState(null);
+
+  useEffect(() => {
+    if (!succeeded) return undefined;
+    let cancelled = false;
+    queryExtensionProStatus().then((s) => {
+      if (!cancelled) setExtPro(Boolean(s?.ok && s.pro));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [succeeded]);
 
   return (
     <main className="w missing checkout-success">
@@ -48,8 +62,9 @@ export function CheckoutSuccess() {
       ) : succeeded ? (
         <>
           <p className="lead">
-            If payment succeeded, you will receive a Flipur Pro <strong>license key</strong> by email, usually within a
-            few minutes. It is also listed in the Dodo customer portal under the email you paid with.
+            {extPro
+              ? "Flipur Pro is already active in your Chrome extension on this profile."
+              : "Payment received. Unlock the Flipur extension with Google — use the same email you paid with. No license key paste."}
           </p>
           {hasIds ? (
             <p className="muted sm">
@@ -58,11 +73,15 @@ export function CheckoutSuccess() {
                 .join(" · ")}
             </p>
           ) : null}
-          <ol className="success-steps">
-            <li>Check your inbox for a receipt and license key from our payment provider (Dodo Payments).</li>
-            <li>Click the Flipur icon in Chrome to open the popup.</li>
-            <li>Paste the license key and press Activate. The infinity turns on once the key is accepted.</li>
-          </ol>
+          {!extPro ? (
+            <ol className="success-steps">
+              <li>
+                Open <Link to="/extension/activate">Activate Pro</Link> and continue with Google (same email as checkout).
+              </li>
+              <li>Open the Flipur popup — the chip should say Pro.</li>
+              <li>If webhooks are still catching up, wait a minute and try Activate Pro again.</li>
+            </ol>
+          ) : null}
         </>
       ) : (
         <p className="lead">
@@ -75,6 +94,10 @@ export function CheckoutSuccess() {
         {failed ? (
           <Link className="btn p" to="/pricing">
             Try again
+          </Link>
+        ) : succeeded && !extPro ? (
+          <Link className="btn p" to="/extension/activate">
+            Activate Pro with Google
           </Link>
         ) : (
           <Link className="btn p" to="/">
@@ -103,6 +126,12 @@ export function CheckoutSuccess() {
           . To stop the next charge, turn off auto-renew in the portal (see{" "}
           <Link to="/billing">Billing & cancellation</Link>). Contact{" "}
           <a href={`mailto:${COMPANY.supportEmail}`}>{COMPANY.supportEmail}</a>.
+          {succeeded ? (
+            <>
+              {" "}
+              Whop or email license keys still work under Trial code / license key in the extension popup.
+            </>
+          ) : null}
         </p>
       ) : (
         <p className="muted sm">

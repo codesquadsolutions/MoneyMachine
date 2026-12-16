@@ -1,8 +1,8 @@
-# Extension Pro entitlement (Phase 1)
+# Extension Pro entitlement
 
-Paid Flipur Pro is unlocked by **Google email match** against Dodo `payment_records` / CRM — not by pasting a license key.
+Paid Flipur Pro unlocks by **Google email match** against Dodo `payment_records` / CRM — not by pasting a license key.
 
-## API (Flipur VPS)
+## Phase 1 — API (Flipur VPS)
 
 Base: `https://api.flipur.trade`
 
@@ -24,11 +24,11 @@ Smoke (no token → **401**, not 404):
 curl -sS https://api.flipur.trade/api/entitlement
 ```
 
-## CORS for the Chrome extension
+### CORS for the Chrome extension
 
 If `ALLOWED_ORIGINS` is set on the VPS, either:
 
-1. Add the exact origin: `chrome-extension://<EXTENSION_ID>`, **or**
+1. Add the exact origin: `chrome-extension://fogehichjcaodeemoeiojkkihnbbonci`, **or**
 2. Set `ALLOW_CHROME_EXTENSION_CORS=1` (any `chrome-extension://` origin).
 
 ```bash
@@ -36,23 +36,43 @@ If `ALLOWED_ORIGINS` is set on the VPS, either:
 ALLOW_CHROME_EXTENSION_CORS=1
 ```
 
-Then recreate the API container (see below).
+Then recreate the API container.
 
-## Extension flow (outside this repo)
+## Phase 2 — Extension + site handoff
 
-1. User signs in with Google (same Firebase project as flipur.trade).
-2. Call `GET /api/entitlement` with the ID token.
-3. If `pro === true`, call `POST /api/entitlement/claim` with a stable `deviceId` (e.g. chrome.storage UUID).
-4. Unlock Pro UI; on uninstall/sign-out optionally `release`.
-5. Keep `FLT-` trial paste only for free trial; hide Dodo license paste for paid users.
+Canonical extension source: `Desktop/Flipur new/FLIPUR` (package with `package-extension.ps1` → `dist/flipur-3.3.0.zip`).
 
-Checkout email should match the Google account (Gmail dots/`+` are normalized server-side).
+Live extension id: `fogehichjcaodeemoeiojkkihnbbonci` (`VITE_FLIPUR_EXTENSION_ID`).
 
-## Deploy
+### Flow
+
+1. User pays at flipur.trade (same Google email they will use to activate).
+2. Checkout success → **Activate Pro with Google** → `/extension/activate`.
+3. Page signs in with Firebase Google and `chrome.runtime.sendMessage(extensionId, { type: 'flipur-pro-activate', idToken, refreshToken, email })`.
+4. Extension service worker calls `POST /api/entitlement/claim`, stores Pro locally (`license.source = 'entitlement'`).
+5. Popup shows **Pro** / signed-in email. Remove frees the API device slot.
+6. `FLT-` trial paste and Dodo/Whop key paste remain under **Have a trial code or Whop / license key?**
+
+### Extension load (dev)
+
+1. `chrome://extensions` → Load unpacked → `Flipur new/FLIPUR`.
+2. Confirm API is deployed with `ALLOW_CHROME_EXTENSION_CORS=1`.
+3. Open popup → **Activate Pro with Google** (or visit https://flipur.trade/extension/activate).
+
+### Store package
+
+```powershell
+cd "$env:USERPROFILE\OneDrive\Desktop\Flipur new"
+powershell -ExecutionPolicy Bypass -File .\package-extension.ps1
+```
+
+Upload `dist\flipur-3.3.0.zip`. Update CWS privacy text: host permission for `api.flipur.trade` + Google token refresh; authentication via Google on flipur.trade.
+
+## Deploy API
 
 ```bash
 cd /var/www/flipur && git pull && git log --oneline -2
-# ensure ALLOW_CHROME_EXTENSION_CORS=1 (or chrome-extension://… in ALLOWED_ORIGINS) in api env
+# ensure ALLOW_CHROME_EXTENSION_CORS=1 in api env
 cd /root && docker compose up -d --force-recreate flipur-api
 sleep 10
 docker compose logs --tail=30 flipur-api
@@ -61,3 +81,7 @@ curl -sS https://api.flipur.trade/api/entitlement
 ```
 
 `entitlement_devices` is created on API start via `migrate()`.
+
+## Deploy website
+
+Rebuild/redeploy `apps/web` so `/extension/activate` and updated checkout success copy are live (Firebase Hosting).

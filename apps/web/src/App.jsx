@@ -20,6 +20,7 @@ import { BillingPage, SecurityPage, SupportPage } from "./pages/TrustPages.jsx";
 import { AboutPage } from "./pages/AboutPage.jsx";
 import { FeedbackPage } from "./pages/FeedbackPage.jsx";
 import { TrialPage } from "./pages/TrialPage.jsx";
+import { ExtensionActivatePage } from "./pages/ExtensionActivatePage.jsx";
 import { ReviewsPage } from "./pages/ReviewsPage.jsx";
 import { MetaLandingPage, SearchLandingPage } from "./pages/AdLandingPage.jsx";
 import { DemoPage } from "./pages/DemoPage.jsx";
@@ -120,6 +121,7 @@ function Shell() {
         <Route path="/reviews" element={<ReviewsPage />} />
         <Route path="/feedback" element={<FeedbackPage />} />
         <Route path="/trial" element={<TrialPage />} />
+        <Route path="/extension/activate" element={<ExtensionActivatePage />} />
         <Route path="/security" element={<SecurityPage />} />
         <Route path="/billing" element={<BillingPage />} />
         <Route path="/refunds" element={<Navigate to="/billing" replace />} />

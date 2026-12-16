@@ -54,7 +54,7 @@ export const steps = [
   [
     "3",
     "Activate Pro when ready",
-    "After the trial, subscribe, then paste the license key from your email into the Flipur popup and press Activate.",
+    "After the trial, subscribe, then open the Flipur popup and press Activate Pro with Google (same email you paid with).",
   ],
 ];
 
@@ -151,7 +151,7 @@ export const faqs = [
   ],
   [
     "Is Flipur really free to try?",
-    `Yes. After you install the extension, continue with Google on flipur.trade/trial to get a ${TRIAL_HOURS}-hour free trial code, paste it into the Flipur popup, and you are set. No card is needed. Each Google account gets one trial, so reinstalling does not restart it. After the trial, Flipur switches off until you activate a Pro license key.`,
+    `Yes. After you install the extension, continue with Google on flipur.trade/trial to get a ${TRIAL_HOURS}-hour free trial code, paste it into the Flipur popup, and you are set. No card is needed. Each Google account gets one trial, so reinstalling does not restart it. After the trial, Flipur switches off until you Activate Pro with Google (same email as checkout).`,
   ],
   [
     "Does Flipur guarantee any profits?",

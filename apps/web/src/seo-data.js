@@ -91,6 +91,12 @@ export const SEO = {
     description: "Sign in with Google to get your 24-hour Flipur free trial code. One trial per person, no card needed.",
     robots: ROBOTS_NOINDEX,
   },
+  extensionActivate: {
+    path: "/extension/activate",
+    title: "Activate Flipur Pro | Flipur",
+    description: "Sign in with Google to unlock Flipur Pro in the Chrome extension. Same email as checkout; no license paste.",
+    robots: ROBOTS_NOINDEX,
+  },
   support: {
     path: "/support",
     title: "Support | Flipur",
@@ -122,7 +128,7 @@ export const SEO = {
   checkoutSuccess: {
     path: "/checkout/success",
     title: "Subscription Received | Flipur",
-    description: "Next steps after Flipur Pro checkout: license key activation, support, and billing.",
+    description: "Next steps after Flipur Pro checkout: Activate Pro with Google in the extension, support, and billing.",
     robots: ROBOTS_NOINDEX,
   },
   lpMeta: {
