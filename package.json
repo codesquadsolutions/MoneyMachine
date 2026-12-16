@@ -15,6 +15,7 @@
     "build": "npm run build:web && npm run build:admin",
     "deploy:web": "npm run build:web && npx firebase-tools deploy --only hosting:web",
     "deploy:admin": "npm run build:admin && npx firebase-tools deploy --only hosting:admin",
+    "smoke:prod": "node scripts/smoke-prod.mjs",
     "deploy:trial": "npx firebase-tools deploy --only functions:startTrial,firestore:rules,firestore:indexes"
   }
 }

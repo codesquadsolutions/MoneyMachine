@@ -63,7 +63,9 @@ function Login({ onSubmit, onResetPassword }) {
     setBusy(true);
     try {
       await onResetPassword(email);
-      setInfo("Password reset email sent. Check your inbox (and spam).");
+      setInfo(
+        "If Firebase accepted the request, a reset email was queued for this address. Check inbox and spam. If this mailbox does not exist, set the password in Firebase Console → Authentication → Users instead.",
+      );
     } catch (err) {
       setError(err.message);
     } finally {

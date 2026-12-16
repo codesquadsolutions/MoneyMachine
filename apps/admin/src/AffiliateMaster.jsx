@@ -414,7 +414,15 @@ function PaymentCustomersSection({ payments }) {
 
 function LeadTable({ leads, busy, onContact, onReject, onOnboard }) {
   if (!leads.length) {
-    return <p className="empty-state">No open leads.</p>;
+    return (
+      <p className="empty-state">
+        No open interest leads. New applicants from{" "}
+        <a href="https://flipur.trade/affiliate/register" target="_blank" rel="noreferrer">
+          flipur.trade/affiliate/register
+        </a>{" "}
+        show up here.
+      </p>
+    );
   }
   return (
     <div className="tw">
