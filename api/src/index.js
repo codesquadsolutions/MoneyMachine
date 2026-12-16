@@ -51,14 +51,26 @@ const defaultOrigins = [
 ];
 
 const origins = allowedOrigins.length ? allowedOrigins : defaultOrigins;
-/** Set ALLOW_CHROME_EXTENSION_CORS=1 to accept any chrome-extension:// origin (Flipur popup). Or list exact IDs in ALLOWED_ORIGINS. */
+/** Live CWS id; comma-separated overrides via CHROME_EXTENSION_IDS. Unpacked ids: add here or set ALLOW_CHROME_EXTENSION_CORS=1 only for local testing. */
+const chromeExtensionIds = String(process.env.CHROME_EXTENSION_IDS || "fogehichjcaodeemoeiojkkihnbbonci")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 const allowAnyChromeExtension = String(process.env.ALLOW_CHROME_EXTENSION_CORS || "").trim() === "1";
+
+function isAllowedChromeExtensionOrigin(origin) {
+  const o = String(origin || "");
+  if (!o.startsWith("chrome-extension://")) return false;
+  if (allowAnyChromeExtension) return true;
+  const id = o.slice("chrome-extension://".length).split("/")[0];
+  return chromeExtensionIds.includes(id);
+}
 
 app.use(
   cors({
     origin(origin, cb) {
       if (!origin || origins.includes(origin)) return cb(null, true);
-      if (allowAnyChromeExtension && String(origin).startsWith("chrome-extension://")) return cb(null, true);
+      if (isAllowedChromeExtensionOrigin(origin)) return cb(null, true);
       return cb(null, false);
     },
     credentials: true,

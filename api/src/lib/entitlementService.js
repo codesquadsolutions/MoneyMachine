@@ -4,8 +4,18 @@ import { httpError } from "./httpError.js";
 import { normalizeEmail } from "./trialService.js";
 
 const ACTIVATIONS_LIMIT = 2;
-const ACTIVE_STATUSES = new Set(["active", "renewed", "past_due"]);
-const INACTIVE_STATUSES = new Set(["cancelled", "canceled", "expired", "failed", "on_hold", "paused"]);
+/** Paid and current only — past_due / on_hold do not unlock Pro. */
+const ACTIVE_STATUSES = new Set(["active", "renewed"]);
+const INACTIVE_STATUSES = new Set(["cancelled", "canceled", "expired", "failed", "on_hold", "paused", "past_due"]);
+const DEVICE_ID_RE = /^[a-zA-Z0-9._:-]{8,120}$/;
+
+function requireDeviceId(raw) {
+  const deviceId = String(raw || "").trim().slice(0, 120);
+  if (!DEVICE_ID_RE.test(deviceId)) {
+    throw httpError(400, "deviceId is invalid.", "invalid-argument");
+  }
+  return deviceId;
+}
 
 async function verifyGoogleBearer(req) {
   const header = String(req.get("authorization") || "");
@@ -205,9 +215,8 @@ export async function handleEntitlement(req, res) {
 export async function handleEntitlementClaim(req, res) {
   try {
     const user = await verifyGoogleBearer(req);
-    const deviceId = String(req.body?.deviceId || req.body?.device_id || "").trim().slice(0, 120);
+    const deviceId = requireDeviceId(req.body?.deviceId || req.body?.device_id);
     const deviceName = String(req.body?.deviceName || req.body?.device_name || "").trim().slice(0, 120);
-    if (!deviceId) throw httpError(400, "deviceId is required.", "invalid-argument");
 
     const entitlement = await resolveEntitlementForEmail(user.email);
     if (!entitlement.pro) {
@@ -265,8 +274,7 @@ export async function handleEntitlementClaim(req, res) {
 export async function handleEntitlementRelease(req, res) {
   try {
     const user = await verifyGoogleBearer(req);
-    const deviceId = String(req.body?.deviceId || req.body?.device_id || "").trim().slice(0, 120);
-    if (!deviceId) throw httpError(400, "deviceId is required.", "invalid-argument");
+    const deviceId = requireDeviceId(req.body?.deviceId || req.body?.device_id);
     const normalized = normalizeEmail(user.email);
     await query(`DELETE FROM entitlement_devices WHERE email_normalized = $1 AND device_id = $2`, [
       normalized,

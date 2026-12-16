@@ -26,17 +26,17 @@ curl -sS https://api.flipur.trade/api/entitlement
 
 ### CORS for the Chrome extension
 
-If `ALLOWED_ORIGINS` is set on the VPS, either:
-
-1. Add the exact origin: `chrome-extension://fogehichjcaodeemoeiojkkihnbbonci`, **or**
-2. Set `ALLOW_CHROME_EXTENSION_CORS=1` (any `chrome-extension://` origin).
+By default the API allows only the live CWS id (`fogehichjcaodeemoeiojkkihnbbonci`) via `CHROME_EXTENSION_IDS`.
 
 ```bash
-# on VPS api/.env (Docker Compose env for flipur-api)
-ALLOW_CHROME_EXTENSION_CORS=1
+# production (optional — this id is already the code default)
+CHROME_EXTENSION_IDS=fogehichjcaodeemoeiojkkihnbbonci
+
+# local unpacked testing ONLY (any chrome-extension://) — avoid in production
+# ALLOW_CHROME_EXTENSION_CORS=1
 ```
 
-Then recreate the API container.
+If you previously set `ALLOW_CHROME_EXTENSION_CORS=1` on the VPS, remove it after deploy so only the listed id is allowed.
 
 ## Phase 2 — Extension + site handoff
 
@@ -72,7 +72,7 @@ Upload `dist\flipur-3.3.0.zip`. Update CWS privacy text: host permission for `ap
 
 ```bash
 cd /var/www/flipur && git pull && git log --oneline -2
-# ensure ALLOW_CHROME_EXTENSION_CORS=1 in api env
+# prefer CHROME_EXTENSION_IDS=fogehichjcaodeemoeiojkkihnbbonci; remove ALLOW_CHROME_EXTENSION_CORS=1 if set
 cd /root && docker compose up -d --force-recreate flipur-api
 sleep 10
 docker compose logs --tail=30 flipur-api
