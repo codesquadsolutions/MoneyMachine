@@ -1,5 +1,6 @@
 import { query, newId } from "../db.js";
 import { requireAdmin, verifyAdminPassword, signAdminToken, adminUser } from "../authTokens.js";
+import { syncSucceededPaymentsFromDodoApi } from "./dodoPaymentSync.js";
 import { getFeedback, listFeedback, removeFeedback, updateFeedback } from "./feedbackService.js";
 
 function iso(value) {
@@ -816,11 +817,20 @@ export async function handleCrmAdmin(req, res) {
     if (action === "sync") {
       const waitlistCount = await syncFromWaitlist();
       const affiliateCount = await syncFromAffiliateLeads();
+      let dodoPull = { ok: false, upserted: 0 };
+      try {
+        dodoPull = await syncSucceededPaymentsFromDodoApi();
+      } catch (err) {
+        console.error("[crm] dodo payment pull failed", err?.message || err);
+        dodoPull = { ok: false, upserted: 0, error: String(err?.message || err) };
+      }
       const paymentCount = await syncFromPaymentRecords();
       res.json({
         ok: true,
         waitlistCount,
         affiliateCount,
+        dodoPaymentUpserts: dodoPull.upserted || 0,
+        dodoPull,
         paymentCount,
         leads: await listLeads(),
         campaigns: await listCampaigns(),

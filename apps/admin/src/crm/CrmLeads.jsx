@@ -21,7 +21,19 @@ const emptyForm = {
  */
 export function CrmLeads({ mode = "leads" }) {
   const customersOnly = mode === "customers";
-  const { leads, loading, error, setError, createLead, moveStage, patchLead, noteLead, loadLeadActivities } = useCrm();
+  const {
+    leads,
+    loading,
+    syncing,
+    error,
+    setError,
+    syncAll,
+    createLead,
+    moveStage,
+    patchLead,
+    noteLead,
+    loadLeadActivities,
+  } = useCrm();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
   const [sourceFilter, setSourceFilter] = useState("all");
@@ -116,13 +128,17 @@ export function CrmLeads({ mode = "leads" }) {
               : "Automatic inbox from website, ads, chat, and affiliates — plus manual add. Times in IST."}
           </p>
         </div>
-        {customersOnly ? null : (
-          <div className="page-head-actions">
+        <div className="page-head-actions">
+          {customersOnly ? (
+            <button className="btn s" type="button" disabled={syncing || loading} onClick={() => syncAll()}>
+              {syncing ? "Syncing…" : "Sync from Dodo"}
+            </button>
+          ) : (
             <button className="btn p" type="button" onClick={() => setShowCreate(true)}>
               Add lead
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {error ? <p className="err">{error}</p> : null}
@@ -184,7 +200,7 @@ export function CrmLeads({ mode = "leads" }) {
                 <tr className="empty">
                   <td colSpan={5}>
                     {customersOnly
-                      ? "No active subscribers yet. After a Dodo checkout webhook, sync from the dashboard."
+                      ? "No active subscribers yet. Use Sync from Dodo (pulls Live payments + active subscriptions)."
                       : "No leads yet. Sync from dashboard or add one."}
                   </td>
                 </tr>
