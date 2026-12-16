@@ -32,7 +32,9 @@ export const CALL_STATUSES = [
 export const STALE_NEW_HOURS = 24;
 export const STALE_CONTACTED_DAYS = 7;
 
-export function stageLabel(id) {
+/** Affiliate interest "converted" means partner onboarded — not a paid Pro customer. */
+export function stageLabel(id, type) {
+  if (id === "converted" && type === "affiliate_interest") return "Onboarded";
   return FUNNEL_STAGES.find((s) => s.id === id)?.label || id || "—";
 }
 

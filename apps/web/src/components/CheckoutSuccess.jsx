@@ -8,13 +8,18 @@ export function CheckoutSuccess() {
   const status = String(params.get("status") || "").toLowerCase();
   const paymentId = params.get("payment_id");
   const subscriptionId = params.get("subscription_id");
-  const failed = status === "failed" || status === "cancelled" || status === "canceled";
+  const hasIds = Boolean(paymentId || subscriptionId);
+  const statusFailed = status === "failed" || status === "cancelled" || status === "canceled";
+  // Dodo sometimes returns status=failed together with payment/subscription ids.
+  // Prefer ids: if Dodo created a payment or subscription, treat as success path for UX.
+  const failed = statusFailed && !hasIds;
   const succeeded =
     !failed &&
-    (status === "succeeded" ||
+    (hasIds ||
+      status === "succeeded" ||
       status === "success" ||
       status === "paid" ||
-      Boolean(paymentId || subscriptionId));
+      status === "active");
   const portal = import.meta.env.VITE_DODO_CUSTOMER_PORTAL_URL || "";
 
   return (
@@ -31,6 +36,13 @@ export function CheckoutSuccess() {
             If payment succeeded, you will receive a Flipur Pro <strong>license key</strong> by email, usually within a
             few minutes. It is also listed in the Dodo customer portal under the email you paid with.
           </p>
+          {hasIds ? (
+            <p className="muted sm">
+              Reference: {[paymentId && `payment ${paymentId}`, subscriptionId && `subscription ${subscriptionId}`]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          ) : null}
           <ol className="success-steps">
             <li>Check your inbox for a receipt and license key from our payment provider (Dodo Payments).</li>
             <li>Click the Flipur icon in Chrome to open the popup.</li>

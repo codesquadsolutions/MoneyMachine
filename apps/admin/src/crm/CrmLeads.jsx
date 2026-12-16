@@ -180,7 +180,7 @@ export function CrmLeads() {
                       <span className={`badge source-${lead.source}`}>{sourceLabel(lead.source)}</span>
                     </td>
                     <td data-label="Stage">
-                      <span className={`badge stage-${lead.stage}`}>{stageLabel(lead.stage)}</span>
+                      <span className={`badge stage-${lead.stage}`}>{stageLabel(lead.stage, lead.type)}</span>
                     </td>
                     <td data-label="Last touch">{formatDate(lead.lastTouchAt)}</td>
                   </tr>
