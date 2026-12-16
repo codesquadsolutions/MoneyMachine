@@ -26,14 +26,9 @@ export async function affiliateAdminLogin(username, password) {
 
 export async function affiliateAdminRequest(action, body = {}) {
   if (!base) throw new Error("Set VITE_API_BASE or VITE_AFFILIATE_ADMIN_URL.");
-  let token = getAdminApiToken();
-  if (!token) {
-    const user = import.meta.env.VITE_ADMIN_USER || "admin";
-    const password = import.meta.env.VITE_ADMIN_PASSWORD || import.meta.env.ADMIN_PASSWORD || "";
-    if (password) {
-      await affiliateAdminLogin(user, password);
-      token = getAdminApiToken();
-    }
+  const token = getAdminApiToken();
+  if (!token && action !== "login") {
+    throw new Error("Admin API session expired. Sign in again.");
   }
   const response = await fetch(base, {
     method: "POST",

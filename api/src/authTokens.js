@@ -4,8 +4,24 @@ import bcrypt from "bcryptjs";
 const adminUser = "admin";
 const sessionMs = 1000 * 60 * 60 * 24 * 14;
 
+function isProductionRuntime() {
+  const nodeEnv = String(process.env.NODE_ENV || "").toLowerCase();
+  const flipurEnv = String(process.env.FLIPUR_ENV || process.env.APP_ENV || "").toLowerCase();
+  return nodeEnv === "production" || flipurEnv === "production" || flipurEnv === "prod";
+}
+
 function secret() {
-  return String(process.env.JWT_SECRET || process.env.ADMIN_PASSWORD || "dev-secret-change-me");
+  const jwt = String(process.env.JWT_SECRET || "").trim();
+  if (jwt && jwt !== "dev-secret-change-me" && jwt.length >= 24) return jwt;
+
+  if (isProductionRuntime()) {
+    throw new Error(
+      "JWT_SECRET must be set to a strong unique value (24+ chars) in production. Refusing weak fallback.",
+    );
+  }
+
+  // Local/dev only — never used when NODE_ENV/FLIPUR_ENV is production.
+  return String(process.env.ADMIN_PASSWORD || "dev-secret-change-me");
 }
 
 function same(a, b) {

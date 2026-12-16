@@ -19,7 +19,13 @@ export function applySecurity(app) {
   );
 }
 
-/** Startup warnings for weak / missing secrets (does not crash; ops must fix). */
+function isProductionRuntime() {
+  const nodeEnv = String(process.env.NODE_ENV || "").toLowerCase();
+  const flipurEnv = String(process.env.FLIPUR_ENV || process.env.APP_ENV || "").toLowerCase();
+  return nodeEnv === "production" || flipurEnv === "production" || flipurEnv === "prod";
+}
+
+/** Startup checks for weak / missing secrets. Fails hard in production for JWT_SECRET. */
 export function warnIfInsecureConfig() {
   const jwt = String(process.env.JWT_SECRET || "").trim();
   const adminPass = String(process.env.ADMIN_PASSWORD || "").trim();
@@ -27,9 +33,12 @@ export function warnIfInsecureConfig() {
   const site = String(process.env.FLIPUR_SITE_ORIGIN || "").trim();
 
   if (!jwt || jwt === "dev-secret-change-me" || jwt.length < 24) {
-    console.warn(
-      "[flipur-api] WARNING: JWT_SECRET is missing or weak. Set a long random JWT_SECRET in api/.env.",
-    );
+    const msg =
+      "[flipur-api] JWT_SECRET is missing or weak. Set a long random JWT_SECRET (24+ chars) in api/.env.";
+    if (isProductionRuntime()) {
+      throw new Error(msg);
+    }
+    console.warn(`${msg} (dev fallback allowed outside production)`);
   }
   if (!adminPass || adminPass === "change-me") {
     console.warn("[flipur-api] WARNING: ADMIN_PASSWORD is missing or still the example value.");

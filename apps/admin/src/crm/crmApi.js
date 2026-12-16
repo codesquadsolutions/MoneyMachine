@@ -1,5 +1,4 @@
 import {
-  affiliateAdminLogin,
   affiliateAdminRequest,
   getAdminApiToken,
   setAdminApiToken,
@@ -9,21 +8,16 @@ import { STALE_CONTACTED_DAYS, STALE_NEW_HOURS } from "./constants";
 const API_BASE = (import.meta.env.VITE_API_BASE || "http://localhost:8080").replace(/\/$/, "");
 
 async function crmRequest(action, body = {}) {
-  let token = getAdminApiToken();
+  const token = getAdminApiToken();
   if (!token) {
-    const user = import.meta.env.VITE_ADMIN_USER || "admin";
-    const password = import.meta.env.VITE_ADMIN_PASSWORD || import.meta.env.ADMIN_PASSWORD || "";
-    if (password) {
-      await affiliateAdminLogin(user, password);
-      token = getAdminApiToken();
-    }
+    throw new Error("Admin API session expired. Sign in again.");
   }
 
   const response = await fetch(`${API_BASE}/api/crm`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({ action, ...body }),
   });

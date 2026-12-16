@@ -142,7 +142,8 @@ export async function createFlipurCheckoutSession({
     const detail =
       err?.error?.message || err?.message || (typeof err === "string" ? err : "Dodo checkout failed");
     console.error("dodo.checkoutSessions.create", detail);
-    const error = new Error(detail);
+    // Do not forward upstream/provider messages to clients.
+    const error = new Error("Checkout could not be started. Try again or contact support.");
     error.code = "failed-precondition";
     throw error;
   }

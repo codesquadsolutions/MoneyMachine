@@ -83,6 +83,9 @@ TRIAL_SIGNING_KEY*
 **/TRIAL_SIGNING_KEY*
 *.private.txt
 api/.env
+# Admin production env must not ship passwords; keep Firebase public keys in web/.env.production only.
+apps/admin/.env.production
+apps/admin/.env
 api/serviceAccount.json
 **/serviceAccount*.json
 **/*firebase-adminsdk*.json

@@ -12,6 +12,7 @@ import { WaitlistPage } from "./crm/WaitlistPage.jsx";
 import { FeedbackPage } from "./crm/FeedbackPage.jsx";
 import { FeedbackDetail } from "./crm/FeedbackDetail.jsx";
 import { auth, firebaseReady } from "./firebase";
+import { affiliateAdminLogin, getAdminApiToken, setAdminApiToken } from "./affiliateApi.js";
 
 const adminEmail = "admin@flipur.trade";
 const localSourceKey = "flipur-admin-source";
@@ -187,10 +188,11 @@ function FirebaseAdmin() {
 
   useEffect(() => {
     return onAuthStateChanged(auth, async (user) => {
-      if (user?.email === adminEmail) {
+      if (user?.email === adminEmail && getAdminApiToken()) {
         setAuthed(true);
       } else {
         if (user) await signOut(auth);
+        if (!getAdminApiToken()) setAdminApiToken("");
         setAuthed(false);
       }
       setReady(true);
@@ -201,7 +203,11 @@ function FirebaseAdmin() {
     const email = username.trim().toLowerCase() === "admin" ? adminEmail : username.trim();
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      // API JWT uses ADMIN_PASSWORD on the VPS — same password the operator types here.
+      await affiliateAdminLogin("admin", password);
     } catch (err) {
+      await signOut(auth).catch(() => {});
+      setAdminApiToken("");
       throw new Error(loginMessage(err));
     }
   }
@@ -212,7 +218,16 @@ function FirebaseAdmin() {
   return (
     <CrmProvider enabled>
       <Routes>
-        <Route element={<AdminLayout onSignOut={() => signOut(auth)} />}>
+        <Route
+          element={
+            <AdminLayout
+              onSignOut={async () => {
+                setAdminApiToken("");
+                await signOut(auth);
+              }}
+            />
+          }
+        >
           <Route path="/" element={<CrmDashboard />} />
           <Route path="/leads" element={<CrmLeads />} />
           <Route path="/funnel" element={<CrmFunnel />} />

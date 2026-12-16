@@ -10,20 +10,22 @@ function secretsEqual(a, b) {
 
 /**
  * Public CRM lead upsert for chat / Meta Lead Ads / forms.
- * Auth: CRM_INGEST_SECRET via header x-crm-secret or body.secret
+ * Auth: CRM_INGEST_SECRET via header x-crm-secret only (no body.secret).
  */
 export async function handleCrmIngest(req, res) {
   try {
     const secret = process.env.CRM_INGEST_SECRET || "";
-    const provided = req.get("x-crm-secret") || req.body?.secret || "";
+    const provided = req.get("x-crm-secret") || "";
     if (!secret || !secretsEqual(secret, provided)) {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
-    const lead = await ingestCrmLead(req.body || {});
-    return res.json({ ok: true, leadId: lead.id, lead });
+    const payload = { ...(req.body || {}) };
+    delete payload.secret;
+    const lead = await ingestCrmLead(payload);
+    return res.json({ ok: true, leadId: lead.id });
   } catch (err) {
     console.error("[crm-ingest]", err);
-    return res.status(err.status || 500).json({ error: err.message || "Ingest failed" });
+    return res.status(err.status || 500).json({ error: "Ingest failed" });
   }
 }
