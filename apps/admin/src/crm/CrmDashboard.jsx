@@ -18,7 +18,7 @@ function ActionRow({ lead, reason, onOpen }) {
         <span>{reason}</span>
       </div>
       <em>
-        {stageLabel(lead.stage)} · {sourceLabel(lead.source)}
+        {stageLabel(lead.stage, lead.type)} · {sourceLabel(lead.source)}
       </em>
     </button>
   );
