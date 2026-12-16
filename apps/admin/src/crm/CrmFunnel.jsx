@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FUNNEL_STAGES, sourceLabel } from "./constants";
+import { formatCrmDate } from "./formatCrmDate";
 import { useCrm } from "./CrmContext";
 
 function initials(lead) {
@@ -12,9 +13,7 @@ function initials(lead) {
 
 function formatTouch(iso) {
   if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return formatCrmDate(iso, { dateOnly: true });
 }
 
 export function CrmFunnel() {

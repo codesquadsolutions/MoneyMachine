@@ -112,7 +112,13 @@ async function findLeadRow({ email, phone, id } = {}) {
   return null;
 }
 
-export async function upsertCrmLead(input = {}, { activityText, activityType = "system" } = {}) {
+/**
+ * @param {object} input
+ * @param {{ activityText?: string, activityType?: string, bumpTouch?: boolean }} [opts]
+ *   bumpTouch — default true for real user/actions; false for silent waitlist/affiliate syncs
+ *   so last_touch_at is not stamped to "now" for every row.
+ */
+export async function upsertCrmLead(input = {}, { activityText, activityType = "system", bumpTouch = true } = {}) {
   const email = normalizeEmail(input.email);
   const phone = String(input.phone || "").trim();
   if (!email && !phone) throw Object.assign(new Error("Email or phone is required."), { status: 400 });
@@ -122,6 +128,8 @@ export async function upsertCrmLead(input = {}, { activityText, activityType = "
   const source = input.source || existing?.source || inferSource(input) || "website";
   const id = existing?.id || input.id || newId();
   const created = !existing;
+  const explicitTouch = input.lastTouchAt || null;
+  const shouldBump = Boolean(bumpTouch || explicitTouch);
 
   await query(
     `INSERT INTO crm_leads (
@@ -135,7 +143,7 @@ export async function upsertCrmLead(input = {}, { activityText, activityType = "
       $8,$9,$10,$11,
       $12,$13,$14,
       $15,$16,$17,$18,
-      $19,$20,COALESCE($21::timestamptz, NOW()), NOW(),
+      $19,$20,COALESCE($21::timestamptz, NOW()), COALESCE($25::timestamptz, NOW()),
       CASE WHEN $22::boolean THEN NOW() ELSE COALESCE($23::timestamptz, NOW()) END,
       $24::timestamptz
     )
@@ -144,9 +152,12 @@ export async function upsertCrmLead(input = {}, { activityText, activityType = "
       email = COALESCE(NULLIF(EXCLUDED.email, ''), crm_leads.email),
       phone = COALESCE(NULLIF(EXCLUDED.phone, ''), crm_leads.phone),
       source = CASE
+        WHEN EXCLUDED.source = 'checkout' THEN EXCLUDED.source
         WHEN crm_leads.source IS NULL OR crm_leads.source = '' OR crm_leads.source = 'website'
         THEN EXCLUDED.source ELSE crm_leads.source END,
-      type = COALESCE(NULLIF(EXCLUDED.type, ''), crm_leads.type),
+      type = CASE
+        WHEN EXCLUDED.type = 'customer' THEN 'customer'
+        ELSE COALESCE(NULLIF(EXCLUDED.type, ''), crm_leads.type) END,
       stage = EXCLUDED.stage,
       utm_source = COALESCE(NULLIF(EXCLUDED.utm_source, ''), crm_leads.utm_source),
       utm_medium = COALESCE(NULLIF(EXCLUDED.utm_medium, ''), crm_leads.utm_medium),
@@ -161,7 +172,11 @@ export async function upsertCrmLead(input = {}, { activityText, activityType = "
       chat_session_id = COALESCE(NULLIF(EXCLUDED.chat_session_id, ''), crm_leads.chat_session_id),
       platform = COALESCE(NULLIF(EXCLUDED.platform, ''), crm_leads.platform),
       note = COALESCE(NULLIF(EXCLUDED.note, ''), crm_leads.note),
-      last_touch_at = NOW(),
+      last_touch_at = CASE
+        WHEN $25::timestamptz IS NOT NULL THEN GREATEST(COALESCE(crm_leads.last_touch_at, $25::timestamptz), $25::timestamptz)
+        WHEN $26::boolean THEN NOW()
+        ELSE crm_leads.last_touch_at
+      END,
       stage_updated_at = CASE WHEN EXCLUDED.stage IS DISTINCT FROM crm_leads.stage THEN NOW() ELSE crm_leads.stage_updated_at END,
       next_action_at = COALESCE(EXCLUDED.next_action_at, crm_leads.next_action_at),
       updated_at = NOW()`,
@@ -190,6 +205,8 @@ export async function upsertCrmLead(input = {}, { activityText, activityType = "
       !existing || existing.stage !== stage,
       existing?.stage_updated_at || null,
       input.nextActionAt || existing?.next_action_at || null,
+      explicitTouch,
+      shouldBump && !explicitTouch,
     ],
   );
 
@@ -297,8 +314,8 @@ export async function joinWaitlist(input = {}) {
       waitlistId: person.id,
       platform: person.platform,
     },
-    { activityType: "system", activityText: "Joined waitlist" },
-  );
+      { activityType: "system", activityText: "Joined waitlist", bumpTouch: true },
+    );
 
   return mapWaitlist(person);
 }
@@ -323,7 +340,7 @@ async function syncFromWaitlist() {
         platform: person.platform,
         firstTouchAt: person.createdAt,
       },
-      { activityType: "system" },
+      { activityType: "system", bumpTouch: false },
     );
     count += 1;
   }
@@ -351,8 +368,64 @@ async function syncFromAffiliateLeads() {
         note: row.note || "",
         firstTouchAt: row.created_at,
       },
-      { activityType: "system" },
+      { activityType: "system", bumpTouch: false },
     );
+    count += 1;
+  }
+  return count;
+}
+
+/** Upsert a paying customer from a Dodo payment / subscription event. */
+export async function upsertPaidCustomerFromPayment({
+  email,
+  name,
+  paidAt,
+  paymentId,
+  amountCents,
+  currency,
+} = {}) {
+  const normalized = normalizeEmail(email);
+  if (!normalized) return null;
+  const amountLabel =
+    amountCents != null && Number.isFinite(Number(amountCents))
+      ? ` (${(Number(amountCents) / 100).toFixed(2)} ${currency || "USD"})`
+      : "";
+  return upsertCrmLead(
+    {
+      email: normalized,
+      name: String(name || "").trim(),
+      type: "customer",
+      stage: "converted",
+      source: "checkout",
+      lastTouchAt: paidAt || new Date().toISOString(),
+      firstTouchAt: paidAt || undefined,
+    },
+    {
+      activityType: "system",
+      activityText: paymentId ? `Payment ${paymentId}${amountLabel}` : `Checkout payment${amountLabel}`,
+      bumpTouch: true,
+    },
+  );
+}
+
+async function syncFromPaymentRecords() {
+  const { rows } = await query(
+    `SELECT id, customer_email, customer_name, amount_cents, currency, paid_at
+     FROM payment_records
+     WHERE status = 'paid' AND customer_email IS NOT NULL AND TRIM(customer_email) <> ''
+     ORDER BY paid_at DESC NULLS LAST
+     LIMIT 2000`,
+  );
+  let count = 0;
+  for (const row of rows) {
+    await upsertPaidCustomerFromPayment({
+      email: row.customer_email,
+      name: row.customer_name,
+      paidAt: row.paid_at,
+      paymentId: row.id,
+      amountCents: row.amount_cents,
+      currency: row.currency,
+    });
     count += 1;
   }
   return count;
@@ -654,10 +727,12 @@ export async function handleCrmAdmin(req, res) {
     if (action === "sync") {
       const waitlistCount = await syncFromWaitlist();
       const affiliateCount = await syncFromAffiliateLeads();
+      const paymentCount = await syncFromPaymentRecords();
       res.json({
         ok: true,
         waitlistCount,
         affiliateCount,
+        paymentCount,
         leads: await listLeads(),
         campaigns: await listCampaigns(),
       });

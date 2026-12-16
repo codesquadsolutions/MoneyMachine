@@ -1,4 +1,5 @@
 import { query } from "../db.js";
+import { upsertPaidCustomerFromPayment } from "./crmService.js";
 import { commissionFromSale, normalizeCode } from "./util.js";
 
 const PAYMENT_EVENTS = new Set(["payment.succeeded", "subscription.renewed"]);
@@ -159,6 +160,21 @@ export async function processAffiliateSale(event, webhookId) {
   const couponCode = extractCouponCode(event);
   const affiliate = couponCode ? await lookupAffiliateByCode(couponCode) : null;
   const paymentId = await recordPayment(event, webhookId, affiliate?.id || null);
+  const customer = customerDetails(event);
+  if (customer.email) {
+    try {
+      await upsertPaidCustomerFromPayment({
+        email: customer.email,
+        name: customer.name,
+        paidAt: event?.timestamp || event?.data?.created_at || event?.data?.order_date || new Date().toISOString(),
+        paymentId,
+        amountCents: extractAmountCents(event),
+        currency: event?.data?.currency || "USD",
+      });
+    } catch (err) {
+      console.error("[crm] paid customer upsert failed", err?.message || err);
+    }
+  }
   if (!couponCode) return { ok: true, paymentId, reason: "no_coupon" };
   if (!affiliate) return { ok: true, paymentId, reason: "unknown_coupon" };
 

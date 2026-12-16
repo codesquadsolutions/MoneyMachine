@@ -1,14 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CALL_STATUSES, FUNNEL_STAGES, LEAD_SOURCES, LEAD_TYPES, sourceLabel, stageLabel } from "./constants";
+import { formatCrmDate } from "./formatCrmDate";
 import { useCrm } from "./CrmContext";
-
-function formatDate(value) {
-  if (!value) return "—";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString();
-}
 
 const emptyForm = {
   name: "",
@@ -20,13 +14,18 @@ const emptyForm = {
   note: "",
 };
 
-export function CrmLeads() {
+/**
+ * @param {{ mode?: "leads" | "customers" }} props
+ * customers — paying / customer-type leads only (Checkout source + type customer)
+ */
+export function CrmLeads({ mode = "leads" }) {
+  const customersOnly = mode === "customers";
   const { leads, loading, error, setError, createLead, moveStage, patchLead, noteLead, loadLeadActivities } = useCrm();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [stageFilter, setStageFilter] = useState("all");
-  const [typeFilter, setTypeFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState(customersOnly ? "customer" : "all");
   const [selectedId, setSelectedId] = useState(params.get("id") || "");
   const [activities, setActivities] = useState([]);
   const [note, setNote] = useState("");
@@ -37,16 +36,18 @@ export function CrmLeads() {
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
+    const effectiveType = customersOnly ? "customer" : typeFilter;
     return leads
       .filter((lead) => {
+        if (customersOnly && lead.type === "affiliate_interest") return false;
         if (sourceFilter !== "all" && lead.source !== sourceFilter) return false;
         if (stageFilter !== "all" && lead.stage !== stageFilter) return false;
-        if (typeFilter !== "all" && lead.type !== typeFilter) return false;
+        if (effectiveType !== "all" && lead.type !== effectiveType) return false;
         if (!needle) return true;
         return `${lead.name} ${lead.email} ${lead.phone} ${lead.utmCampaign}`.toLowerCase().includes(needle);
       })
       .sort((a, b) => String(b.lastTouchAt).localeCompare(String(a.lastTouchAt)));
-  }, [leads, query, sourceFilter, stageFilter, typeFilter]);
+  }, [leads, query, sourceFilter, stageFilter, typeFilter, customersOnly]);
 
   const selected = leads.find((lead) => lead.id === selectedId) || null;
 
@@ -101,12 +102,16 @@ export function CrmLeads() {
     <div className="crm-page">
       <div className="page-head">
         <div>
-          <h1>Leads</h1>
-          <p className="note">Automatic inbox from website, ads, chat, and affiliates — plus manual add.</p>
+          <h1>{customersOnly ? "Customers" : "Leads"}</h1>
+          <p className="note">
+            {customersOnly
+              ? "Paying and customer-type contacts (including Dodo checkout). Times shown in IST."
+              : "Automatic inbox from website, ads, chat, and affiliates — plus manual add. Times in IST."}
+          </p>
         </div>
         <div className="page-head-actions">
           <button className="btn p" type="button" onClick={() => setShowCreate(true)}>
-            Add lead
+            {customersOnly ? "Add customer" : "Add lead"}
           </button>
         </div>
       </div>
@@ -135,14 +140,16 @@ export function CrmLeads() {
             </option>
           ))}
         </select>
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Type filter">
-          <option value="all">All types</option>
-          {LEAD_TYPES.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </select>
+        {customersOnly ? null : (
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Type filter">
+            <option value="all">All types</option>
+            {LEAD_TYPES.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       <div className={selected ? "leads-layout open" : "leads-layout"}>
@@ -182,7 +189,7 @@ export function CrmLeads() {
                     <td data-label="Stage">
                       <span className={`badge stage-${lead.stage}`}>{stageLabel(lead.stage, lead.type)}</span>
                     </td>
-                    <td data-label="Last touch">{formatDate(lead.lastTouchAt)}</td>
+                    <td data-label="Last touch">{formatCrmDate(lead.lastTouchAt)}</td>
                   </tr>
                 ))
               )}
@@ -268,7 +275,7 @@ export function CrmLeads() {
                 <span>UTM</span> {[selected.utmSource, selected.utmMedium].filter(Boolean).join(" / ") || "—"}
               </p>
               <p>
-                <span>First touch</span> {formatDate(selected.firstTouchAt)}
+                <span>First touch</span> {formatCrmDate(selected.firstTouchAt)}
               </p>
             </div>
 
@@ -300,7 +307,7 @@ export function CrmLeads() {
                   <article key={item.id} className="activity-item">
                     <div className="row">
                       <strong>{item.type}</strong>
-                      <span>{formatDate(item.at)}</span>
+                      <span>{formatCrmDate(item.at)}</span>
                     </div>
                     <p>{item.text}</p>
                   </article>

@@ -1,13 +1,11 @@
 import { Link, useNavigate } from "react-router-dom";
 import { money } from "../affiliateApi";
 import { FUNNEL_STAGES, sourceLabel, stageLabel } from "./constants";
+import { formatCrmDate } from "./formatCrmDate";
 import { useCrm } from "./CrmContext";
 
 function formatShort(iso) {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  return formatCrmDate(iso);
 }
 
 function ActionRow({ lead, reason, onOpen }) {
@@ -29,7 +27,9 @@ export function CrmDashboard() {
   const { metrics, affiliateSummary, loading, syncing, error, lastSyncedAt, syncAll, leads } = useCrm();
 
   function openLead(id) {
-    navigate(`/leads?id=${encodeURIComponent(id)}`);
+    const lead = leads.find((row) => row.id === id);
+    const base = lead?.type === "affiliate_interest" ? "/leads" : "/customers";
+    navigate(`${base}?id=${encodeURIComponent(id)}`);
   }
 
   const actions = [

@@ -204,6 +204,7 @@ function LocalAdmin() {
         <Route path="/waitlist" element={<WaitlistPage />} />
         <Route path="/feedback" element={<FeedbackPage />} />
         <Route path="/feedback/:id" element={<FeedbackDetail />} />
+        <Route path="/customers" element={<LocalCrmHome people={people} />} />
         <Route path="/leads" element={<LocalCrmHome people={people} />} />
         <Route path="/funnel" element={<LocalCrmHome people={people} />} />
         <Route path="/campaigns" element={<LocalCrmHome people={people} />} />
@@ -290,7 +291,8 @@ function FirebaseAdmin() {
           }
         >
           <Route path="/" element={<CrmDashboard />} />
-          <Route path="/leads" element={<CrmLeads />} />
+          <Route path="/customers" element={<CrmLeads mode="customers" />} />
+          <Route path="/leads" element={<CrmLeads mode="leads" />} />
           <Route path="/funnel" element={<CrmFunnel />} />
           <Route path="/campaigns" element={<CrmCampaigns />} />
           <Route path="/waitlist" element={<WaitlistPage />} />

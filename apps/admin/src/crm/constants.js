@@ -9,6 +9,7 @@ export const FUNNEL_STAGES = [
 
 export const LEAD_SOURCES = [
   { id: "website", label: "Website" },
+  { id: "checkout", label: "Checkout" },
   { id: "meta", label: "Meta ads" },
   { id: "instagram", label: "Instagram" },
   { id: "chat", label: "Chatbot" },
