@@ -1,6 +1,6 @@
 /** Firebase Auth email allowed to use the admin app + API. */
 export const ADMIN_EMAIL = String(
-  import.meta.env.VITE_ADMIN_EMAIL || "pavankumardot16@gmail.com",
+  import.meta.env.VITE_ADMIN_EMAIL || "admin@flipur.trade",
 )
   .trim()
   .toLowerCase();

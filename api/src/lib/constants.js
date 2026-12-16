@@ -1,5 +1,5 @@
 /** Primary admin email (display / defaults). Override with ADMIN_EMAIL or ADMIN_EMAILS. */
-const DEFAULT_ADMIN_EMAIL = "pavankumardot16@gmail.com";
+const DEFAULT_ADMIN_EMAIL = "admin@flipur.trade";
 
 export function adminEmailSet() {
   const raw = String(process.env.ADMIN_EMAILS || process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL);
