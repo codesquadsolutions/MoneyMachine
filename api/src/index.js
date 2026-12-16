@@ -8,6 +8,11 @@ import { handleAffiliateAdmin } from "./lib/affiliateAdminService.js";
 import { handleCrmIngest } from "./lib/crmIngest.js";
 import { handleCrmAdmin } from "./lib/crmService.js";
 import { handleFeedbackSubmit } from "./lib/feedbackService.js";
+import {
+  handleReviewEligibility,
+  handleReviewSubmit,
+  handleReviewsList,
+} from "./lib/reviewService.js";
 import { handleStartTrial } from "./lib/trialService.js";
 import {
   handleEntitlement,
@@ -107,6 +112,9 @@ app.post("/api/affiliate-admin", loginActionLimiter, handleAffiliateAdmin);
 app.post("/api/crm", loginActionLimiter, handleCrmAdmin);
 app.post("/api/crm/ingest", ingestLimiter, handleCrmIngest);
 app.post("/api/feedback", formLimiter, handleFeedbackSubmit);
+app.get("/api/reviews", formLimiter, handleReviewsList);
+app.get("/api/reviews/eligibility", formLimiter, handleReviewEligibility);
+app.post("/api/reviews", formLimiter, handleReviewSubmit);
 app.post("/api/trial/start", formLimiter, handleStartTrial);
 app.get("/api/entitlement", formLimiter, handleEntitlement);
 app.post("/api/entitlement", formLimiter, handleEntitlement);

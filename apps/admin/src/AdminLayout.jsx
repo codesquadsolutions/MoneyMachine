@@ -8,6 +8,7 @@ const NAV = [
   { to: "/funnel", label: "Funnel" },
   { to: "/campaigns", label: "Campaigns" },
   { to: "/feedback", label: "Feedback" },
+  { to: "/reviews", label: "Reviews" },
   { to: "/affiliate-master", label: "Affiliates" },
 ];
 

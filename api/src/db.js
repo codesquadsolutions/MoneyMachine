@@ -276,5 +276,24 @@ export async function migrate() {
       ON entitlement_devices (email_normalized, device_id);
     CREATE INDEX IF NOT EXISTS entitlement_devices_email_idx
       ON entitlement_devices (email_normalized);
+
+    CREATE TABLE IF NOT EXISTS product_reviews (
+      id TEXT PRIMARY KEY,
+      uid TEXT NOT NULL DEFAULT '',
+      email TEXT NOT NULL,
+      normalized_email TEXT NOT NULL,
+      display_name TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT '',
+      quote TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      admin_note TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      reviewed_at TIMESTAMPTZ
+    );
+
+    CREATE INDEX IF NOT EXISTS product_reviews_status_idx ON product_reviews (status);
+    CREATE INDEX IF NOT EXISTS product_reviews_created_idx ON product_reviews (created_at DESC);
+    CREATE INDEX IF NOT EXISTS product_reviews_email_idx ON product_reviews (normalized_email);
   `);
 }

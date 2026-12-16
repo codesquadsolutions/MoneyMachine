@@ -1412,10 +1412,23 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
 }
 .lp-trust a { color: var(--g); }
 
-.reviews-empty, .reviews-trust { padding: 28px; margin-bottom: 24px; }
+.reviews-empty, .reviews-trust, .reviews-submit { padding: 28px; margin-bottom: 24px; }
 .reviews-empty .cta { margin-top: 18px; }
 .reviews-trust ul { margin: 12px 0 16px; padding-left: 18px; color: var(--m); }
 .reviews-trust a { color: var(--g); }
+.reviews-form { display: grid; gap: 14px; margin-top: 16px; max-width: 36rem; }
+.reviews-form label { display: grid; gap: 6px; }
+.reviews-form label span { font-size: 13px; color: var(--m); font-weight: 600; }
+.reviews-form input, .reviews-form textarea {
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--t) 18%, transparent);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  color: var(--t);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+}
+.reviews-form .btn { justify-self: start; }
 
 .how-hook {
   margin: 0 0 12px;

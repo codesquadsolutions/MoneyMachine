@@ -1,15 +1,85 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { signInWithPopup, signOut } from "firebase/auth";
 import { SEO, useSeo } from "../seo";
-import { testimonials } from "../content/socialProof";
+import { auth, firebaseReady, googleProvider } from "../firebase";
+import { checkReviewEligibility, fetchApprovedReviews, submitReview } from "../lib/reviewsApi";
 import { FreeTrialCta } from "../components/FreeTrialCta";
 
-/**
- * Reviews / credibility page.
- * Quotes appear only when content/socialProof.js has real, permissioned entries.
- * Never invent ratings, review counts, or named testimonials for ads.
- */
+function friendly(err) {
+  const code = String(err?.code || "");
+  const msg = String(err?.message || "");
+  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+    return "Google sign-in was closed before it finished. Try again.";
+  }
+  if (code === "auth/popup-blocked") {
+    return "Your browser blocked the Google sign-in window. Allow pop-ups for flipur.trade and try again.";
+  }
+  if (code === "permission-denied") {
+    return msg || "Reviews are for Flipur trial or Pro users. Start a free trial or subscribe first.";
+  }
+  return msg || "Something went wrong. Please try again.";
+}
+
 export function ReviewsPage() {
   useSeo({ ...SEO.reviews });
+
+  const [reviews, setReviews] = useState([]);
+  const [loadError, setLoadError] = useState("");
+  const [loadingQuotes, setLoadingQuotes] = useState(true);
+
+  const [displayName, setDisplayName] = useState("");
+  const [role, setRole] = useState("");
+  const [quote, setQuote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchApprovedReviews()
+      .then((rows) => {
+        if (!cancelled) setReviews(rows);
+      })
+      .catch((err) => {
+        if (!cancelled) setLoadError(err.message || "Could not load reviews.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingQuotes(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function onSubmit(event) {
+    event.preventDefault();
+    setFormError("");
+    setSubmitted(false);
+    if (!firebaseReady || !auth) {
+      setFormError("Sign-in is not available right now. Please try again later.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await signInWithPopup(auth, googleProvider);
+      const eligibility = await checkReviewEligibility();
+      if (!eligibility.eligible) {
+        setFormError(
+          "Reviews are for Flipur trial or Pro users. Start a free trial or subscribe, then come back.",
+        );
+        return;
+      }
+      await submitReview({ displayName, role, quote });
+      setSubmitted(true);
+      setQuote("");
+    } catch (err) {
+      setFormError(friendly(err));
+    } finally {
+      if (auth) await signOut(auth).catch(() => {});
+      setBusy(false);
+    }
+  }
 
   return (
     <main>
@@ -17,18 +87,21 @@ export function ReviewsPage() {
         <div className="w">
           <h1>What traders say about Flipur</h1>
           <p className="sub">
-            We only publish quotes when a real person has given written permission. Flipur does not guarantee profits
-            or trading results. Individual experiences vary.
+            Quotes appear only after we approve them. Flipur does not guarantee profits or trading results. Individual
+            experiences vary.
           </p>
         </div>
       </section>
 
       <section>
         <div className="w">
-          {testimonials.length ? (
+          {loadError ? <p className="err">{loadError}</p> : null}
+          {loadingQuotes ? (
+            <p className="muted">Loading quotes…</p>
+          ) : reviews.length ? (
             <div className="trust-grid">
-              {testimonials.map((t) => (
-                <blockquote className="card trust-quote" key={t.name}>
+              {reviews.map((t) => (
+                <blockquote className="card trust-quote" key={t.id}>
                   <p>&ldquo;{t.quote}&rdquo;</p>
                   <footer>
                     <cite>{t.name}</cite>
@@ -41,22 +114,69 @@ export function ReviewsPage() {
             <div className="card reviews-empty">
               <h2>No public quotes yet</h2>
               <p className="lead sm">
-                When customers share permissioned feedback about the Flipur workflow, it will appear here. Until then,
-                learn how Flipur works and read our policies.
+                Approved reviews from trial and Pro users will show here. You can submit one below — it stays private
+                until we approve it.
               </p>
-              <div className="cta">
-                <Link className="btn p" to="/how-it-works">
-                  How it works
-                </Link>
-                <Link className="btn s" to="/pricing">
-                  Pricing
-                </Link>
-                <Link className="btn s" to="/security">
-                  Security &amp; data
-                </Link>
-              </div>
             </div>
           )}
+
+          <section className="card reviews-submit">
+            <h2>Share your experience</h2>
+            <p className="lead sm">
+              Trial and Pro users can submit a short review. It will not appear publicly until Flipur approves it.
+            </p>
+            {submitted ? (
+              <p className="note">
+                Thanks — your review is in the queue. We will publish it only if it is clear, honest, and permissioned.
+              </p>
+            ) : (
+              <form className="reviews-form" onSubmit={onSubmit}>
+                <label>
+                  <span>Display name</span>
+                  <input
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    maxLength={60}
+                    required
+                    placeholder="First name or initials"
+                    disabled={busy}
+                  />
+                </label>
+                <label>
+                  <span>Role (optional)</span>
+                  <input
+                    value={role}
+                    onChange={(e) => setRole(e.target.value)}
+                    maxLength={80}
+                    placeholder="e.g. TradingView trader"
+                    disabled={busy}
+                  />
+                </label>
+                <label>
+                  <span>Your review</span>
+                  <textarea
+                    value={quote}
+                    onChange={(e) => setQuote(e.target.value)}
+                    maxLength={800}
+                    rows={5}
+                    required
+                    minLength={20}
+                    placeholder="What changed in your workflow with Flipur?"
+                    disabled={busy}
+                  />
+                </label>
+                <input type="text" name="hp" tabIndex={-1} autoComplete="off" className="fb-hp" aria-hidden="true" />
+                {formError ? <p className="err">{formError}</p> : null}
+                <button className="btn p" type="submit" disabled={busy}>
+                  {busy ? "Submitting…" : "Continue with Google & submit"}
+                </button>
+                <p className="muted sm">
+                  Not on trial or Pro yet? <Link to="/trial">Start free trial</Link> or{" "}
+                  <Link to="/pricing">see pricing</Link>.
+                </p>
+              </form>
+            )}
+          </section>
 
           <aside className="card reviews-trust">
             <h2>Trust links</h2>

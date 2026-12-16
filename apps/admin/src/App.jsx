@@ -15,6 +15,8 @@ import { CrmFunnel } from "./crm/CrmFunnel.jsx";
 import { CrmCampaigns } from "./crm/CrmCampaigns.jsx";
 import { FeedbackPage } from "./crm/FeedbackPage.jsx";
 import { FeedbackDetail } from "./crm/FeedbackDetail.jsx";
+import { ReviewsPage } from "./crm/ReviewsPage.jsx";
+import { ReviewDetail } from "./crm/ReviewDetail.jsx";
 import { auth, firebaseReady } from "./firebase";
 import { ADMIN_EMAIL, isAdminUser } from "./adminConfig.js";
 
@@ -180,6 +182,8 @@ function LocalAdmin() {
         <Route path="/" element={<LocalCrmHome />} />
         <Route path="/feedback" element={<FeedbackPage />} />
         <Route path="/feedback/:id" element={<FeedbackDetail />} />
+        <Route path="/reviews" element={<ReviewsPage />} />
+        <Route path="/reviews/:id" element={<ReviewDetail />} />
         <Route path="/customers" element={<LocalCrmHome />} />
         <Route path="/leads" element={<LocalCrmHome />} />
         <Route path="/funnel" element={<LocalCrmHome />} />
@@ -273,6 +277,8 @@ function FirebaseAdmin() {
           <Route path="/campaigns" element={<CrmCampaigns />} />
           <Route path="/feedback" element={<FeedbackPage />} />
           <Route path="/feedback/:id" element={<FeedbackDetail />} />
+          <Route path="/reviews" element={<ReviewsPage />} />
+          <Route path="/reviews/:id" element={<ReviewDetail />} />
           <Route path="/affiliate-master" element={<AffiliateMaster embedded />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

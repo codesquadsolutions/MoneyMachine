@@ -598,6 +598,7 @@ code {
 .badge.qualified, .badge.stage-qualified { color: #b4a7ff; }
 .badge.onboarded, .badge.converted, .badge.stage-converted { color: var(--g); }
 .badge.rejected, .badge.lost, .badge.stage-lost { color: #ff8f8f; }
+.badge.approved { color: var(--g); }
 .badge.stage-invited { color: #7dffa8; }
 .badge.source-website { color: #9fb0c7; }
 .badge.source-meta { color: #7ad9ff; }

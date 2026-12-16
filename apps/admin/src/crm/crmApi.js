@@ -141,6 +141,25 @@ export async function removeFeedbackItem(id) {
   return crmRequest("feedbackRemove", { id });
 }
 
+export async function loadReviews() {
+  const body = await crmRequest("reviewsList");
+  return body.reviews || [];
+}
+
+export async function getReviewItem(id) {
+  const body = await crmRequest("reviewGet", { id });
+  return body.review;
+}
+
+export async function updateReviewItem(id, fields) {
+  const body = await crmRequest("reviewUpdate", { id, fields });
+  return body.review;
+}
+
+export async function removeReviewItem(id) {
+  return crmRequest("reviewRemove", { id });
+}
+
 export async function syncCrm() {
   return crmRequest("sync");
 }

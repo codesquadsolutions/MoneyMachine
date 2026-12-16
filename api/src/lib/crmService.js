@@ -2,6 +2,7 @@ import { query, newId } from "../db.js";
 import { requireAdmin, verifyAdminPassword, signAdminToken, adminUser } from "../authTokens.js";
 import { syncSucceededPaymentsFromDodoApi } from "./dodoPaymentSync.js";
 import { getFeedback, listFeedback, removeFeedback, updateFeedback } from "./feedbackService.js";
+import { getReview, listReviews, removeReview, updateReview } from "./reviewService.js";
 
 function iso(value) {
   if (!value) return "";
@@ -625,6 +626,30 @@ export async function handleCrmAdmin(req, res) {
         return;
       }
       res.json({ feedback: item });
+      return;
+    }
+    if (action === "reviewsList") {
+      res.json({ reviews: await listReviews() });
+      return;
+    }
+    if (action === "reviewGet" || action === "reviewUpdate" || action === "reviewRemove") {
+      const id = String(req.body?.id || "");
+      if (!id) {
+        res.status(400).json({ error: "id required." });
+        return;
+      }
+      if (action === "reviewRemove") {
+        await removeReview(id);
+        res.json({ ok: true });
+        return;
+      }
+      const item =
+        action === "reviewUpdate" ? await updateReview(id, req.body?.fields || {}) : await getReview(id);
+      if (!item) {
+        res.status(404).json({ error: "Review not found." });
+        return;
+      }
+      res.json({ review: item });
       return;
     }
     if (action === "sync") {
