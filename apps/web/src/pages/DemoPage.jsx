@@ -23,13 +23,13 @@ export function DemoPage() {
           </p>
           <ol className="demo-steps">
             <li>
-              <b>1</b> Keep Flipur <strong>ON</strong> and right-click below the price.
+              <b>1</b> Start with Flipur <strong>OFF</strong> and right-click below the price.
             </li>
             <li>
-              <b>2</b> Click <strong>Buy Limit</strong> and watch a Sell Stop appear at the same price.
+              <b>2</b> Click <strong>Buy Limit</strong> and watch the stop get hit on the scripted move.
             </li>
             <li>
-              <b>3</b> Switch Flipur <strong>OFF</strong> and replay the same move to compare.
+              <b>3</b> Turn Flipur <strong>ON</strong> (or replay) and run the same move to hear Target hit.
             </li>
           </ol>
         </div>

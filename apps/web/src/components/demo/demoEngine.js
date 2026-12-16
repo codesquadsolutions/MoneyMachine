@@ -80,9 +80,12 @@ function steps(from, to, n) {
 
 /**
  * @param {HTMLElement} container
- * @param {object} on  callbacks: tick, legend, toast, log, settle, flip
+ * @param {object} on  callbacks: tick, legend, toast, log, settle, flip, fill
  */
 export function createDemoEngine(container, on) {
+  const notifyFill = (payload) => {
+    (on.fill || on.fills)?.(payload);
+  };
   const chart = createChart(container, {
     autoSize: true,
     layout: {
@@ -126,7 +129,7 @@ export function createDemoEngine(container, on) {
   });
 
   const S = {
-    flipurOn: true,
+    flipurOn: false,
     price: START_PRICE,
     candles: [],
     live: null,
@@ -330,17 +333,20 @@ export function createDemoEngine(container, on) {
     } else {
       on.log?.("Placed as clicked", `${clickedName} @ ${fmtPx(entry)} (Flipur OFF)`);
     }
-    if (market && flipped) {
-      // Market fills immediately — flip after a short gap so the chosen label is visible first.
-      setTimeout(() => {
-        if (!S.order || S.order !== o) return;
-        applyFlipLevels(o);
-        drawLines(o);
-        on.flip?.();
-        on.toast?.(`${placedName} @ ${fmtPx(entry)}`);
-        on.log?.("Label flipped", `${clickedName} → ${placedName} · target ↔ stop`, "flipped");
-        emitTick();
-      }, 750);
+    if (market) {
+      // Market triggers at the current price immediately.
+      notifyFill({ clicked, placed, flipped, entry });
+      if (flipped) {
+        setTimeout(() => {
+          if (!S.order || S.order !== o) return;
+          applyFlipLevels(o);
+          drawLines(o);
+          on.flip?.();
+          on.toast?.(`${placedName} @ ${fmtPx(entry)}`);
+          on.log?.("Label flipped", `${clickedName} → ${placedName} · target ↔ stop`, "flipped");
+          emitTick();
+        }, 750);
+      }
     }
 
     // Drive through the clicked stop: after Flipur swaps levels that price becomes the target.
@@ -355,11 +361,14 @@ export function createDemoEngine(container, on) {
     const o = S.order;
     if (!o) return;
     if (o.status === "PENDING") {
+      // Fill when price hits the user's order price (what they see on the chart before Flipur flips).
       const hit =
-        ((o.placed === "BUY_LIMIT" || o.placed === "SELL_STOP") && px <= o.entry) ||
-        ((o.placed === "SELL_LIMIT" || o.placed === "BUY_STOP") && px >= o.entry);
+        ((o.clicked === "BUY_LIMIT" || o.clicked === "SELL_STOP") && px <= o.entry) ||
+        ((o.clicked === "SELL_LIMIT" || o.clicked === "BUY_STOP") && px >= o.entry);
       if (hit) {
         o.status = "OPEN";
+        // Voice first — same tick as the price trigger, before redraw/flip delay.
+        notifyFill({ clicked: o.clicked, placed: o.placed, flipped: o.flipped, entry: o.entry });
         drawLines(o);
         on.log?.("Filled", `${orderName(o.clicked)} filled @ ${fmtPx(o.entry)}`);
         emitTick();
@@ -405,7 +414,15 @@ export function createDemoEngine(container, on) {
       won ? "flipped" : "loss",
     );
     on.toast?.(`${won ? "Target hit" : "Stop hit"}: ${fmtUsd(usd)} on 1 NQ lot (simulated)`, !won);
-    on.settle?.({ clicked: o.clicked, placed: o.placed, flipped: o.flipped, pts, usd, distance: o.distance });
+    on.settle?.({
+      clicked: o.clicked,
+      placed: o.placed,
+      flipped: o.flipped,
+      won,
+      pts,
+      usd,
+      distance: o.distance,
+    });
   }
 
   function cancelOrder() {

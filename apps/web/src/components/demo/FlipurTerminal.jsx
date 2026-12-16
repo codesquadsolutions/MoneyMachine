@@ -10,6 +10,7 @@ import {
   ptsToUsd,
   snapTick,
 } from "./demoEngine";
+import { preloadDemoVoice, speakDemoLine, stopDemoVoice, unlockDemoVoice } from "./demoVoice";
 
 const START_BALANCE = 10000;
 const MAX_LOG = 40;
@@ -25,7 +26,8 @@ export default function FlipurTerminal({ storeUrl, compact = false }) {
   const toastTimer = useRef(null);
   const pulseTimer = useRef(null);
 
-  const [flipurOn, setFlipurOn] = useState(true);
+  const [flipurOn, setFlipurOn] = useState(false);
+  const [voiceMuted, setVoiceMuted] = useState(false);
   const [quote, setQuote] = useState({ bid: 0, ask: 0, pct: 0 });
   const [bar, setBar] = useState(null);
   const [order, setOrder] = useState(null);
@@ -40,6 +42,25 @@ export default function FlipurTerminal({ storeUrl, compact = false }) {
   const [ticket, setTicket] = useState({ mode: "LIMIT", price: "19982.00", distance: String(DEFAULT_DISTANCE) });
   const [isFullscreen, setIsFullscreen] = useState(false);
   const termRef = useRef(null);
+  const voiceMutedRef = useRef(false);
+
+  useEffect(() => {
+    voiceMutedRef.current = voiceMuted;
+  }, [voiceMuted]);
+
+  useEffect(() => {
+    preloadDemoVoice();
+    // Unlock as early as possible on any demo interaction (not only place).
+    const root = termRef.current;
+    if (!root) return undefined;
+    const unlock = () => unlockDemoVoice();
+    root.addEventListener("pointerdown", unlock, { capture: true });
+    root.addEventListener("keydown", unlock, { capture: true });
+    return () => {
+      root.removeEventListener("pointerdown", unlock, { capture: true });
+      root.removeEventListener("keydown", unlock, { capture: true });
+    };
+  }, []);
 
   useEffect(() => {
     const showToast = (msg, loss = false) => {
@@ -61,6 +82,9 @@ export default function FlipurTerminal({ storeUrl, compact = false }) {
         clearTimeout(pulseTimer.current);
         pulseTimer.current = setTimeout(() => setPulse(false), 650);
       },
+      fill: () => {
+        speakDemoLine("orderFilled", { muted: voiceMutedRef.current });
+      },
       settle: (s) => {
         const usd = s.usd ?? ptsToUsd(s.pts);
         setAccount((a) => ({
@@ -69,12 +93,19 @@ export default function FlipurTerminal({ storeUrl, compact = false }) {
           trades: a.trades + 1,
         }));
         setCard({ ...s, usd });
+        // Teaching path: loss with Flipur OFF → try ON; win with Flipur ON → target hit.
+        if (!s.won && !s.flipped) {
+          speakDemoLine("stopThenTryFlipur", { muted: voiceMutedRef.current });
+        } else if (s.won && s.flipped) {
+          speakDemoLine("targetHit", { muted: voiceMutedRef.current });
+        }
       },
     });
     engineRef.current = engine;
     return () => {
       clearTimeout(toastTimer.current);
       clearTimeout(pulseTimer.current);
+      stopDemoVoice();
       engine.destroy();
       engineRef.current = null;
     };
@@ -158,6 +189,8 @@ export default function FlipurTerminal({ storeUrl, compact = false }) {
   }
 
   function place(clicked, price) {
+    // Unlock Audio inside this click so delayed "Order filled" can play ~3s later.
+    unlockDemoVoice();
     setHelper(false);
     setCard(null);
     setMenu(null);
@@ -165,6 +198,7 @@ export default function FlipurTerminal({ storeUrl, compact = false }) {
   }
 
   function scenario(kind) {
+    unlockDemoVoice();
     setHelper(false);
     setCard(null);
     engineRef.current?.runScenario(kind);
@@ -176,16 +210,20 @@ export default function FlipurTerminal({ storeUrl, compact = false }) {
   }
 
   function replay() {
+    unlockDemoVoice();
     setCard(null);
     setFlipurOn((v) => !v);
     engineRef.current?.replayOpposite();
   }
 
   function reset() {
+    stopDemoVoice();
     setCard(null);
     setMenu(null);
     setHelper(true);
+    setFlipurOn(false);
     setAccount({ balance: START_BALANCE, session: 0, trades: 0 });
+    engineRef.current?.setFlipur(false);
     engineRef.current?.reset();
   }
 
@@ -297,6 +335,35 @@ export default function FlipurTerminal({ storeUrl, compact = false }) {
           </button>
           <button
             type="button"
+            className={`demo-btn demo-fs-btn ${voiceMuted ? "active" : ""}`}
+            onClick={() => {
+              const next = !voiceMuted;
+              setVoiceMuted(next);
+              if (next) stopDemoVoice();
+              else unlockDemoVoice();
+            }}
+            title={voiceMuted ? "Unmute demo voice" : "Mute demo voice"}
+            aria-label={voiceMuted ? "Unmute demo voice" : "Mute demo voice"}
+            aria-pressed={voiceMuted}
+          >
+            {voiceMuted ? (
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M16.5 12a4.5 4.5 0 0 0-2.3-3.9l1.1-1.1A6 6 0 0 1 18.5 12c0 1.3-.4 2.5-1.1 3.5l-1.2-1.1c.5-.7.8-1.5.8-2.4zM4.3 3 3 4.3 7.7 9H4v6h3l5 5v-6.7l4.7 4.7c-.7.5-1.5.9-2.4 1.1v2.1a8 8 0 0 0 3.9-1.7L19.7 21 21 19.7 4.3 3zM14 3.2v2.1a6 6 0 0 1 2.6 1.4l1.4-1.4A8 8 0 0 0 14 3.2zM12 6.2 9.8 8.4 12 10.6V6.2z"
+                />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8.1v7.8a4.5 4.5 0 0 0 2.5-3.9zM14 3.2v2.1a6 6 0 0 1 0 11.4v2.1a8 8 0 0 0 0-15.6z"
+                />
+              </svg>
+            )}
+          </button>
+          <button
+            type="button"
             className={`demo-btn demo-fs-btn ${isFullscreen ? "active" : ""}`}
             onClick={toggleFullscreen}
             title={isFullscreen ? "Exit fullscreen (Esc)" : "Maximize demo"}
@@ -372,7 +439,7 @@ export default function FlipurTerminal({ storeUrl, compact = false }) {
 
           {helper && !order ? (
             <div className="demo-helper">
-              <b>Tip:</b> right-click the chart (tap on mobile) to place an order, or use a Simulate button above.
+              <b>Tip:</b> Flipur starts OFF. Right-click the chart (or use Simulate), take the stop, then turn Flipur ON.
             </div>
           ) : null}
 
