@@ -9,6 +9,11 @@ import { handleCrmIngest } from "./lib/crmIngest.js";
 import { handleCrmAdmin } from "./lib/crmService.js";
 import { handleFeedbackSubmit } from "./lib/feedbackService.js";
 import { handleStartTrial } from "./lib/trialService.js";
+import {
+  handleEntitlement,
+  handleEntitlementClaim,
+  handleEntitlementRelease,
+} from "./lib/entitlementService.js";
 import affiliateRoutes from "./routes/affiliate.js";
 import webhookRoutes from "./routes/webhook.js";
 import { sendError } from "./lib/httpError.js";
@@ -46,11 +51,14 @@ const defaultOrigins = [
 ];
 
 const origins = allowedOrigins.length ? allowedOrigins : defaultOrigins;
+/** Set ALLOW_CHROME_EXTENSION_CORS=1 to accept any chrome-extension:// origin (Flipur popup). Or list exact IDs in ALLOWED_ORIGINS. */
+const allowAnyChromeExtension = String(process.env.ALLOW_CHROME_EXTENSION_CORS || "").trim() === "1";
 
 app.use(
   cors({
     origin(origin, cb) {
       if (!origin || origins.includes(origin)) return cb(null, true);
+      if (allowAnyChromeExtension && String(origin).startsWith("chrome-extension://")) return cb(null, true);
       return cb(null, false);
     },
     credentials: true,
@@ -88,6 +96,10 @@ app.post("/api/crm", loginActionLimiter, handleCrmAdmin);
 app.post("/api/crm/ingest", ingestLimiter, handleCrmIngest);
 app.post("/api/feedback", formLimiter, handleFeedbackSubmit);
 app.post("/api/trial/start", formLimiter, handleStartTrial);
+app.get("/api/entitlement", formLimiter, handleEntitlement);
+app.post("/api/entitlement", formLimiter, handleEntitlement);
+app.post("/api/entitlement/claim", formLimiter, handleEntitlementClaim);
+app.post("/api/entitlement/release", formLimiter, handleEntitlementRelease);
 
 if (sentryEnabled) {
   Sentry.setupExpressErrorHandler(app);

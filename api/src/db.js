@@ -262,5 +262,19 @@ export async function migrate() {
     );
 
     CREATE UNIQUE INDEX IF NOT EXISTS trials_normalized_email_idx ON trials (normalized_email);
+
+    CREATE TABLE IF NOT EXISTS entitlement_devices (
+      id TEXT PRIMARY KEY,
+      email_normalized TEXT NOT NULL,
+      device_id TEXT NOT NULL,
+      device_name TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS entitlement_devices_email_device_uidx
+      ON entitlement_devices (email_normalized, device_id);
+    CREATE INDEX IF NOT EXISTS entitlement_devices_email_idx
+      ON entitlement_devices (email_normalized);
   `);
 }
