@@ -46,6 +46,11 @@ function mapLead(row) {
     chatSessionId: row.chat_session_id || "",
     platform: row.platform || "",
     note: row.note || "",
+    amountPaidCents: Number(row.amount_paid_cents) || 0,
+    currency: row.currency || "USD",
+    subscriptionStatus: row.subscription_status || "",
+    lastPaymentId: row.last_payment_id || "",
+    lastPaidAt: iso(row.last_paid_at),
     firstTouchAt: iso(row.first_touch_at),
     lastTouchAt: iso(row.last_touch_at),
     stageUpdatedAt: iso(row.stage_updated_at),
@@ -114,11 +119,15 @@ async function findLeadRow({ email, phone, id } = {}) {
 
 /**
  * @param {object} input
- * @param {{ activityText?: string, activityType?: string, bumpTouch?: boolean }} [opts]
+ * @param {{ activityText?: string, activityType?: string, bumpTouch?: boolean, forceLastTouch?: boolean }} [opts]
  *   bumpTouch — default true for real user/actions; false for silent waitlist/affiliate syncs
  *   so last_touch_at is not stamped to "now" for every row.
+ *   forceLastTouch — when lastTouchAt is set, write that exact time (payment/activity), do not GREATEST with a bad sync stamp.
  */
-export async function upsertCrmLead(input = {}, { activityText, activityType = "system", bumpTouch = true } = {}) {
+export async function upsertCrmLead(
+  input = {},
+  { activityText, activityType = "system", bumpTouch = true, forceLastTouch = false } = {},
+) {
   const email = normalizeEmail(input.email);
   const phone = String(input.phone || "").trim();
   if (!email && !phone) throw Object.assign(new Error("Email or phone is required."), { status: 400 });
@@ -130,6 +139,12 @@ export async function upsertCrmLead(input = {}, { activityText, activityType = "
   const created = !existing;
   const explicitTouch = input.lastTouchAt || null;
   const shouldBump = Boolean(bumpTouch || explicitTouch);
+  const amountPaidCents =
+    input.amountPaidCents != null ? Math.max(0, Math.round(Number(input.amountPaidCents) || 0)) : null;
+  const currency = input.currency != null ? String(input.currency || "USD") : null;
+  const subscriptionStatus = input.subscriptionStatus != null ? String(input.subscriptionStatus || "") : null;
+  const lastPaymentId = input.lastPaymentId != null ? String(input.lastPaymentId || "") : null;
+  const lastPaidAt = input.lastPaidAt || null;
 
   await query(
     `INSERT INTO crm_leads (
@@ -137,7 +152,8 @@ export async function upsertCrmLead(input = {}, { activityText, activityType = "
       utm_source, utm_medium, utm_campaign, fbclid,
       call_status, last_call_at, preferred_language,
       waitlist_id, affiliate_lead_id, affiliate_id, chat_session_id,
-      platform, note, first_touch_at, last_touch_at, stage_updated_at, next_action_at
+      platform, note, first_touch_at, last_touch_at, stage_updated_at, next_action_at,
+      amount_paid_cents, currency, subscription_status, last_payment_id, last_paid_at
     ) VALUES (
       $1,$2,$3,$4,$5,$6,$7,
       $8,$9,$10,$11,
@@ -145,7 +161,8 @@ export async function upsertCrmLead(input = {}, { activityText, activityType = "
       $15,$16,$17,$18,
       $19,$20,COALESCE($21::timestamptz, NOW()), COALESCE($25::timestamptz, NOW()),
       CASE WHEN $22::boolean THEN NOW() ELSE COALESCE($23::timestamptz, NOW()) END,
-      $24::timestamptz
+      $24::timestamptz,
+      COALESCE($28::int, 0), COALESCE($29, 'USD'), COALESCE($30, ''), COALESCE($31, ''), $32::timestamptz
     )
     ON CONFLICT (id) DO UPDATE SET
       name = COALESCE(NULLIF(EXCLUDED.name, ''), crm_leads.name),
@@ -172,7 +189,17 @@ export async function upsertCrmLead(input = {}, { activityText, activityType = "
       chat_session_id = COALESCE(NULLIF(EXCLUDED.chat_session_id, ''), crm_leads.chat_session_id),
       platform = COALESCE(NULLIF(EXCLUDED.platform, ''), crm_leads.platform),
       note = COALESCE(NULLIF(EXCLUDED.note, ''), crm_leads.note),
+      amount_paid_cents = CASE WHEN $28::int IS NOT NULL THEN $28::int ELSE crm_leads.amount_paid_cents END,
+      currency = CASE WHEN $29::text IS NOT NULL THEN $29 ELSE crm_leads.currency END,
+      subscription_status = CASE WHEN $30::text IS NOT NULL THEN $30 ELSE crm_leads.subscription_status END,
+      last_payment_id = CASE WHEN $31::text IS NOT NULL THEN $31 ELSE crm_leads.last_payment_id END,
+      last_paid_at = CASE
+        WHEN $32::timestamptz IS NOT NULL THEN
+          GREATEST(COALESCE(crm_leads.last_paid_at, $32::timestamptz), $32::timestamptz)
+        ELSE crm_leads.last_paid_at
+      END,
       last_touch_at = CASE
+        WHEN $25::timestamptz IS NOT NULL AND $27::boolean THEN $25::timestamptz
         WHEN $25::timestamptz IS NOT NULL THEN GREATEST(COALESCE(crm_leads.last_touch_at, $25::timestamptz), $25::timestamptz)
         WHEN $26::boolean THEN NOW()
         ELSE crm_leads.last_touch_at
@@ -207,6 +234,12 @@ export async function upsertCrmLead(input = {}, { activityText, activityType = "
       input.nextActionAt || existing?.next_action_at || null,
       explicitTouch,
       shouldBump && !explicitTouch,
+      Boolean(forceLastTouch && explicitTouch),
+      amountPaidCents,
+      currency,
+      subscriptionStatus,
+      lastPaymentId,
+      lastPaidAt,
     ],
   );
 
@@ -375,6 +408,13 @@ async function syncFromAffiliateLeads() {
   return count;
 }
 
+function resolveSubscriptionStatus(raw, { purchaseType, subscriptionId } = {}) {
+  const status = String(raw || "").trim().toLowerCase();
+  if (status) return status;
+  if (subscriptionId || purchaseType === "subscription") return "active";
+  return "";
+}
+
 /** Upsert a paying customer from a Dodo payment / subscription event. */
 export async function upsertPaidCustomerFromPayment({
   email,
@@ -383,13 +423,26 @@ export async function upsertPaidCustomerFromPayment({
   paymentId,
   amountCents,
   currency,
+  subscriptionStatus,
+  purchaseType,
+  subscriptionId,
 } = {}) {
   const normalized = normalizeEmail(email);
   if (!normalized) return null;
-  const amountLabel =
-    amountCents != null && Number.isFinite(Number(amountCents))
-      ? ` (${(Number(amountCents) / 100).toFixed(2)} ${currency || "USD"})`
-      : "";
+
+  // Prefer real payment time only — never stamp "now" on sync/backfill.
+  let activityAt = null;
+  if (paidAt) {
+    const d = paidAt instanceof Date ? paidAt : new Date(paidAt);
+    if (!Number.isNaN(d.getTime())) activityAt = d.toISOString();
+  }
+  if (!activityAt) return null;
+
+  const totalCents = Math.max(0, Math.round(Number(amountCents) || 0));
+  const cur = String(currency || "USD");
+  const subStatus = resolveSubscriptionStatus(subscriptionStatus, { purchaseType, subscriptionId });
+  const amountLabel = totalCents > 0 ? ` (${(totalCents / 100).toFixed(2)} ${cur})` : "";
+
   return upsertCrmLead(
     {
       email: normalized,
@@ -397,36 +450,72 @@ export async function upsertPaidCustomerFromPayment({
       type: "customer",
       stage: "converted",
       source: "checkout",
-      lastTouchAt: paidAt || new Date().toISOString(),
-      firstTouchAt: paidAt || undefined,
+      lastTouchAt: activityAt,
+      firstTouchAt: activityAt,
+      amountPaidCents: totalCents,
+      currency: cur,
+      subscriptionStatus: subStatus || "active",
+      lastPaymentId: paymentId ? String(paymentId) : "",
+      lastPaidAt: activityAt,
     },
     {
       activityType: "system",
       activityText: paymentId ? `Payment ${paymentId}${amountLabel}` : `Checkout payment${amountLabel}`,
-      bumpTouch: true,
+      bumpTouch: false,
+      forceLastTouch: true,
     },
   );
 }
 
+/** Update CRM subscription status without touching last_touch_at. */
+export async function updateCrmSubscriptionStatus({ email, status } = {}) {
+  const normalized = normalizeEmail(email);
+  const subStatus = String(status || "").trim().toLowerCase();
+  if (!normalized || !subStatus) return null;
+  await query(
+    `UPDATE crm_leads
+     SET subscription_status = $2, updated_at = NOW()
+     WHERE LOWER(email) = $1 AND source = 'checkout'`,
+    [normalized, subStatus],
+  );
+  return { email: normalized, subscriptionStatus: subStatus };
+}
+
 async function syncFromPaymentRecords() {
   const { rows } = await query(
-    `SELECT id, customer_email, customer_name, amount_cents, currency, paid_at
+    `SELECT
+       LOWER(TRIM(customer_email)) AS email,
+       MAX(NULLIF(TRIM(customer_name), '')) AS customer_name,
+       COALESCE(SUM(amount_cents), 0)::int AS total_cents,
+       COALESCE(MAX(NULLIF(TRIM(currency), '')), 'USD') AS currency,
+       MAX(COALESCE(paid_at, created_at)) AS last_paid_at,
+       (ARRAY_AGG(id ORDER BY COALESCE(paid_at, created_at) DESC NULLS LAST, created_at DESC))[1] AS last_payment_id,
+       (ARRAY_AGG(NULLIF(TRIM(subscription_status), '') ORDER BY COALESCE(paid_at, created_at) DESC NULLS LAST, created_at DESC)
+         FILTER (WHERE NULLIF(TRIM(subscription_status), '') IS NOT NULL))[1] AS subscription_status,
+       (ARRAY_AGG(NULLIF(TRIM(subscription_id), '') ORDER BY COALESCE(paid_at, created_at) DESC NULLS LAST, created_at DESC)
+         FILTER (WHERE NULLIF(TRIM(subscription_id), '') IS NOT NULL))[1] AS subscription_id,
+       (ARRAY_AGG(purchase_type ORDER BY COALESCE(paid_at, created_at) DESC NULLS LAST, created_at DESC))[1] AS purchase_type
      FROM payment_records
-     WHERE status = 'paid' AND customer_email IS NOT NULL AND TRIM(customer_email) <> ''
-     ORDER BY paid_at DESC NULLS LAST
+     WHERE status = 'paid'
+       AND customer_email IS NOT NULL
+       AND TRIM(customer_email) <> ''
+     GROUP BY LOWER(TRIM(customer_email))
      LIMIT 2000`,
   );
   let count = 0;
   for (const row of rows) {
-    await upsertPaidCustomerFromPayment({
-      email: row.customer_email,
+    const lead = await upsertPaidCustomerFromPayment({
+      email: row.email,
       name: row.customer_name,
-      paidAt: row.paid_at,
-      paymentId: row.id,
-      amountCents: row.amount_cents,
+      paidAt: row.last_paid_at,
+      paymentId: row.last_payment_id,
+      amountCents: row.total_cents,
       currency: row.currency,
+      subscriptionStatus: row.subscription_status,
+      purchaseType: row.purchase_type,
+      subscriptionId: row.subscription_id,
     });
-    count += 1;
+    if (lead) count += 1;
   }
   return count;
 }

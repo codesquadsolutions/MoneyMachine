@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CALL_STATUSES, FUNNEL_STAGES, LEAD_SOURCES, LEAD_TYPES, sourceLabel, stageLabel } from "./constants";
+import { formatPaidAmount, isOngoingCustomer } from "./crmApi";
 import { formatCrmDate } from "./formatCrmDate";
 import { useCrm } from "./CrmContext";
 
@@ -16,7 +17,7 @@ const emptyForm = {
 
 /**
  * @param {{ mode?: "leads" | "customers" }} props
- * customers — paying / customer-type leads only (Checkout source + type customer)
+ * customers — ongoing paid subscribers only (active/renewed + amount paid)
  */
 export function CrmLeads({ mode = "leads" }) {
   const customersOnly = mode === "customers";
@@ -25,7 +26,7 @@ export function CrmLeads({ mode = "leads" }) {
   const [query, setQuery] = useState("");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [stageFilter, setStageFilter] = useState("all");
-  const [typeFilter, setTypeFilter] = useState(customersOnly ? "customer" : "all");
+  const [typeFilter, setTypeFilter] = useState("all");
   const [selectedId, setSelectedId] = useState(params.get("id") || "");
   const [activities, setActivities] = useState([]);
   const [note, setNote] = useState("");
@@ -36,17 +37,23 @@ export function CrmLeads({ mode = "leads" }) {
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const effectiveType = customersOnly ? "customer" : typeFilter;
     return leads
       .filter((lead) => {
-        if (customersOnly && lead.type === "affiliate_interest") return false;
-        if (sourceFilter !== "all" && lead.source !== sourceFilter) return false;
-        if (stageFilter !== "all" && lead.stage !== stageFilter) return false;
-        if (effectiveType !== "all" && lead.type !== effectiveType) return false;
+        if (customersOnly) {
+          if (!isOngoingCustomer(lead)) return false;
+        } else {
+          if (sourceFilter !== "all" && lead.source !== sourceFilter) return false;
+          if (stageFilter !== "all" && lead.stage !== stageFilter) return false;
+          if (typeFilter !== "all" && lead.type !== typeFilter) return false;
+        }
         if (!needle) return true;
         return `${lead.name} ${lead.email} ${lead.phone} ${lead.utmCampaign}`.toLowerCase().includes(needle);
       })
-      .sort((a, b) => String(b.lastTouchAt).localeCompare(String(a.lastTouchAt)));
+      .sort((a, b) => {
+        const aKey = customersOnly ? a.lastPaidAt || a.lastTouchAt : a.lastTouchAt;
+        const bKey = customersOnly ? b.lastPaidAt || b.lastTouchAt : b.lastTouchAt;
+        return String(bKey).localeCompare(String(aKey));
+      });
   }, [leads, query, sourceFilter, stageFilter, typeFilter, customersOnly]);
 
   const selected = leads.find((lead) => lead.id === selectedId) || null;
@@ -105,15 +112,17 @@ export function CrmLeads({ mode = "leads" }) {
           <h1>{customersOnly ? "Customers" : "Leads"}</h1>
           <p className="note">
             {customersOnly
-              ? "Paying and customer-type contacts (including Dodo checkout). Times shown in IST."
+              ? "Active subscribers only. Amount paid is lifetime from Dodo. Times are real activity (IST), not sync time."
               : "Automatic inbox from website, ads, chat, and affiliates — plus manual add. Times in IST."}
           </p>
         </div>
-        <div className="page-head-actions">
-          <button className="btn p" type="button" onClick={() => setShowCreate(true)}>
-            {customersOnly ? "Add customer" : "Add lead"}
-          </button>
-        </div>
+        {customersOnly ? null : (
+          <div className="page-head-actions">
+            <button className="btn p" type="button" onClick={() => setShowCreate(true)}>
+              Add lead
+            </button>
+          </div>
+        )}
       </div>
 
       {error ? <p className="err">{error}</p> : null}
@@ -124,31 +133,33 @@ export function CrmLeads({ mode = "leads" }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <select value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} aria-label="Source filter">
-          <option value="all">All sources</option>
-          {LEAD_SOURCES.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-        <select value={stageFilter} onChange={(e) => setStageFilter(e.target.value)} aria-label="Stage filter">
-          <option value="all">All stages</option>
-          {FUNNEL_STAGES.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </select>
         {customersOnly ? null : (
-          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Type filter">
-            <option value="all">All types</option>
-            {LEAD_TYPES.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+          <>
+            <select value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} aria-label="Source filter">
+              <option value="all">All sources</option>
+              {LEAD_SOURCES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+            <select value={stageFilter} onChange={(e) => setStageFilter(e.target.value)} aria-label="Stage filter">
+              <option value="all">All stages</option>
+              {FUNNEL_STAGES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Type filter">
+              <option value="all">All types</option>
+              {LEAD_TYPES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </>
         )}
       </div>
 
@@ -159,19 +170,23 @@ export function CrmLeads({ mode = "leads" }) {
               <tr>
                 <th>Name</th>
                 <th>Email / Phone</th>
-                <th>Source</th>
-                <th>Stage</th>
-                <th>Last touch</th>
+                {customersOnly ? <th>Amount paid</th> : <th>Source</th>}
+                {customersOnly ? <th>Subscription</th> : <th>Stage</th>}
+                <th>{customersOnly ? "Last payment" : "Last touch"}</th>
               </tr>
             </thead>
             <tbody>
               {loading && filtered.length === 0 ? (
                 <tr className="empty">
-                  <td colSpan={5}>Loading leads…</td>
+                  <td colSpan={5}>{customersOnly ? "Loading customers…" : "Loading leads…"}</td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr className="empty">
-                  <td colSpan={5}>No leads yet. Sync from dashboard or add one.</td>
+                  <td colSpan={5}>
+                    {customersOnly
+                      ? "No active subscribers yet. After a Dodo checkout webhook, sync from the dashboard."
+                      : "No leads yet. Sync from dashboard or add one."}
+                  </td>
                 </tr>
               ) : (
                 filtered.map((lead) => (
@@ -183,13 +198,25 @@ export function CrmLeads({ mode = "leads" }) {
                         {lead.phone ? <span className="muted">{lead.phone}</span> : null}
                       </div>
                     </td>
-                    <td data-label="Source">
-                      <span className={`badge source-${lead.source}`}>{sourceLabel(lead.source)}</span>
+                    {customersOnly ? (
+                      <td data-label="Amount paid">{formatPaidAmount(lead.amountPaidCents, lead.currency)}</td>
+                    ) : (
+                      <td data-label="Source">
+                        <span className={`badge source-${lead.source}`}>{sourceLabel(lead.source)}</span>
+                      </td>
+                    )}
+                    {customersOnly ? (
+                      <td data-label="Subscription">
+                        <span className="badge stage-converted">{lead.subscriptionStatus || "active"}</span>
+                      </td>
+                    ) : (
+                      <td data-label="Stage">
+                        <span className={`badge stage-${lead.stage}`}>{stageLabel(lead.stage, lead.type)}</span>
+                      </td>
+                    )}
+                    <td data-label={customersOnly ? "Last payment" : "Last touch"}>
+                      {formatCrmDate(customersOnly ? lead.lastPaidAt || lead.lastTouchAt : lead.lastTouchAt)}
                     </td>
-                    <td data-label="Stage">
-                      <span className={`badge stage-${lead.stage}`}>{stageLabel(lead.stage, lead.type)}</span>
-                    </td>
-                    <td data-label="Last touch">{formatCrmDate(lead.lastTouchAt)}</td>
                   </tr>
                 ))
               )}
@@ -268,6 +295,16 @@ export function CrmLeads({ mode = "leads" }) {
               <p>
                 <span>Email</span> {selected.email || "—"}
               </p>
+              {selected.amountPaidCents > 0 ? (
+                <p>
+                  <span>Amount paid</span> {formatPaidAmount(selected.amountPaidCents, selected.currency)}
+                </p>
+              ) : null}
+              {selected.subscriptionStatus ? (
+                <p>
+                  <span>Subscription</span> {selected.subscriptionStatus}
+                </p>
+              ) : null}
               <p>
                 <span>Campaign</span> {selected.utmCampaign || "—"}
               </p>
@@ -277,6 +314,11 @@ export function CrmLeads({ mode = "leads" }) {
               <p>
                 <span>First touch</span> {formatCrmDate(selected.firstTouchAt)}
               </p>
+              {selected.lastPaidAt ? (
+                <p>
+                  <span>Last payment</span> {formatCrmDate(selected.lastPaidAt)}
+                </p>
+              ) : null}
             </div>
 
             <form

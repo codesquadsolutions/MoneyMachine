@@ -1,5 +1,5 @@
 import { query } from "../db.js";
-import { upsertPaidCustomerFromPayment } from "./crmService.js";
+import { updateCrmSubscriptionStatus, upsertPaidCustomerFromPayment } from "./crmService.js";
 import { commissionFromSale, normalizeCode } from "./util.js";
 
 const PAYMENT_EVENTS = new Set(["payment.succeeded", "subscription.renewed"]);
@@ -110,9 +110,7 @@ async function syncSubscription(event) {
        WHERE id = $1`,
       [paymentId, subscriptionId, status],
     );
-    return subscriptionId;
-  }
-  if (customer.email) {
+  } else if (customer.email) {
     await query(
       `UPDATE payment_records
        SET subscription_id = $2, purchase_type = 'subscription', subscription_status = $3, updated_at = NOW()
@@ -123,6 +121,13 @@ async function syncSubscription(event) {
        )`,
       [customer.email, subscriptionId, status],
     );
+  }
+  if (customer.email && status) {
+    try {
+      await updateCrmSubscriptionStatus({ email: customer.email, status });
+    } catch (err) {
+      console.error("[crm] subscription status update failed", err?.message || err);
+    }
   }
   return subscriptionId;
 }
@@ -163,13 +168,29 @@ export async function processAffiliateSale(event, webhookId) {
   const customer = customerDetails(event);
   if (customer.email) {
     try {
+      const paidAt =
+        event?.timestamp || event?.data?.created_at || event?.data?.order_date || null;
+      const { rows: totals } = await query(
+        `SELECT
+           COALESCE(SUM(amount_cents), 0)::int AS total_cents,
+           COALESCE(MAX(NULLIF(TRIM(currency), '')), 'USD') AS currency,
+           MAX(paid_at) AS last_paid_at
+         FROM payment_records
+         WHERE status = 'paid' AND LOWER(TRIM(customer_email)) = LOWER(TRIM($1))`,
+        [customer.email],
+      );
+      const total = totals[0] || {};
+      const subId = String(event?.data?.subscription_id || subscriptionId || "");
       await upsertPaidCustomerFromPayment({
         email: customer.email,
         name: customer.name,
-        paidAt: event?.timestamp || event?.data?.created_at || event?.data?.order_date || new Date().toISOString(),
+        paidAt: total.last_paid_at || paidAt,
         paymentId,
-        amountCents: extractAmountCents(event),
-        currency: event?.data?.currency || "USD",
+        amountCents: total.total_cents ?? extractAmountCents(event),
+        currency: total.currency || event?.data?.currency || "USD",
+        subscriptionStatus: subId ? "active" : "",
+        purchaseType: subId ? "subscription" : "one_time",
+        subscriptionId: subId,
       });
     } catch (err) {
       console.error("[crm] paid customer upsert failed", err?.message || err);

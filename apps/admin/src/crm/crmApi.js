@@ -46,12 +46,35 @@ export function normalizeLead(raw = {}) {
     chatSessionId: raw.chatSessionId || "",
     platform: raw.platform || "",
     note: raw.note || "",
+    amountPaidCents: Number(raw.amountPaidCents) || 0,
+    currency: raw.currency || "USD",
+    subscriptionStatus: raw.subscriptionStatus || "",
+    lastPaymentId: raw.lastPaymentId || "",
+    lastPaidAt: raw.lastPaidAt || "",
     firstTouchAt: raw.firstTouchAt || raw.createdAt || "",
     lastTouchAt: raw.lastTouchAt || raw.createdAt || "",
     stageUpdatedAt: raw.stageUpdatedAt || raw.createdAt || "",
     nextActionAt: raw.nextActionAt || "",
     createdAt: raw.createdAt || "",
   };
+}
+
+export function formatPaidAmount(cents, currency = "USD") {
+  const amount = (Number(cents) || 0) / 100;
+  try {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: String(currency || "USD").toUpperCase() || "USD",
+      maximumFractionDigits: 2,
+    }).format(amount);
+  } catch {
+    return `${amount.toFixed(2)} ${currency || "USD"}`;
+  }
+}
+
+export function isOngoingCustomer(lead) {
+  const status = String(lead?.subscriptionStatus || "").toLowerCase();
+  return (status === "active" || status === "renewed") && (Number(lead?.amountPaidCents) || 0) > 0;
 }
 
 export async function loadCrmLeads() {

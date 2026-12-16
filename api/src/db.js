@@ -211,11 +211,18 @@ export async function migrate() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
+    ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS amount_paid_cents INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS currency TEXT NOT NULL DEFAULT 'USD';
+    ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS subscription_status TEXT NOT NULL DEFAULT '';
+    ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS last_payment_id TEXT NOT NULL DEFAULT '';
+    ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS last_paid_at TIMESTAMPTZ;
+
     CREATE INDEX IF NOT EXISTS crm_leads_email_idx ON crm_leads (LOWER(email));
     CREATE INDEX IF NOT EXISTS crm_leads_phone_idx ON crm_leads (phone);
     CREATE INDEX IF NOT EXISTS crm_leads_stage_idx ON crm_leads (stage);
     CREATE INDEX IF NOT EXISTS crm_leads_source_idx ON crm_leads (source);
     CREATE INDEX IF NOT EXISTS crm_leads_last_touch_idx ON crm_leads (last_touch_at DESC);
+    CREATE INDEX IF NOT EXISTS crm_leads_subscription_status_idx ON crm_leads (subscription_status);
 
     CREATE TABLE IF NOT EXISTS crm_activities (
       id TEXT PRIMARY KEY,
