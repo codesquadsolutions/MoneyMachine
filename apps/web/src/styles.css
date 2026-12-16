@@ -1,9 +1,13 @@
-/* Hallmark · checked: 2026-12-14 · genre: atmospheric (inferred)
- * floor: printed 44b (/about CTA fold), 44d (/faq height) · fixed: 7a, 19, 30a, 34, 48, 67 · structural notes: 8, 58, 77
+/* Hallmark · checked: 2026-12-16 · genre: atmospheric (inferred)
+ * floor: printed 44b (/about CTA fold), 44d (/faq height) · fixed: 7a, 19, 30a, 34, 48, 54, 63, 67 · structural notes: 8, 58, 77
  * built: the project · redesign: polish · v2.0.0
  * signature: interactive FlipurTerminal chart under the home hero (replaces neon infinity stage)
  * Hallmark · dropped home NeonInfinity / .inf-stage / infinity.png · the user asked to replace it with the interactive chart demo
  * Hallmark · dropped {chromeWebStoreUrl()} · before-record captured the expression; the live CTA still uses chromeWebStoreUrl()
+ * Hallmark · dropped holiday eyebrow "Season's trading cheer" · 54 · folded into the offer title as Holiday Market Edge
+ * Hallmark · dropped holiday strip middle-dot · 63 · gap separates headline and percent off
+ * Hallmark · dropped unused .santa-band / ornaments / flakes / cane CSS · dead after HolidayBanner strip
+ * Hallmark · reworded holiday offer sub · cut countdown prose · 58 screen budget with top strip
  * Hallmark · dismissed kept · 20,001, 0.43%, 20,002, 19,999 are simulated demo ticks that change every load */
 /* Hallmark · dismissed 49 · every .btn sets white-space: nowrap, so the billing portal action never wraps */
 /* Hallmark · dismissed 70 · the feedback form posts to api.flipur.trade and only shows success after response.ok */
@@ -12,7 +16,8 @@
 /* Hallmark · answered F19 · 800 is the display and wordmark, 700 the actions, 600 the demo terminal's ticket chrome, 400 body */
 /* Hallmark · answered F20 · the demo terminal toolbar wraps like a real trading terminal header, and the three demo steps are sentences that wrap as pills */
 /* Hallmark · answered F24 · .demo-menu uses a defined edge only (no soft elevation shadow) */
-/* Hallmark · waive 72 · the overflowing text is the hidden answer inside a closed FAQ details element · closed details hide Flipur answers until opened */
+/* Hallmark · waive 64 · mono on XMAS50 and the countdown · code and a measurement
+ * Hallmark · waive 72 · the overflowing text is the hidden answer inside a closed FAQ details element · closed details hide Flipur answers until opened */
 /* Hallmark · dismissed kept · 19,999, 0.42%, 20,001 and 19,998 are simulated price ticks on the demo chart that change every load */
 :root {
   --bg: #0b0e14;
@@ -48,6 +53,11 @@
   --demo-menu-rule: color-mix(in srgb, var(--demo-menu-ink) 8%, transparent);
   --font-body: Inter, "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Consolas, monospace;
+  /* Holiday Market Edge — brand green (same Flipur palette) */
+  --holiday: var(--g);
+  --holiday-bright: var(--g);
+  --santa-hat: #c43b45;
+  --santa-trim: #f2f4f8;
   color-scheme: dark;
 }
 
@@ -70,12 +80,6 @@ body {
   background-image: radial-gradient(900px 500px at 75% -5%, color-mix(in srgb, var(--g) 12%, transparent), transparent 60%);
 }
 
-body.xmas-season {
-  background-image:
-    radial-gradient(820px 420px at 6% -6%, color-mix(in srgb, #c43b3b 18%, transparent), transparent 58%),
-    radial-gradient(640px 360px at 94% 105%, color-mix(in srgb, #c9a227 12%, transparent), transparent 52%),
-    radial-gradient(900px 500px at 75% -5%, color-mix(in srgb, var(--g) 12%, transparent), transparent 60%);
-}
 
 a { color: inherit; text-decoration: none; }
 
@@ -112,11 +116,20 @@ nav.top .w {
   letter-spacing: -0.02em;
 }
 
+.logo-mark {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+}
+
 .logo img {
   width: 34px;
   height: 34px;
   border-radius: 9px;
   image-rendering: -webkit-optimize-contrast;
+  display: block;
 }
 
 /* Wordmark: a normal, bold "FLIPUR" kept inside the link box (no overflowing letter-spacing). */
@@ -231,12 +244,6 @@ nav.top.nav-open .nav-burger span:nth-child(3) {
   box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--shade) 80%, transparent);
 }
 
-body.xmas-season .btn.p {
-  box-shadow:
-    0 6px 18px -8px color-mix(in srgb, var(--shade) 80%, transparent),
-    0 0 0 1px color-mix(in srgb, #c9a227 14%, transparent);
-}
-
 .btn.p:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--shade) 90%, transparent); }
 
 .btn.p:active { transform: translateY(1px); box-shadow: none; }
@@ -288,6 +295,62 @@ body.xmas-season .btn.p {
   grid-column: 1;
   grid-row: 2;
   min-width: 0;
+}
+
+/* Holiday home strip: compact — leave room for H1 + lead with the top promo bar. */
+.hero.hero--demo.hero--holiday .holiday-offer {
+  margin: 0 0 16px;
+  padding: 10px 12px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--g) 28%, var(--line));
+  background: color-mix(in srgb, var(--g) 6%, var(--bg2));
+}
+
+.holiday-offer-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  color: var(--t);
+}
+
+.holiday-offer-sub {
+  margin: 0 0 10px;
+  color: var(--m);
+  font-size: 13px;
+  line-height: 1.4;
+  max-width: 42ch;
+}
+
+.holiday-offer-sub strong {
+  color: var(--g);
+  font-family: var(--mono);
+}
+
+.holiday-offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.holiday-offer-code {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--on-g);
+  border: 1px solid color-mix(in srgb, var(--g) 40%, var(--line));
+  background: var(--g);
+}
+
+.holiday-offer-actions .btn {
+  padding: 8px 14px;
+  font-size: 13px;
 }
 
 .hero-demo-widget {
@@ -887,6 +950,10 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
   .hero-demo-widget {
     grid-column: auto;
     grid-row: auto;
+  }
+  .hero.hero--demo.hero--holiday .holiday-offer {
+    margin-bottom: 12px;
+    padding: 10px 12px;
   }
   .hero-demo-widget { max-width: none; margin-left: 0; }
   .hero-demo-widget .demo-term,
@@ -1769,143 +1836,67 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
   .demo-wm-main, .demo-wm-sub, .demo-flash, .demo-panel, .demo-toast { transition: none; }
 }
 
-/* —— Holiday Market Edge (~25% seasonal; gated by body.xmas-season / isHolidayLive) —— */
-.xmas {
+/* —— Holiday Market Edge (gated by isHolidayLive / body.santa-season) —— */
+body.santa-season {
+  --holiday: var(--g);
+  --holiday-bright: var(--g);
+  background-image:
+    radial-gradient(640px 280px at 12% -8%, color-mix(in srgb, var(--g) 10%, transparent), transparent 58%),
+    radial-gradient(520px 240px at 92% 0%, color-mix(in srgb, var(--g) 6%, transparent), transparent 55%);
+}
+
+.logo-mark .santa-hat {
+  position: absolute;
+  top: -10px;
+  left: -2px;
+  width: 22px;
+  height: 18px;
+  z-index: 2;
+  transform: rotate(-18deg);
   pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  overflow: hidden;
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--shade) 45%, transparent));
 }
 
-.xmas-corner {
+.santa-hat-cone {
   position: absolute;
-  width: 140px;
-  height: 110px;
-  opacity: 0.55;
-  background:
-    radial-gradient(circle at 20% 30%, color-mix(in srgb, #c43b3b 55%, transparent) 0 4px, transparent 5px),
-    radial-gradient(circle at 38% 42%, color-mix(in srgb, #c43b3b 55%, transparent) 0 3px, transparent 4px),
-    radial-gradient(ellipse 70% 40% at 35% 70%, color-mix(in srgb, #1f8f3a 55%, transparent), transparent 70%),
-    radial-gradient(ellipse 55% 35% at 55% 55%, color-mix(in srgb, #166b2c 50%, transparent), transparent 70%);
-  filter: blur(0.2px);
+  left: 3px;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 14px solid var(--santa-hat);
 }
 
-.xmas-corner-tl { top: -8px; left: -10px; transform: rotate(-8deg); }
-.xmas-corner-tr { top: -8px; right: -10px; transform: scaleX(-1) rotate(-8deg); }
-.xmas-corner-bl { bottom: -12px; left: -10px; transform: scaleY(-1) rotate(-6deg); opacity: 0.4; }
-.xmas-corner-br { bottom: -12px; right: -10px; transform: scale(-1) rotate(-6deg); opacity: 0.4; }
-
-.xmas-lights {
+.santa-hat-trim {
   position: absolute;
-  top: 34px;
-  left: 0;
+  left: 1px;
+  bottom: 0;
+  width: 18px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--santa-trim);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--shade) 12%, transparent);
+}
+
+.santa-hat-pom {
+  position: absolute;
+  top: -3px;
   right: 0;
-  display: flex;
-  justify-content: space-evenly;
-  align-items: flex-start;
-  height: 14px;
-  padding: 0 4%;
-  z-index: 1;
-}
-
-.xmas-bulb {
   width: 7px;
-  height: 9px;
-  border-radius: 40% 40% 45% 45%;
-  flex-shrink: 0;
-  box-shadow: 0 0 8px currentColor, 0 0 2px #fff8;
-  animation: xmas-twinkle 2.4s ease-in-out infinite;
-}
-
-.xmas-bulb::before {
-  content: "";
-  display: block;
-  width: 3px;
-  height: 3px;
-  margin: -2px auto 0;
-  background: #5a6358;
-  border-radius: 1px;
-}
-
-.xmas-bulb-0 { color: #e84d4d; background: linear-gradient(180deg, #ff8f8f, #c62828); }
-.xmas-bulb-1 { color: #38ff3c; background: linear-gradient(180deg, #9dff9f, #1f9a28); }
-.xmas-bulb-2 { color: #f0c94a; background: linear-gradient(180deg, #ffe08a, #c9a227); }
-
-@keyframes xmas-twinkle {
-  0%, 100% { opacity: 0.55; filter: brightness(0.9); }
-  50% { opacity: 1; filter: brightness(1.25); }
-}
-
-.xmas-snow { position: absolute; inset: 0; }
-
-.xmas-flake {
-  position: absolute;
-  top: -24px;
-  line-height: 1;
-  color: #eef6ff;
-  text-shadow: 0 0 6px rgba(200, 230, 255, 0.55);
-  animation-name: xmas-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform;
-  user-select: none;
-}
-
-@keyframes xmas-fall {
-  0% { transform: translate3d(0, -4vh, 0) rotate(0deg); }
-  100% { transform: translate3d(var(--xmas-drift, 10px), 110vh, 0) rotate(360deg); }
-}
-
-.logo .xmas-holly {
-  position: relative;
-  width: 14px;
-  height: 14px;
-  margin-left: 2px;
-  margin-top: -8px;
-  align-self: flex-start;
-  flex-shrink: 0;
-}
-
-.logo .xmas-leaf {
-  position: absolute;
-  inset: 2px 1px auto;
-  height: 8px;
-  background: #1f8f3a;
-  border-radius: 0 8px 0 8px;
-  transform: rotate(-28deg);
-  box-shadow: 5px 1px 0 #166b2c;
-}
-
-.logo .xmas-berry {
-  position: absolute;
-  width: 5px;
-  height: 5px;
+  height: 7px;
   border-radius: 50%;
-  right: 1px;
-  bottom: 1px;
-  background: radial-gradient(circle at 35% 30%, #ff8a8a, #b91c1c 70%);
-  box-shadow: 0 0 6px color-mix(in srgb, #c43b3b 50%, transparent);
+  background: var(--santa-trim);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--shade) 10%, transparent);
 }
 
-.logo .xmas-berry-2 {
-  right: 6px;
-  bottom: 3px;
-  width: 4px;
-  height: 4px;
-}
 
-body.xmas-season nav.top {
-  border-bottom-color: color-mix(in srgb, #c43b3b 22%, var(--line));
-}
-
-/* Option A — slim holiday strip (single row, above nav) */
 .hb--bar {
-  border-bottom: 1px solid color-mix(in srgb, var(--g) 22%, var(--line));
+  border-bottom: 1px solid color-mix(in srgb, var(--g) 28%, var(--line));
   background:
-    linear-gradient(90deg, color-mix(in srgb, #c43b3b 10%, transparent), transparent 28%),
-    linear-gradient(90deg, transparent 72%, color-mix(in srgb, var(--g) 10%, transparent)),
-    color-mix(in srgb, var(--bg2) 88%, #0a120e);
+    linear-gradient(90deg, color-mix(in srgb, var(--g) 12%, transparent), transparent 45%),
+    var(--bg2);
+  box-shadow: inset 0 2px 0 var(--g);
 }
 
 .hb-bar {
@@ -1914,8 +1905,8 @@ body.xmas-season nav.top {
   align-items: center;
   justify-content: center;
   gap: 8px 12px;
-  min-height: 40px;
-  height: 40px;
+  min-height: 42px;
+  height: 42px;
   padding: 0 16px;
   overflow: hidden;
 }
@@ -1935,9 +1926,39 @@ body.xmas-season nav.top {
 
 .hb-bar-accent { color: var(--g); }
 
-.hb-bar-sep {
-  color: var(--m);
+.hb-bar-off {
+  color: var(--t);
+  font-weight: 700;
+}
+
+.hb-bar-timer {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--g) 28%, var(--line));
+  background: color-mix(in srgb, var(--g) 8%, transparent);
+}
+
+.hb-bar-timer-label {
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--m);
+}
+
+.hb-bar-timer-value {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--g);
+  font-variant-numeric: tabular-nums;
 }
 
 .hb-ticket,
@@ -1946,14 +1967,12 @@ body.xmas-season nav.top {
   align-items: stretch;
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--g) 45%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, #c43b3b 18%, transparent), 0 10px 28px -18px var(--shade);
-  background: color-mix(in srgb, var(--bg2) 80%, #07140c);
+  border: 1px solid color-mix(in srgb, var(--g) 40%, var(--line));
+  background: color-mix(in srgb, var(--bg) 80%, var(--bg2));
 }
 
 .hb-ticket--bar {
   border-radius: 8px;
-  box-shadow: none;
   flex-shrink: 0;
   height: 28px;
 }
@@ -1962,13 +1981,13 @@ body.xmas-season nav.top {
   display: grid;
   place-items: center;
   padding: 0 10px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--g-soft);
-  background: color-mix(in srgb, var(--g) 12%, transparent);
-  border-right: 1px dashed color-mix(in srgb, var(--g) 35%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--m);
+  background: color-mix(in srgb, var(--t) 6%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--g) 22%, transparent);
 }
 
 .hb-ticket--bar .hb-ticket-label { padding: 0 8px; font-size: 9px; }
@@ -1977,7 +1996,7 @@ body.xmas-season nav.top {
   padding: 8px 12px;
   font-family: var(--mono);
   font-size: 14px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   color: var(--on-g);
   background: var(--g);
 }
@@ -2002,7 +2021,6 @@ body.xmas-season nav.top {
 
 .hb-bar-cta-short { display: none; }
 
-/* Option C pricing sale panel */
 .pricing-sale-panel { padding: 8px 0 4px; }
 
 .pricing-sale-card {
@@ -2013,18 +2031,29 @@ body.xmas-season nav.top {
   justify-content: space-between;
   padding: 18px 20px;
   border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--g) 30%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--g) 28%, var(--line));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--t) 5%, transparent), color-mix(in srgb, var(--g) 5%, transparent));
+}
+
+.pricing-sale-card--santa {
+  border-color: color-mix(in srgb, var(--holiday) 30%, var(--line));
   background:
-    radial-gradient(400px 120px at 0% 0%, color-mix(in srgb, #c43b3b 12%, transparent), transparent 60%),
-    linear-gradient(160deg, color-mix(in srgb, var(--t) 5%, transparent), color-mix(in srgb, var(--g) 4%, transparent));
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--holiday) 10%, transparent),
+      color-mix(in srgb, var(--g) 6%, transparent) 50%,
+      transparent
+    ),
+    color-mix(in srgb, var(--bg2) 92%, transparent);
+  box-shadow: none;
 }
 
 .pricing-sale-kicker {
   color: var(--g);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   margin-bottom: 4px;
 }
 
@@ -2081,18 +2110,7 @@ body.xmas-season nav.top {
   color: var(--g-soft);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .xmas-flake { animation: none; opacity: 0.35; top: 18%; }
-  .xmas-flake:nth-child(odd) { top: 42%; }
-  .xmas-flake:nth-child(3n) { top: 68%; }
-  .xmas-bulb { animation: none; opacity: 0.85; }
-}
-
 @media (max-width: 640px) {
-  .xmas-flake:nth-child(n + 10) { display: none; }
-  .xmas-lights { top: 32px; padding: 0 2%; }
-  .xmas-bulb:nth-child(n + 12) { display: none; }
-  .xmas-corner { width: 96px; height: 76px; opacity: 0.4; }
   .hb-bar {
     width: 100%;
     max-width: none;
@@ -2102,8 +2120,10 @@ body.xmas-season nav.top {
   }
   .hb-bar-msg { font-size: 12px; }
   .hb-bar-accent { display: none; }
-  .hb-bar-sep { display: none; }
   .hb-ticket--bar .hb-ticket-label { display: none; }
+  .hb-bar-timer { padding: 3px 8px; }
+  .hb-bar-timer-label { display: none; }
+  .hb-bar-timer-value { font-size: 11px; }
   .hb-bar-cta { padding: 5px 10px; font-size: 11px; }
   .hb-bar-cta-full { display: none; }
   .hb-bar-cta-short { display: inline; }

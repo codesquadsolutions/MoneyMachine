@@ -4,7 +4,6 @@ import { SEO, useSeo } from "./seo";
 import { Nav } from "./components/Nav";
 import { SupportChat } from "./components/SupportChat";
 import { CookieConsent } from "./components/CookieConsent";
-import { ChristmasAccent } from "./components/ChristmasAccent";
 import { HolidayBanner } from "./components/HolidayBanner";
 import { Home } from "./components/Home";
 import { Footer } from "./components/Footer";
@@ -95,13 +94,12 @@ function Shell() {
   }, [location.search]);
 
   useEffect(() => {
-    document.body.classList.toggle("xmas-season", holiday);
-    return () => document.body.classList.remove("xmas-season");
+    document.body.classList.toggle("santa-season", holiday);
+    return () => document.body.classList.remove("santa-season");
   }, [holiday]);
 
   return (
     <>
-      {holiday ? <ChristmasAccent /> : null}
       <ScrollToHash />
       {!isAffiliate && holiday ? <HolidayBanner /> : null}
       {!isAffiliate ? <Nav /> : null}

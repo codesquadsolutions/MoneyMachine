@@ -22,6 +22,39 @@ export function isHolidayLive(now = Date.now()) {
   return now < end;
 }
 
+/** Milliseconds remaining until HOLIDAY.endsAt (0 when expired). */
+export function holidayMsRemaining(now = Date.now()) {
+  const end = Date.parse(HOLIDAY.endsAt);
+  if (!Number.isFinite(end)) return 0;
+  return Math.max(0, end - now);
+}
+
+/**
+ * Breakdown for the promo countdown.
+ * @returns {{ days: number, hours: number, minutes: number, seconds: number, totalMs: number }}
+ */
+export function holidayCountdownParts(now = Date.now()) {
+  const totalMs = holidayMsRemaining(now);
+  const totalSec = Math.floor(totalMs / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const seconds = totalSec % 60;
+  return { days, hours, minutes, seconds, totalMs };
+}
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+/** Compact strip label, e.g. "11d 02:15:08" or "02:15:08". */
+export function formatHolidayCountdown(now = Date.now()) {
+  const { days, hours, minutes, seconds, totalMs } = holidayCountdownParts(now);
+  if (totalMs <= 0) return "Ended";
+  const hms = `${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
+  return days > 0 ? `${days}d ${hms}` : hms;
+}
+
 /** Sale amount from list price (display only; Dodo applies the real discount). */
 export function holidaySaleUsd(listUsd) {
   const pct = HOLIDAY.percentOff / 100;

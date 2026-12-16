@@ -6,15 +6,17 @@ import { isHolidayLive } from "../content/holiday";
 export function Logo() {
   return (
     <Link className="logo" to="/" aria-label="Flipur home">
-      <img src="/neon/mark.png" alt="" width={34} height={34} decoding="async" />
+      <span className="logo-mark">
+        <img src="/neon/mark.png" alt="" width={34} height={34} decoding="async" />
+        {isHolidayLive() ? (
+          <span className="santa-hat" aria-hidden="true">
+            <span className="santa-hat-cone" />
+            <span className="santa-hat-trim" />
+            <span className="santa-hat-pom" />
+          </span>
+        ) : null}
+      </span>
       <span className="word">FLIPUR</span>
-      {isHolidayLive() ? (
-        <span className="xmas-holly" aria-hidden="true">
-          <span className="xmas-leaf" />
-          <span className="xmas-berry" />
-          <span className="xmas-berry xmas-berry-2" />
-        </span>
-      ) : null}
     </Link>
   );
 }

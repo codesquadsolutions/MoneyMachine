@@ -9,6 +9,7 @@ import { ADD_TO_CHROME_LABEL, TRIAL_HOURS, chromeWebStoreUrl } from "../content/
 import { StatsRow, TestimonialsSection } from "./TrustStrip";
 import { WHAT_IT_DOES } from "../content/marketing";
 import { AEO_FAQS } from "../content/aeoFaq";
+import { HOLIDAY, isHolidayLive } from "../content/holiday";
 
 const FlipurTerminal = lazy(() => import("./demo/FlipurTerminal.jsx"));
 
@@ -19,11 +20,31 @@ export function Home() {
   );
   useSeo({ ...SEO.home, jsonLd });
   const store = chromeWebStoreUrl();
+  const holiday = isHolidayLive();
 
   return (
     <main id="top">
-      <div className="w hero hero--demo">
+      <div className={`w hero hero--demo${holiday ? " hero--holiday" : ""}`}>
         <div className="rv-intro">
+          {holiday ? (
+            <aside className="holiday-offer" aria-label="Holiday Market Edge offer">
+              <p className="holiday-offer-title">
+                {HOLIDAY.headline}. {HOLIDAY.offerLine}
+              </p>
+              <p className="holiday-offer-sub">
+                Same Flipur friction that slows impulse clicks. {HOLIDAY.percentOff}% off with{" "}
+                <strong>{HOLIDAY.code}</strong>.
+              </p>
+              <div className="holiday-offer-actions">
+                <Link className="btn p" to={HOLIDAY.pricingPath}>
+                  {HOLIDAY.cta}
+                </Link>
+                <span className="holiday-offer-code" aria-label={`Promo code ${HOLIDAY.code}`}>
+                  {HOLIDAY.code}
+                </span>
+              </div>
+            </aside>
+          ) : null}
           <span className="pill">Flipur, trading psychology software for Chrome</span>
           <h1>
             Good analysis takes hours. <span className="h1-line">Bad execution takes one impulse click.</span>
@@ -33,6 +54,7 @@ export function Home() {
             trades automatically and does not guarantee any trading result.
           </p>
         </div>
+
         <div className="vis hero-demo-widget" aria-label="Interactive Flipur demo">
           <p className="hero-demo-hint">
             Right-click the chart (tap on mobile). <Link to="/demo">Full demo</Link>
@@ -41,6 +63,7 @@ export function Home() {
             <FlipurTerminal storeUrl={store} compact />
           </Suspense>
         </div>
+
         <div className="rv-actions">
           <div className="cta">
             <a className="btn p" href={store} target="_blank" rel="noopener noreferrer">

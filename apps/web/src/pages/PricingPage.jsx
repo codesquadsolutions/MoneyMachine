@@ -150,11 +150,14 @@ export function PricingPage() {
       {holiday ? (
         <section className="pricing-sale-panel" aria-label="Holiday discount">
           <div className="w">
-            <div className="pricing-sale-card">
+            <div className="pricing-sale-card pricing-sale-card--santa">
               <div className="pricing-sale-copy">
                 <p className="pricing-sale-kicker">{HOLIDAY.headline}</p>
                 <h2>{HOLIDAY.offerLine}</h2>
-                <p>{HOLIDAY.subcopy}. Applied automatically at checkout while this offer is live.</p>
+                <p>
+                  {HOLIDAY.subcopy}. Applied automatically at checkout while this offer is live. Renewals use the list
+                  price unless another offer applies.
+                </p>
               </div>
               <div className="pricing-sale-actions">
                 <div className="hb-ticket pricing-sale-ticket">
