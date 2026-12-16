@@ -26,7 +26,13 @@ Question: Where can I try Flipur before installing?
 Answer: Use the interactive demo at https://flipur.trade/demo (also linked as Interactive demo in the site nav). It is a simulated chart only. For the real extension, install from https://flipur.trade and start the free trial.
 
 Question: When can I install it?
-Answer: Download Flipur free from the Chrome Web Store link on flipur.trade. No waitlist.
+Answer: Download Flipur free from the Chrome Web Store link on https://flipur.trade . There is no waitlist.
+
+Question: My payment failed / card declined at checkout
+Answer: If checkout shows Payment not completed or status=failed, the subscription was not activated. Try another card, and enable international / overseas payments with your bank for that card. Then retry at https://flipur.trade/pricing . If you still got a bank SMS or receipt, email support@flipur.trade with the payment or subscription reference from the page.
+
+Question: Checkout says thanks but payment failed
+Answer: Trust the status on the page. If it says Payment not completed, you are not subscribed yet — try another card, enable international / overseas payments with your bank, and retry https://flipur.trade/pricing . Contact support@flipur.trade if money left your account.
 
 Question: Is Flipur really free to try?
 Answer: Yes. After you install the extension, continue with Google on flipur.trade/trial to get a 24-hour free trial code, paste it into the Flipur popup, and you are set. No card is needed. Each Google account gets one trial, so reinstalling does not restart it. After the trial, Flipur switches off until you activate a Pro license key.

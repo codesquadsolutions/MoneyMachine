@@ -186,8 +186,15 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb
   function scrollDown() { msgs.scrollTop = msgs.scrollHeight; }
 
   function stripMarkdown(text) {
-    return String(text == null ? "" : text)
-      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1 $2")
+    var raw = String(text == null ? "" : text);
+    var urls = [];
+    // Protect URLs before markdown cleanup (bold/italic must not eat "flipur" out of flipur.trade).
+    var protectedText = raw.replace(/https?:\/\/[^\s<>"'）】\]]+/gi, function (url) {
+      urls.push(url);
+      return "\u00ABURL" + (urls.length - 1) + "\u00BB";
+    });
+    protectedText = protectedText
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "$2")
       .replace(/\*\*([^*]+)\*\*/g, "$1")
       .replace(/__([^_]+)__/g, "$1")
       .replace(/\*([^*\n]+)\*/g, "$1")
@@ -195,6 +202,15 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb
       .replace(/`([^`]+)`/g, "$1")
       .replace(/^#{1,6}\s+/gm, "")
       .replace(/^\s*[-*]\s+/gm, "• ");
+    protectedText = protectedText.replace(/\u00ABURL(\d+)\u00BB/g, function (_, i) {
+      return urls[Number(i)] || "";
+    });
+    // Repair truncated Flipur URLs from older model/shorten bugs.
+    protectedText = protectedText
+      .replace(/\bhttps?:\/\/flipur\.(?=\s|$)/gi, "https://flipur.trade")
+      .replace(/(^|[\s(])\.trade\/([a-z0-9/-]*)/gi, "$1https://flipur.trade/$2")
+      .replace(/(^|[\s(])trade\/(demo|pricing|trial|billing|faq|support)\b/gi, "$1https://flipur.trade/$2");
+    return protectedText;
   }
 
   /** Turn http(s) URLs into safe <a> nodes; everything else stays as text nodes. */

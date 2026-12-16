@@ -11,7 +11,7 @@ import { useEffect } from "react";
 const API_BASE = (import.meta.env.VITE_CHATBOT_API_BASE || "").trim().replace(/\/$/, "");
 const BOT_ID = (import.meta.env.VITE_CHATBOT_BOT_ID || "").trim();
 /** Bump with widget SDK changes so browsers fetch a new script URL (cache bust). */
-const SDK_VERSION = (import.meta.env.VITE_CHATBOT_SDK_VERSION || "2026-12-15-human-pause").trim();
+const SDK_VERSION = (import.meta.env.VITE_CHATBOT_SDK_VERSION || "2026-12-16-url-fix").trim();
 const SDK_BASE = (import.meta.env.VITE_CHATBOT_SDK_URL || (API_BASE ? `${API_BASE}/widget/sdk.js` : "")).trim();
 const SDK_URL = SDK_BASE
   ? `${SDK_BASE}${SDK_BASE.includes("?") ? "&" : "?"}v=${encodeURIComponent(SDK_VERSION)}`

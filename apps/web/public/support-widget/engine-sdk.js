@@ -46,7 +46,14 @@
   var position = script.getAttribute("data-position") === "left" ? "left" : "right";
 
   function stripMarkdown(text) {
-    return String(text == null ? "" : text)
+    var raw = String(text == null ? "" : text);
+    var urls = [];
+    var protectedText = raw.replace(/https?:\/\/[^\s<>"'）】\]]+/gi, function (url) {
+      urls.push(url);
+      return "\u00ABURL" + (urls.length - 1) + "\u00BB";
+    });
+    protectedText = protectedText
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "$2")
       .replace(/\*\*([^*]+)\*\*/g, "$1")
       .replace(/__([^_]+)__/g, "$1")
       .replace(/\*([^*\n]+)\*/g, "$1")
@@ -54,6 +61,14 @@
       .replace(/`([^`]+)`/g, "$1")
       .replace(/^#{1,6}\s+/gm, "")
       .replace(/^\s*[-*]\s+/gm, "• ");
+    protectedText = protectedText.replace(/\u00ABURL(\d+)\u00BB/g, function (_, i) {
+      return urls[Number(i)] || "";
+    });
+    protectedText = protectedText
+      .replace(/\bhttps?:\/\/flipur\.(?=\s|$)/gi, "https://flipur.trade")
+      .replace(/(^|[\s(])\.trade\/([a-z0-9/-]*)/gi, "$1https://flipur.trade/$2")
+      .replace(/(^|[\s(])trade\/(demo|pricing|trial|billing|faq|support)\b/gi, "$1https://flipur.trade/$2");
+    return protectedText;
   }
 
   // ---------------------------------------------------------------- storage --

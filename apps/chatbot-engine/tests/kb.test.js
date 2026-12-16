@@ -114,6 +114,11 @@ test("greeting and shorten helpers", () => {
   const long = "First sentence. Second sentence. Third sentence stays out.";
   assert.equal(shortenAnswer(long, false), "First sentence. Second sentence.");
   assert.equal(shortenAnswer(long, true), long);
+  const withUrl =
+    "Yes. Open https://flipur.trade/demo for a simulated chart. Then install free when ready.";
+  const shortened = shortenAnswer(withUrl, false);
+  assert.match(shortened, /https:\/\/flipur\.trade\/demo/);
+  assert.doesNotMatch(shortened, /https:\/\/flipur\.(?!\w)/);
 });
 
 test("live KB payload merges over local FAQ", () => {

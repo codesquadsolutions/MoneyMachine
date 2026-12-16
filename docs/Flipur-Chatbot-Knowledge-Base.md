@@ -126,7 +126,8 @@ Flipur does **not** currently support ProjectX, Match-Trader, MT4, MT5, cTrader,
 **Website pages:**  
 - Home: https://flipur.trade/  
 - How it works: https://flipur.trade/how-it-works  
-- Interactive demo: https://flipur.trade/demo  
+- Interactive demo (always full URL): https://flipur.trade/demo  
+
 - Pricing: https://flipur.trade/pricing  
 - Platforms: https://flipur.trade/platforms  
 - Features: https://flipur.trade/features  
@@ -216,6 +217,9 @@ Only answer this when the user asks about devices, device limit, or how many com
 
 **Pro is not active after I paid.**  
 Paste the license key again in the popup and check it for typos. If another device is already using the key, remove the license from that device in the Flipur popup, then try again. Lost key? The popup links to the Dodo portal, where the user signs in with the email they paid with. Whop buyers should use the Whop marketplace option in the popup. If still stuck, email **support@flipur.trade** or visit https://flipur.trade/support .
+
+**My payment failed / card declined / checkout says Payment not completed.**  
+The subscription was not activated. Tell the customer to: (1) **try another card**, (2) **enable international / overseas payments** with their bank for that card, (3) retry https://flipur.trade/pricing . If they still see a bank SMS or receipt, ask them to email **support@flipur.trade** with the payment or subscription reference from the page. Always write the full link `https://flipur.trade/pricing` (never shorten to `.trade/...`).
 
 **Is there a waitlist?**  
 No. Flipur is available now: install it free from the Chrome Web Store via https://flipur.trade .

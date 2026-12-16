@@ -54,10 +54,17 @@ export function wantsDetail(message) {
 export function shortenAnswer(text, detailed = false) {
   const raw = String(text || "").trim();
   if (!raw || detailed) return raw;
-  const parts = raw.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g);
+  // Protect URLs so domain dots (flipur.trade) are not treated as sentence ends.
+  const urls = [];
+  const protectedText = raw.replace(/https?:\/\/[^\s<>"'）】\]]+/gi, (url) => {
+    urls.push(url);
+    return `«URL${urls.length - 1}»`;
+  });
+  const parts = protectedText.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g);
   if (!parts || parts.length <= 2) return raw;
   return parts
     .slice(0, 2)
     .join("")
-    .trim();
+    .trim()
+    .replace(/«URL(\d+)»/g, (_, i) => urls[Number(i)] || "");
 }

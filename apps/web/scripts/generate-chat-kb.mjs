@@ -79,6 +79,10 @@ const facts = [
     body: `Interactive demo (simulated chart): https://flipur.trade/demo — no account, no real orders, no live data. Right-click the chart, pick Buy Limit / Sell Limit / stops, and see the flipped order at the same price. Toggle Flipur ON/OFF in the demo to compare. Short voice notes play when a demo order fills, hits a stop, or reaches a target (browser may need a click/tap first to unlock audio). Same experience idea as the homepage interactive chart. After trying the demo, install free from https://flipur.trade .`,
   },
   {
+    id: "payment_failed",
+    body: `If Dodo checkout fails or the return page says Payment not completed (including status=failed even when payment/subscription ids appear), Flipur Pro was not activated. Guide the customer to: (1) try another card, (2) enable international / overseas payments with their bank, (3) retry https://flipur.trade/pricing . If a bank SMS or receipt still appears, ask them to email support@flipur.trade with the payment or subscription reference. There is no waitlist.`,
+  },
+  {
     id: "company",
     body: `Flipur is a brand of ${COMPANY.legalName}, ${COMPANY.city}. Contact ${COMPANY.supportEmail}. See https://flipur.trade/about .`,
   },
