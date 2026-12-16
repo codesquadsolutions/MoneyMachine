@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T14:22:23.127Z",
+  "updatedAt": "2026-12-16T07:34:48.948Z",
   "source": "apps/web/src/content",
   "faqs": [
     {
@@ -29,11 +29,11 @@
     },
     {
       "question": "Is there an interactive demo before I install?",
-      "answer": "Yes. Open https://flipur.trade/demo for a simulated chart — no account and no real orders. Right-click, place a sample order, and see how Flipur flips what gets placed at the same price. You can also try the interactive chart on the homepage."
+      "answer": "Yes. Open https://flipur.trade/demo for a simulated chart — no account and no real orders. Right-click, place a sample order, and see how Flipur flips what gets placed at the same price. Short voice notes play on fill, stop, and target (click or tap once if the browser blocks audio). You can also try the interactive chart on the homepage."
     },
     {
       "question": "Is there an interactive demo?",
-      "answer": "Yes. Try Flipur on a simulated chart at https://flipur.trade/demo — no account, no real orders, no live market data. Right-click the chart, pick an order (for example Buy Limit), and see which order is actually placed at the same price. You can also open Flipur ON/OFF in the demo to compare. The homepage chart is the same idea. When you are ready, Add to Chrome for free on https://flipur.trade ."
+      "answer": "Yes. Try Flipur on a simulated chart at https://flipur.trade/demo — no account, no real orders, no live market data. Right-click the chart, pick an order (for example Buy Limit), and see which order is actually placed at the same price. Short voice notes play when a demo order fills, hits a stop, or reaches a target (click or tap the chart once if audio is blocked). You can also open Flipur ON/OFF in the demo to compare. The homepage chart is the same idea. When you are ready, Add to Chrome for free on https://flipur.trade ."
     },
     {
       "question": "Where can I try Flipur before installing?",
@@ -117,7 +117,7 @@
     },
     {
       "question": "Are there any discounts?",
-      "answer": "No promotional offer is running right now. The price on the pricing page is the price you pay, plus any applicable taxes. If a valid partner referral code is applied at checkout, any discount it carries is shown at checkout before you pay."
+      "answer": "Yes. Through 27 Dec 2026, 1:00 PM IST, use code XMAS50 for 50% off monthly and yearly Flipur Pro at flipur.trade/pricing. The discounted total is shown at Dodo checkout before you pay. After the offer ends, the list price on the pricing page applies, plus any applicable taxes. Partner referral codes may still apply when shown at checkout."
     },
     {
       "question": "Prop firm rules",
@@ -135,7 +135,7 @@
     },
     {
       "id": "pricing",
-      "body": "Flipur Pro is $49/month or $499/year at https://flipur.trade/pricing . Subscriptions renew until cancelled. No promotional offer is running. Taxes may apply. Free trial: 24 hours, no card, one per Google account via https://flipur.trade/trial ."
+      "body": "Flipur Pro list price is $49/month or $499/year at https://flipur.trade/pricing . Holiday Market Edge: use code XMAS50 for 50% off through 27 Dec 2026, 1:00 PM IST (about $24.50/month or $249.50/year at checkout). Discounted total is shown at Dodo before you pay. After the offer ends, list price applies. Subscriptions renew until cancelled. Taxes may apply. Free trial: 24 hours, no card, one per Google account via https://flipur.trade/trial ."
     },
     {
       "id": "install",
@@ -143,7 +143,7 @@
     },
     {
       "id": "demo",
-      "body": "Interactive demo (simulated chart): https://flipur.trade/demo — no account, no real orders, no live data. Right-click the chart, pick Buy Limit / Sell Limit / stops, and see the flipped order at the same price. Toggle Flipur ON/OFF in the demo to compare. Same experience idea as the homepage interactive chart. After trying the demo, install free from https://flipur.trade ."
+      "body": "Interactive demo (simulated chart): https://flipur.trade/demo — no account, no real orders, no live data. Right-click the chart, pick Buy Limit / Sell Limit / stops, and see the flipped order at the same price. Toggle Flipur ON/OFF in the demo to compare. Short voice notes play when a demo order fills, hits a stop, or reaches a target (browser may need a click/tap first to unlock audio). Same experience idea as the homepage interactive chart. After trying the demo, install free from https://flipur.trade ."
     },
     {
       "id": "company",

@@ -60,3 +60,8 @@ export function holidaySaleUsd(listUsd) {
   const pct = HOLIDAY.percentOff / 100;
   return Math.round(listUsd * (1 - pct) * 100) / 100;
 }
+
+/** Shared FAQ / chat-KB answer while Holiday Market Edge is live. */
+export function holidayDiscountFaqAnswer() {
+  return `Yes. Through 27 Dec 2026, 1:00 PM IST, use code ${HOLIDAY.code} for ${HOLIDAY.percentOff}% off monthly and yearly Flipur Pro at flipur.trade/pricing. The discounted total is shown at Dodo checkout before you pay. After the offer ends, the list price on the pricing page applies, plus any applicable taxes. Partner referral codes may still apply when shown at checkout.`;
+}

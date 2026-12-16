@@ -134,7 +134,7 @@ export const rules = [
 export const faqs = [
   [
     "Is there an interactive demo?",
-    "Yes. Try Flipur on a simulated chart at https://flipur.trade/demo — no account, no real orders, no live market data. Right-click the chart, pick an order (for example Buy Limit), and see which order is actually placed at the same price. You can also open Flipur ON/OFF in the demo to compare. The homepage chart is the same idea. When you are ready, Add to Chrome for free on https://flipur.trade .",
+    "Yes. Try Flipur on a simulated chart at https://flipur.trade/demo — no account, no real orders, no live market data. Right-click the chart, pick an order (for example Buy Limit), and see which order is actually placed at the same price. Short voice notes play when a demo order fills, hits a stop, or reaches a target (click or tap the chart once if audio is blocked). You can also open Flipur ON/OFF in the demo to compare. The homepage chart is the same idea. When you are ready, Add to Chrome for free on https://flipur.trade .",
   ],
   [
     "Where can I try Flipur before installing?",

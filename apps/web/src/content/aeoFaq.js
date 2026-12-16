@@ -31,6 +31,6 @@ export const AEO_FAQS = [
   ],
   [
     "Is there an interactive demo before I install?",
-    "Yes. Open https://flipur.trade/demo for a simulated chart — no account and no real orders. Right-click, place a sample order, and see how Flipur flips what gets placed at the same price. You can also try the interactive chart on the homepage.",
+    "Yes. Open https://flipur.trade/demo for a simulated chart — no account and no real orders. Right-click, place a sample order, and see how Flipur flips what gets placed at the same price. Short voice notes play on fill, stop, and target (click or tap once if the browser blocks audio). You can also try the interactive chart on the homepage.",
   ],
 ];

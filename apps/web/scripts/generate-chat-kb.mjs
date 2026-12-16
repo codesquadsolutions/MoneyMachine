@@ -18,13 +18,24 @@ async function load(name) {
   return import(pathToFileURL(path.join(contentDir, name)).href);
 }
 
-const [{ AEO_FAQS }, marketing, { PRICING }, { TRIAL_HOURS, ADD_TO_CHROME_LABEL }, { COMPANY }] = await Promise.all([
+const [
+  { AEO_FAQS },
+  marketing,
+  { PRICING, formatUsd },
+  { TRIAL_HOURS, ADD_TO_CHROME_LABEL },
+  { COMPANY },
+  holiday,
+] = await Promise.all([
   load("aeoFaq.js"),
   load("marketing.js"),
   load("pricing.js"),
   load("download.js"),
   load("trust.js"),
+  load("holiday.js"),
 ]);
+
+const holidayLive = holiday.isHolidayLive();
+const holidayAnswer = holiday.holidayDiscountFaqAnswer();
 
 const faqPairs = [];
 const seen = new Set();
@@ -32,8 +43,19 @@ for (const [q, a] of [...AEO_FAQS, ...marketing.faqs]) {
   const key = String(q).trim().toLowerCase();
   if (seen.has(key)) continue;
   seen.add(key);
-  faqPairs.push({ question: String(q).trim(), answer: String(a).trim() });
+  const question = String(q).trim();
+  let answer = String(a).trim();
+  if (holidayLive && question === "Are there any discounts?") {
+    answer = holidayAnswer;
+  }
+  faqPairs.push({ question, answer });
 }
+
+const listMonthly = formatUsd(PRICING.monthly.priceUsd);
+const listYearly = formatUsd(PRICING.yearly.priceUsd);
+const pricingBody = holidayLive
+  ? `Flipur Pro list price is ${listMonthly}/month or ${listYearly}/year at https://flipur.trade/pricing . ${holiday.HOLIDAY.headline}: use code ${holiday.HOLIDAY.code} for ${holiday.HOLIDAY.percentOff}% off through 27 Dec 2026, 1:00 PM IST (about ${formatUsd(holiday.holidaySaleUsd(PRICING.monthly.priceUsd))}/month or ${formatUsd(holiday.holidaySaleUsd(PRICING.yearly.priceUsd))}/year at checkout). Discounted total is shown at Dodo before you pay. After the offer ends, list price applies. Subscriptions renew until cancelled. Taxes may apply. Free trial: ${TRIAL_HOURS} hours, no card, one per Google account via https://flipur.trade/trial .`
+  : `Flipur Pro is ${listMonthly}/month or ${listYearly}/year at https://flipur.trade/pricing . Subscriptions renew until cancelled. No promotional offer is running. Taxes may apply. Free trial: ${TRIAL_HOURS} hours, no card, one per Google account via https://flipur.trade/trial .`;
 
 const facts = [
   {
@@ -46,7 +68,7 @@ const facts = [
   },
   {
     id: "pricing",
-    body: `Flipur Pro is $${PRICING.monthly.priceUsd}/month or $${PRICING.yearly.priceUsd}/year at https://flipur.trade/pricing . Subscriptions renew until cancelled. No promotional offer is running. Taxes may apply. Free trial: ${TRIAL_HOURS} hours, no card, one per Google account via https://flipur.trade/trial .`,
+    body: pricingBody,
   },
   {
     id: "install",
@@ -54,7 +76,7 @@ const facts = [
   },
   {
     id: "demo",
-    body: `Interactive demo (simulated chart): https://flipur.trade/demo — no account, no real orders, no live data. Right-click the chart, pick Buy Limit / Sell Limit / stops, and see the flipped order at the same price. Toggle Flipur ON/OFF in the demo to compare. Same experience idea as the homepage interactive chart. After trying the demo, install free from https://flipur.trade .`,
+    body: `Interactive demo (simulated chart): https://flipur.trade/demo — no account, no real orders, no live data. Right-click the chart, pick Buy Limit / Sell Limit / stops, and see the flipped order at the same price. Toggle Flipur ON/OFF in the demo to compare. Short voice notes play when a demo order fills, hits a stop, or reaches a target (browser may need a click/tap first to unlock audio). Same experience idea as the homepage interactive chart. After trying the demo, install free from https://flipur.trade .`,
   },
   {
     id: "company",

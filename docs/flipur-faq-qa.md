@@ -17,10 +17,10 @@ Question: How do I turn Flipur off or disable it?
 Answer: Open the Flipur Chrome extension popup and toggle it off, or go to chrome://extensions and disable or remove Flipur. When Flipur is off, TradingView and Delta Exchange show their normal Buy/Sell labels again.
 
 Question: Is there an interactive demo before I install?
-Answer: Yes. Open https://flipur.trade/demo for a simulated chart — no account and no real orders. Right-click, place a sample order, and see how Flipur flips what gets placed at the same price. You can also try the interactive chart on the homepage.
+Answer: Yes. Open https://flipur.trade/demo for a simulated chart — no account and no real orders. Right-click, place a sample order, and see how Flipur flips what gets placed at the same price. Short voice notes play on fill, stop, and target (click or tap once if the browser blocks audio). You can also try the interactive chart on the homepage.
 
 Question: Is there an interactive demo?
-Answer: Yes. Try Flipur on a simulated chart at https://flipur.trade/demo — no account, no real orders, no live market data. Right-click the chart, pick an order (for example Buy Limit), and see which order is actually placed at the same price. You can also open Flipur ON/OFF in the demo to compare. The homepage chart is the same idea. When you are ready, Add to Chrome for free on https://flipur.trade .
+Answer: Yes. Try Flipur on a simulated chart at https://flipur.trade/demo — no account, no real orders, no live market data. Right-click the chart, pick an order (for example Buy Limit), and see which order is actually placed at the same price. Short voice notes play when a demo order fills, hits a stop, or reaches a target (click or tap the chart once if audio is blocked). You can also open Flipur ON/OFF in the demo to compare. The homepage chart is the same idea. When you are ready, Add to Chrome for free on https://flipur.trade .
 
 Question: Where can I try Flipur before installing?
 Answer: Use the interactive demo at https://flipur.trade/demo (also linked as Interactive demo in the site nav). It is a simulated chart only. For the real extension, install from https://flipur.trade and start the free trial.
@@ -83,7 +83,7 @@ Question: How do I cancel my subscription?
 Answer: Cancel in the Dodo customer portal (link in your receipt) before your renewal date so you are not charged again. Subscriptions renew automatically until cancelled. Steps: flipur.trade/billing. Questions: support@flipur.trade.
 
 Question: Are there any discounts?
-Answer: No promotional offer is running right now. The price on the pricing page is the price you pay, plus any applicable taxes. If a valid partner referral code is applied at checkout, any discount it carries is shown at checkout before you pay.
+Answer: Yes. Through 27 Dec 2026, 1:00 PM IST, use code XMAS50 for 50% off monthly and yearly Flipur Pro at flipur.trade/pricing. The discounted total is shown at Dodo checkout before you pay. After the offer ends, the list price on the pricing page applies, plus any applicable taxes. Partner referral codes may still apply when shown at checkout.
 
 Question: Prop firm rules
 Answer: Flipur does not trade for you. It only changes the user interface in your browser. Firms differ on extensions and on what they allow, so verify your firm's policy and test on demo or paper first.
