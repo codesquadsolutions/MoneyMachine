@@ -413,7 +413,7 @@ export async function handleCrmAdmin(req, res) {
       return;
     }
 
-    if (!requireAdmin(req)) {
+    if (!(await requireAdmin(req))) {
       res.status(401).json({ error: "Admin auth required." });
       return;
     }

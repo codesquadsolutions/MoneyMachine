@@ -1,17 +1,15 @@
-import {
-  affiliateAdminRequest,
-  getAdminApiToken,
-  setAdminApiToken,
-} from "../affiliateApi";
+import { auth } from "../firebase.js";
+import { affiliateAdminRequest } from "../affiliateApi";
 import { STALE_CONTACTED_DAYS, STALE_NEW_HOURS } from "./constants";
 
 const API_BASE = (import.meta.env.VITE_API_BASE || "http://localhost:8080").replace(/\/$/, "");
 
 async function crmRequest(action, body = {}) {
-  const token = getAdminApiToken();
-  if (!token) {
-    throw new Error("Admin API session expired. Sign in again.");
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error("Admin session expired. Sign in again.");
   }
+  const token = await user.getIdToken();
 
   const response = await fetch(`${API_BASE}/api/crm`, {
     method: "POST",
@@ -22,9 +20,6 @@ async function crmRequest(action, body = {}) {
     body: JSON.stringify({ action, ...body }),
   });
   const json = await response.json().catch(() => ({}));
-  if (response.status === 401) {
-    setAdminApiToken("");
-  }
   if (!response.ok) throw new Error(json.error || "CRM request failed.");
   return json;
 }
@@ -217,7 +212,6 @@ export function buildDecisionMetrics(leads = []) {
   };
 }
 
-// Kept for any leftover imports
 export async function syncWaitlistIntoCrm() {
   return syncCrm();
 }
@@ -225,4 +219,4 @@ export async function syncAffiliateLeadsIntoCrm() {
   return syncCrm();
 }
 
-export { affiliateAdminRequest }; // used by dashboard/context patterns
+export { affiliateAdminRequest };

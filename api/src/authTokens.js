@@ -1,5 +1,7 @@
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
+import { isAdminEmail } from "./lib/constants.js";
+import { isFirebaseJwt, lookupFirebaseIdToken } from "./lib/firebaseAuth.js";
 
 const adminUser = "admin";
 const sessionMs = 1000 * 60 * 60 * 24 * 14;
@@ -80,8 +82,25 @@ export function verifyAdminPassword(username, password) {
   return same(username || "", expectedUser) && same(password || "", expectedPass);
 }
 
-export function requireAdmin(req) {
-  const payload = verifyToken(readBearer(req));
+/**
+ * Admin auth: Firebase ID token for allowlisted emails (preferred),
+ * or legacy HMAC admin JWT from ADMIN_PASSWORD login.
+ */
+export async function requireAdmin(req) {
+  const token = readBearer(req);
+  if (!token) return null;
+
+  if (isFirebaseJwt(token)) {
+    try {
+      const user = await lookupFirebaseIdToken(token);
+      if (!isAdminEmail(user.email)) return null;
+      return { role: "admin", email: user.email, uid: user.uid, firebase: true };
+    } catch {
+      return null;
+    }
+  }
+
+  const payload = verifyToken(token);
   if (payload?.role === "admin") return payload;
   return null;
 }

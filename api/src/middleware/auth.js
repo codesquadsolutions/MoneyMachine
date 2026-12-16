@@ -1,5 +1,5 @@
 import { getAuth } from "../firebase.js";
-import { adminEmail } from "../lib/constants.js";
+import { isAdminEmail } from "../lib/constants.js";
 import { httpError } from "../lib/httpError.js";
 
 export async function optionalAuth(req, _res, next) {
@@ -27,8 +27,7 @@ export async function requireAuth(req, _res, next) {
 export async function requireAffiliateAdmin(req, _res, next) {
   await requireAuth(req, _res, (err) => {
     if (err) return next(err);
-    const email = String(req.user?.email || "").toLowerCase();
-    if (email !== adminEmail) return next(httpError(403, "Admin only.", "permission-denied"));
+    if (!isAdminEmail(req.user?.email)) return next(httpError(403, "Admin only.", "permission-denied"));
     return next();
   });
 }

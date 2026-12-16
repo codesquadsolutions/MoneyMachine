@@ -10,7 +10,9 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 const dataFile = path.join(repoRoot, "data", "waitlist.json");
 const exampleFile = path.join(repoRoot, "data", "waitlist.example.json");
 const platforms = new Set(["topstepx", "tradingview", "both"]);
-const adminEmail = "admin@flipur.trade";
+const adminEmail = String(process.env.VITE_ADMIN_EMAIL || "pavankumardot16@gmail.com")
+  .trim()
+  .toLowerCase();
 const cliClientId = "563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com";
 const cliClientSecret = "j9iVZfS8kkCEFUPaAeJV0sAi";
 

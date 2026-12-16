@@ -6,8 +6,6 @@ import {
   verifyAdminPassword,
   hashPassword,
   randomPassword,
-  readBearer,
-  verifyToken,
 } from "../authTokens.js";
 import { commissionFromSale, normalizeCode, suggestCode } from "./util.js";
 import { ensureDodoDiscount, dodoApiConfigured } from "./dodo.js";
@@ -386,10 +384,7 @@ export async function handleAffiliateAdmin(req, res) {
     return;
   }
 
-  const bearer = readBearer(req);
-  const payload = verifyToken(bearer);
-  const authed = payload?.role === "admin" || Boolean(requireAdmin(req));
-  if (!authed) {
+  if (!(await requireAdmin(req))) {
     res.status(401).json({ error: "Sign in required." });
     return;
   }

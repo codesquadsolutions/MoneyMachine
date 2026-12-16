@@ -56,7 +56,7 @@ export function warnIfInsecureConfig() {
   }
   if (!String(process.env.FIREBASE_WEB_API_KEY || process.env.VITE_FIREBASE_API_KEY || "").trim()) {
     console.warn(
-      "[flipur-api] WARNING: FIREBASE_WEB_API_KEY is missing. /api/trial/start cannot verify Google sign-in.",
+      "[flipur-api] WARNING: FIREBASE_WEB_API_KEY is missing. Trial start and Firebase admin auth will fail.",
     );
   }
 }

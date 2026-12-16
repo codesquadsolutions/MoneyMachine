@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import {
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signOut,
+} from "firebase/auth";
 import { AffiliateMaster } from "./AffiliateMaster.jsx";
 import { AdminLayout } from "./AdminLayout.jsx";
 import { CrmProvider } from "./crm/CrmContext.jsx";
@@ -12,31 +17,53 @@ import { WaitlistPage } from "./crm/WaitlistPage.jsx";
 import { FeedbackPage } from "./crm/FeedbackPage.jsx";
 import { FeedbackDetail } from "./crm/FeedbackDetail.jsx";
 import { auth, firebaseReady } from "./firebase";
-import { affiliateAdminLogin, getAdminApiToken, setAdminApiToken } from "./affiliateApi.js";
+import { ADMIN_EMAIL, isAdminUser } from "./adminConfig.js";
 
-const adminEmail = "admin@flipur.trade";
 const localSourceKey = "flipur-admin-source";
 
 function loginMessage(error) {
-  if (error?.code === "auth/invalid-credential" || error?.code === "auth/wrong-password" || error?.code === "auth/user-not-found") {
-    return "Wrong username or password.";
+  if (
+    error?.code === "auth/invalid-credential" ||
+    error?.code === "auth/wrong-password" ||
+    error?.code === "auth/user-not-found"
+  ) {
+    return "Wrong email or password.";
+  }
+  if (error?.code === "auth/too-many-requests") {
+    return "Too many attempts. Try again later or reset your password.";
   }
   if (error?.code === "auth/unauthorized-domain") return "This site is not allowed to sign in yet.";
   return error?.message || "Could not sign in.";
 }
 
-function Login({ onSubmit }) {
-  const [username, setUsername] = useState("admin");
+function Login({ onSubmit, onResetPassword }) {
+  const [email, setEmail] = useState(ADMIN_EMAIL);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
     setError("");
+    setInfo("");
     setBusy(true);
     try {
-      await onSubmit(username, password);
+      await onSubmit(email, password);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resetPassword() {
+    setError("");
+    setInfo("");
+    setBusy(true);
+    try {
+      await onResetPassword(email);
+      setInfo("Password reset email sent. Check your inbox (and spam).");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -50,8 +77,14 @@ function Login({ onSubmit }) {
         <img src="/logo.png" alt="" width="42" height="42" />
         <h1>Flipur Trade admin</h1>
         <label>
-          Username
-          <input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" />
+          Email
+          <input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            autoComplete="username"
+            required
+          />
         </label>
         <label>
           Password
@@ -63,8 +96,12 @@ function Login({ onSubmit }) {
           />
         </label>
         {error ? <p className="err">{error}</p> : null}
+        {info ? <p className="note">{info}</p> : null}
         <button className="btn p" type="submit" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
+        </button>
+        <button className="btn s" type="button" disabled={busy} onClick={resetPassword}>
+          Forgot password?
         </button>
       </form>
     </main>
@@ -136,7 +173,16 @@ function LocalAdmin() {
   }
 
   if (!ready) return null;
-  if (!authed) return <Login onSubmit={signIn} />;
+  if (!authed) {
+    return (
+      <Login
+        onSubmit={signIn}
+        onResetPassword={async () => {
+          throw new Error("Password reset needs Firebase. Configure admin Firebase env first.");
+        }}
+      />
+    );
+  }
 
   return (
     <Routes>
@@ -188,32 +234,46 @@ function FirebaseAdmin() {
 
   useEffect(() => {
     return onAuthStateChanged(auth, async (user) => {
-      if (user?.email === adminEmail && getAdminApiToken()) {
+      if (isAdminUser(user)) {
         setAuthed(true);
       } else {
         if (user) await signOut(auth);
-        if (!getAdminApiToken()) setAdminApiToken("");
         setAuthed(false);
       }
       setReady(true);
     });
   }, []);
 
-  async function signIn(username, password) {
-    const email = username.trim().toLowerCase() === "admin" ? adminEmail : username.trim();
+  async function signIn(email, password) {
+    const address = String(email || "").trim().toLowerCase();
+    if (address !== ADMIN_EMAIL) {
+      throw new Error("This email is not authorized for admin.");
+    }
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      // API JWT uses ADMIN_PASSWORD on the VPS — same password the operator types here.
-      await affiliateAdminLogin("admin", password);
+      await signInWithEmailAndPassword(auth, address, password);
     } catch (err) {
       await signOut(auth).catch(() => {});
-      setAdminApiToken("");
+      throw new Error(loginMessage(err));
+    }
+  }
+
+  async function resetPassword(email) {
+    const address = String(email || "").trim().toLowerCase() || ADMIN_EMAIL;
+    if (address !== ADMIN_EMAIL) {
+      throw new Error("This email is not authorized for admin.");
+    }
+    try {
+      await sendPasswordResetEmail(auth, address);
+    } catch (err) {
+      if (err?.code === "auth/user-not-found") {
+        throw new Error("No admin account found for that email in Firebase Auth.");
+      }
       throw new Error(loginMessage(err));
     }
   }
 
   if (!ready) return null;
-  if (!authed) return <Login onSubmit={signIn} />;
+  if (!authed) return <Login onSubmit={signIn} onResetPassword={resetPassword} />;
 
   return (
     <CrmProvider enabled>
@@ -222,7 +282,6 @@ function FirebaseAdmin() {
           element={
             <AdminLayout
               onSignOut={async () => {
-                setAdminApiToken("");
                 await signOut(auth);
               }}
             />

@@ -1,4 +1,21 @@
-export const adminEmail = "admin@flipur.trade";
+/** Primary admin email (display / defaults). Override with ADMIN_EMAIL or ADMIN_EMAILS. */
+const DEFAULT_ADMIN_EMAIL = "pavankumardot16@gmail.com";
+
+export function adminEmailSet() {
+  const raw = String(process.env.ADMIN_EMAILS || process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL);
+  return new Set(
+    raw
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
+
+export function isAdminEmail(email) {
+  return adminEmailSet().has(String(email || "").trim().toLowerCase());
+}
+
+export const adminEmail = [...adminEmailSet()][0] || DEFAULT_ADMIN_EMAIL;
 export const defaultCommissionBps = 1500; // 15%
 export const affiliateClaim = "affiliate";
 
