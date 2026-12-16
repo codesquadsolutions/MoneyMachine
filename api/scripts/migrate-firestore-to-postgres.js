@@ -1,7 +1,8 @@
 /**
  * Copy Firestore → Postgres (safe to re-run). Does NOT delete Firestore data.
  *
- * Migrates: waitlist, crmLeads (+ activities), crmCampaigns, affiliateLeads
+ * Migrates: crmLeads (+ activities), crmCampaigns, affiliateLeads
+ * (Legacy Firestore waitlist docs are imported as CRM leads only.)
  *
  * Auth options (first that works):
  *  1) FIREBASE_SERVICE_ACCOUNT_JSON / GOOGLE_APPLICATION_CREDENTIALS (Admin SDK)
@@ -156,63 +157,24 @@ async function readAllCollections(listCollection, listActivities) {
   return { waitlist, crmLeads, crmCampaigns, affiliateLeads, activitiesByLead };
 }
 
-async function upsertWaitlistRow(data) {
+async function upsertLegacyWaitlistAsLead(data) {
   const email = String(data.email || "").trim().toLowerCase();
   if (!email) return { skipped: true };
-  const existing = await query(`SELECT id FROM waitlist WHERE LOWER(email) = $1 LIMIT 1`, [email]);
-  const id = existing.rows[0]?.id || data.id || newId();
+  const id = data.id || newId();
   const createdAt = asDate(data.createdAt) || new Date();
-  const status = data.status === "invited" ? "invited" : "waiting";
-
-  await query(
-    `INSERT INTO waitlist (
-      id, email, display_name, photo_url, phone, platform, status, source,
-      utm_source, utm_medium, utm_campaign, fbclid, firebase_uid, created_at, updated_at
-    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$14)
-    ON CONFLICT (id) DO UPDATE SET
-      email = EXCLUDED.email,
-      display_name = COALESCE(NULLIF(EXCLUDED.display_name, ''), waitlist.display_name),
-      photo_url = COALESCE(NULLIF(EXCLUDED.photo_url, ''), waitlist.photo_url),
-      phone = COALESCE(NULLIF(EXCLUDED.phone, ''), waitlist.phone),
-      platform = COALESCE(NULLIF(EXCLUDED.platform, ''), waitlist.platform),
-      status = EXCLUDED.status,
-      source = COALESCE(NULLIF(EXCLUDED.source, ''), waitlist.source),
-      utm_source = COALESCE(NULLIF(EXCLUDED.utm_source, ''), waitlist.utm_source),
-      utm_medium = COALESCE(NULLIF(EXCLUDED.utm_medium, ''), waitlist.utm_medium),
-      utm_campaign = COALESCE(NULLIF(EXCLUDED.utm_campaign, ''), waitlist.utm_campaign),
-      fbclid = COALESCE(NULLIF(EXCLUDED.fbclid, ''), waitlist.fbclid),
-      firebase_uid = COALESCE(NULLIF(EXCLUDED.firebase_uid, ''), waitlist.firebase_uid),
-      updated_at = NOW()`,
-    [
-      id,
-      email,
-      String(data.displayName || data.name || "").trim(),
-      String(data.photoURL || "").trim(),
-      String(data.phone || "").trim(),
-      String(data.platform || "").trim(),
-      status,
-      inferSource(data),
-      String(data.utmSource || "").trim(),
-      String(data.utmMedium || "").trim(),
-      String(data.utmCampaign || "").trim(),
-      String(data.fbclid || "").trim(),
-      String(data.firebaseUid || data.id || "").trim(),
-      createdAt,
-    ],
-  );
+  const stage = data.status === "invited" ? "invited" : "new";
 
   await query(
     `INSERT INTO crm_leads (
       id, name, email, phone, source, type, stage,
       utm_source, utm_medium, utm_campaign, fbclid,
-      waitlist_id, platform, first_touch_at, last_touch_at, stage_updated_at, created_at, updated_at
+      platform, first_touch_at, last_touch_at, stage_updated_at, created_at, updated_at
     ) VALUES (
-      $1,$2,$3,$4,$5,'customer',$6,$7,$8,$9,$10,$11,$12,$13,$13,$13,$13,$13
+      $1,$2,$3,$4,$5,'customer',$6,$7,$8,$9,$10,$11,$12,$12,$12,$12,$12
     )
     ON CONFLICT (id) DO UPDATE SET
       name = COALESCE(NULLIF(EXCLUDED.name, ''), crm_leads.name),
       email = EXCLUDED.email,
-      waitlist_id = EXCLUDED.waitlist_id,
       platform = COALESCE(NULLIF(EXCLUDED.platform, ''), crm_leads.platform),
       stage = CASE WHEN EXCLUDED.stage = 'invited' THEN 'invited' ELSE crm_leads.stage END,
       last_touch_at = GREATEST(crm_leads.last_touch_at, EXCLUDED.last_touch_at),
@@ -223,12 +185,11 @@ async function upsertWaitlistRow(data) {
       email,
       String(data.phone || "").trim(),
       inferSource(data),
-      status === "invited" ? "invited" : "new",
+      stage,
       String(data.utmSource || "").trim(),
       String(data.utmMedium || "").trim(),
       String(data.utmCampaign || "").trim(),
       String(data.fbclid || "").trim(),
-      id,
       String(data.platform || "").trim(),
       createdAt,
     ],
@@ -238,10 +199,10 @@ async function upsertWaitlistRow(data) {
 }
 
 async function importBundle(bundle) {
-  let waitlistOk = 0;
+  let legacyWaitlistAsLeads = 0;
   for (const row of bundle.waitlist || []) {
-    const result = await upsertWaitlistRow(row);
-    if (!result.skipped) waitlistOk += 1;
+    const result = await upsertLegacyWaitlistAsLead(row);
+    if (!result.skipped) legacyWaitlistAsLeads += 1;
   }
 
   let crmOk = 0;
@@ -255,10 +216,10 @@ async function importBundle(bundle) {
         id, name, email, phone, source, type, stage,
         utm_source, utm_medium, utm_campaign, fbclid,
         call_status, last_call_at, preferred_language,
-        waitlist_id, affiliate_lead_id, affiliate_id, chat_session_id,
+        affiliate_lead_id, affiliate_id, chat_session_id,
         platform, note, first_touch_at, last_touch_at, stage_updated_at, created_at, updated_at
       ) VALUES (
-        $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$21,$21
+        $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$20,$20
       )
       ON CONFLICT (id) DO UPDATE SET
         name = COALESCE(NULLIF(EXCLUDED.name, ''), crm_leads.name),
@@ -282,7 +243,6 @@ async function importBundle(bundle) {
         String(data.callStatus || "none"),
         asDate(data.lastCallAt),
         String(data.preferredLanguage || ""),
-        String(data.waitlistId || ""),
         String(data.affiliateLeadId || ""),
         String(data.affiliateId || ""),
         String(data.chatSessionId || ""),
@@ -361,7 +321,7 @@ async function importBundle(bundle) {
     affOk += 1;
   }
 
-  return { waitlistOk, crmOk, campaignsOk, affOk };
+  return { legacyWaitlistAsLeads, crmOk, campaignsOk, affOk };
 }
 
 async function main() {
@@ -383,7 +343,7 @@ async function main() {
     fs.writeFileSync(dumpDefault, JSON.stringify(bundle, null, 2));
     console.log(`[migrate] wrote safety dump ${dumpDefault}`);
     console.log("[migrate] counts:", {
-      waitlist: bundle.waitlist?.length || 0,
+      legacyWaitlist: bundle.waitlist?.length || 0,
       crmLeads: bundle.crmLeads?.length || 0,
       crmCampaigns: bundle.crmCampaigns?.length || 0,
       affiliateLeads: bundle.affiliateLeads?.length || 0,
@@ -402,7 +362,6 @@ async function main() {
 
   const counts = await query(`
     SELECT
-      (SELECT COUNT(*)::int FROM waitlist) AS waitlist,
       (SELECT COUNT(*)::int FROM crm_leads) AS crm_leads,
       (SELECT COUNT(*)::int FROM crm_campaigns) AS crm_campaigns,
       (SELECT COUNT(*)::int FROM affiliate_leads) AS affiliate_leads

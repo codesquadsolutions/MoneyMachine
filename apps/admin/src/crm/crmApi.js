@@ -40,7 +40,6 @@ export function normalizeLead(raw = {}) {
     callStatus: raw.callStatus || "none",
     lastCallAt: raw.lastCallAt || "",
     preferredLanguage: raw.preferredLanguage || "",
-    waitlistId: raw.waitlistId || "",
     affiliateLeadId: raw.affiliateLeadId || "",
     affiliateId: raw.affiliateId || "",
     chatSessionId: raw.chatSessionId || "",
@@ -121,26 +120,6 @@ export async function addLeadActivity(leadId, activity) {
 export async function loadLeadActivities(leadId) {
   const body = await crmRequest("leadActivities", { leadId });
   return body.activities || [];
-}
-
-export async function loadWaitlist() {
-  const body = await crmRequest("waitlistList");
-  return body.people || [];
-}
-
-export async function updateWaitlistPerson(id, platform) {
-  const body = await crmRequest("waitlistUpdate", { id, platform });
-  return body.people || [];
-}
-
-export async function inviteWaitlist(ids) {
-  const body = await crmRequest("waitlistInvite", { ids });
-  return body.people || [];
-}
-
-export async function removeWaitlistPerson(id) {
-  const body = await crmRequest("waitlistRemove", { id });
-  return body.people || [];
 }
 
 export async function loadFeedback() {
@@ -235,9 +214,6 @@ export function buildDecisionMetrics(leads = []) {
   };
 }
 
-export async function syncWaitlistIntoCrm() {
-  return syncCrm();
-}
 export async function syncAffiliateLeadsIntoCrm() {
   return syncCrm();
 }

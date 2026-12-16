@@ -1,6 +1,6 @@
 # Flipur API (Postgres on VPS)
 
-Express API for affiliates, checkout helpers, CRM, waitlist, and Dodo webhooks.  
+Express API for affiliates, checkout helpers, CRM, and Dodo webhooks.  
 **Production data store is Postgres.** Cloud Functions are not required.
 
 Full VPS runbook (pm2, Traefik, ports): [../docs/VPS_API.md](../docs/VPS_API.md)  
@@ -27,7 +27,7 @@ Health: http://localhost:8080/health
 
 ## Auth
 
-- **Public:** `POST /api/affiliate/interest`, waitlist join, pricing GET, checkout POST
+- **Public:** `POST /api/affiliate/interest`, pricing GET, checkout POST
 - **Affiliate:** email/password → JWT (`POST /api/affiliate/login`)
 - **Admin:** `POST /api/affiliate-admin` with `{ action: "login", username, password }` → JWT
 - **CRM ingest:** `POST /api/crm/ingest` with `x-crm-secret: $CRM_INGEST_SECRET`
@@ -60,8 +60,6 @@ cd "$(pm2 jlist | node -e "let d='';process.stdin.on('data',c=>d+=c);process.std
 curl http://127.0.0.1:8082/health
 curl https://api.flipur.trade/health
 
-# optional seed
-psql "$DATABASE_URL" -f scripts/seed-waitlist.sql
 ```
 
 Redeploy code from Windows:

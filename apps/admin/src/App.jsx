@@ -13,7 +13,6 @@ import { CrmDashboard } from "./crm/CrmDashboard.jsx";
 import { CrmLeads } from "./crm/CrmLeads.jsx";
 import { CrmFunnel } from "./crm/CrmFunnel.jsx";
 import { CrmCampaigns } from "./crm/CrmCampaigns.jsx";
-import { WaitlistPage } from "./crm/WaitlistPage.jsx";
 import { FeedbackPage } from "./crm/FeedbackPage.jsx";
 import { FeedbackDetail } from "./crm/FeedbackDetail.jsx";
 import { auth, firebaseReady } from "./firebase";
@@ -125,36 +124,17 @@ async function localRequest(path, options) {
   return readJson(response);
 }
 
-async function localCall(action, extra = {}) {
-  if (action === "list") return localRequest("/api/waitlist");
-  if (action === "remove") return localRequest(`/api/waitlist/${encodeURIComponent(extra.id)}`, { method: "DELETE" });
-  if (action === "update") {
-    return localRequest(`/api/waitlist/${encodeURIComponent(extra.id)}`, {
-      method: "PATCH",
-      body: JSON.stringify({ platform: extra.platform }),
-    });
-  }
-  if (action === "invite") {
-    return localRequest("/api/waitlist/invite", { method: "POST", body: JSON.stringify({ ids: extra.ids }) });
-  }
-  throw new Error("Unknown action.");
-}
-
 function LocalAdmin() {
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
-  const [people, setPeople] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       if (sessionStorage.getItem(localSourceKey) === "local") {
         try {
-          const body = await localCall("list");
-          if (!cancelled) {
-            setPeople(body.people || []);
-            setAuthed(true);
-          }
+          await localRequest("/api/health");
+          if (!cancelled) setAuthed(true);
         } catch {
           sessionStorage.removeItem(localSourceKey);
         }
@@ -168,9 +148,7 @@ function LocalAdmin() {
 
   async function signIn(username, password) {
     await localRequest("/api/login", { method: "POST", body: JSON.stringify({ username, password }) });
-    const body = await localCall("list");
     sessionStorage.setItem(localSourceKey, "local");
-    setPeople(body.people || []);
     setAuthed(true);
   }
 
@@ -195,19 +173,17 @@ function LocalAdmin() {
               await fetch("/api/logout", { method: "POST", credentials: "same-origin" }).catch(() => {});
               sessionStorage.removeItem(localSourceKey);
               setAuthed(false);
-              setPeople([]);
             }}
           />
         }
       >
-        <Route path="/" element={<LocalCrmHome people={people} />} />
-        <Route path="/waitlist" element={<WaitlistPage />} />
+        <Route path="/" element={<LocalCrmHome />} />
         <Route path="/feedback" element={<FeedbackPage />} />
         <Route path="/feedback/:id" element={<FeedbackDetail />} />
-        <Route path="/customers" element={<LocalCrmHome people={people} />} />
-        <Route path="/leads" element={<LocalCrmHome people={people} />} />
-        <Route path="/funnel" element={<LocalCrmHome people={people} />} />
-        <Route path="/campaigns" element={<LocalCrmHome people={people} />} />
+        <Route path="/customers" element={<LocalCrmHome />} />
+        <Route path="/leads" element={<LocalCrmHome />} />
+        <Route path="/funnel" element={<LocalCrmHome />} />
+        <Route path="/campaigns" element={<LocalCrmHome />} />
         <Route path="/affiliate-master" element={<AffiliateMaster embedded />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
@@ -215,15 +191,15 @@ function LocalAdmin() {
   );
 }
 
-function LocalCrmHome({ people }) {
+function LocalCrmHome() {
   return (
     <div className="crm-page">
       <div className="page-head">
         <div>
           <h1>Local admin</h1>
           <p className="note">
-            Firebase is not configured here. Waitlist has {people.length} local rows. Use full CRM with Firebase admin
-            login for automatic leads, funnel, and campaigns.
+            Firebase is not configured here. Use full CRM with Firebase admin login for leads, customers, funnel, and
+            campaigns.
           </p>
         </div>
       </div>
@@ -295,7 +271,6 @@ function FirebaseAdmin() {
           <Route path="/leads" element={<CrmLeads mode="leads" />} />
           <Route path="/funnel" element={<CrmFunnel />} />
           <Route path="/campaigns" element={<CrmCampaigns />} />
-          <Route path="/waitlist" element={<WaitlistPage />} />
           <Route path="/feedback" element={<FeedbackPage />} />
           <Route path="/feedback/:id" element={<FeedbackDetail />} />
           <Route path="/affiliate-master" element={<AffiliateMaster embedded />} />

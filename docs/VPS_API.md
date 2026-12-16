@@ -151,8 +151,6 @@ Tables are created automatically on process start (`migrate()`). Optional one-sh
 
 ```bash
 npm run migrate
-# optional seed:
-psql "$DATABASE_URL" -f scripts/seed-waitlist.sql
 ```
 
 Firestore → Postgres (one-time, from a machine with credentials):

@@ -160,27 +160,7 @@ export async function migrate() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
-    CREATE TABLE IF NOT EXISTS waitlist (
-      id TEXT PRIMARY KEY,
-      email TEXT NOT NULL,
-      display_name TEXT NOT NULL DEFAULT '',
-      photo_url TEXT NOT NULL DEFAULT '',
-      phone TEXT NOT NULL DEFAULT '',
-      platform TEXT NOT NULL DEFAULT '',
-      status TEXT NOT NULL DEFAULT 'waiting',
-      source TEXT NOT NULL DEFAULT 'website',
-      utm_source TEXT NOT NULL DEFAULT '',
-      utm_medium TEXT NOT NULL DEFAULT '',
-      utm_campaign TEXT NOT NULL DEFAULT '',
-      fbclid TEXT NOT NULL DEFAULT '',
-      firebase_uid TEXT NOT NULL DEFAULT '',
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-
-    CREATE UNIQUE INDEX IF NOT EXISTS waitlist_email_uidx ON waitlist (LOWER(email));
-    CREATE INDEX IF NOT EXISTS waitlist_status_idx ON waitlist (status);
-    CREATE INDEX IF NOT EXISTS waitlist_created_idx ON waitlist (created_at DESC);
+    DROP TABLE IF EXISTS waitlist CASCADE;
 
     CREATE TABLE IF NOT EXISTS crm_leads (
       id TEXT PRIMARY KEY,
@@ -197,7 +177,6 @@ export async function migrate() {
       call_status TEXT NOT NULL DEFAULT 'none',
       last_call_at TIMESTAMPTZ,
       preferred_language TEXT NOT NULL DEFAULT '',
-      waitlist_id TEXT NOT NULL DEFAULT '',
       affiliate_lead_id TEXT NOT NULL DEFAULT '',
       affiliate_id TEXT NOT NULL DEFAULT '',
       chat_session_id TEXT NOT NULL DEFAULT '',
@@ -211,6 +190,7 @@ export async function migrate() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
+    ALTER TABLE crm_leads DROP COLUMN IF EXISTS waitlist_id;
     ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS amount_paid_cents INTEGER NOT NULL DEFAULT 0;
     ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS currency TEXT NOT NULL DEFAULT 'USD';
     ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS subscription_status TEXT NOT NULL DEFAULT '';

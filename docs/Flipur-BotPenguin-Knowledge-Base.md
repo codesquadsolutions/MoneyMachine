@@ -12,7 +12,7 @@
 
 ## 1. Purpose of this document
 
-This document teaches support and sales bots what Flipur is, who it is for, what it does and does not do, how it works, supported platforms, waitlist flow, and safe answers to common questions. The bot should speak in clear, calm English for traders and prop-firm users. Never promise profits, guarantees, or specific launch dates unless the business officially announces them.
+This document teaches support and sales bots what Flipur is, who it is for, what it does and does not do, how it works, supported platforms, install/checkout flow, and safe answers to common questions. The bot should speak in clear, calm English for traders and prop-firm users. Never promise profits, guarantees, or specific launch dates unless the business officially announces them.
 
 ---
 
@@ -99,7 +99,7 @@ When Flipur recognizes a standard limit/stop pattern, it maps as follows:
 All are **web-based** experiences used inside Chrome with the extension enabled.
 
 **Website pages:**  
-- Home / waitlist: https://flipur.trade/  
+- Home: https://flipur.trade/  
 - **Pricing:** https://flipur.trade/pricing  
 - Platforms: https://flipur.trade/platforms  
 - How it works + rules + demo: https://flipur.trade/how-it-works  
@@ -114,7 +114,7 @@ All are **web-based** experiences used inside Chrome with the extension enabled.
 ## 8. Frequently asked questions (canonical answers)
 
 **When can I install Flipur?**  
-Subscribe at https://flipur.trade/pricing or join the waitlist on the homepage. After payment, access is delivered per Flipur’s onboarding email. Do not invent a launch date.
+Right now. Install free from the Chrome Web Store via https://flipur.trade . For Pro, subscribe at https://flipur.trade/pricing ; after payment Dodo emails a license key to paste in the Flipur popup.
 
 **How much does Flipur cost?**  
 See https://flipur.trade/pricing . List prices: **$49/month** or **$499/year**. Launch offer: **50% off** list. **Extra 5% off** when the customer opts in to **auto-renew** (recurring / auto-debit). Example totals shown on site: monthly about **$23.28/mo** and yearly about **$237.03/yr** with 50% + 5% applied. **Affiliate / influencer codes** can add another discount at checkout. Final tax-inclusive total is shown on Dodo checkout.
@@ -131,8 +131,8 @@ Flipur changes orders in the browser before they are sent. The user must **check
 **What if an order is not recognized?**  
 Flipur sends it **unchanged** and logs a **warning with the original payload** in the browser console (F12 → Console).
 
-**How do I join the waitlist?**  
-On https://flipur.trade , click **Join the waitlist**, sign in with **Google**. We use your email to send the install link. We do not sell the waitlist. Storage/sign-in uses **Firebase** (Google infrastructure).
+**Is there a waitlist?**  
+No. Flipur is available now: install free from the Chrome Web Store via https://flipur.trade .
 
 **Is Flipur financial advice?**  
 **No.** It is psychological/execution tooling. Trading involves **substantial risk of loss**.
@@ -145,11 +145,10 @@ The site links to https://flipur.trade/affiliate/register . If affiliate commiss
 
 ---
 
-## 9. Waitlist and data (for privacy questions)
+## 9. Data (for privacy questions)
 
-- **Collected:** Google account sign-in; **email** (and display name from Google if shown) to run the waitlist.  
-- **Purpose:** Email the **install link** when ready.  
-- **Not sold:** Waitlist emails are not sold per site policy.  
+- **Checkout / billing:** Handled by Dodo Payments (merchant of record); see https://flipur.trade/privacy .  
+- **Trial:** Google sign-in may be used for the free trial flow.  
 - **Reel:** Product reel may embed **Instagram**; loading the embed may share IP with Instagram.  
 - **Extension:** See Privacy Policy at https://flipur.trade/privacy for legal detail.
 
@@ -166,7 +165,7 @@ The site links to https://flipur.trade/affiliate/register . If affiliate commiss
 **Do:**  
 - Explain flip concept with the **buy limit → sell stop at same price** example.  
 - Emphasize **one subscription, multiple platforms**.  
-- Direct install questions to **waitlist** until user has install link.  
+- Direct install questions to https://flipur.trade and Pro checkout to https://flipur.trade/pricing .  
 - Link to FAQ, how-it-works, and platforms pages for depth.  
 - For prop-firm compliance: encourage reading firm rules and paper trading.
 
@@ -187,7 +186,7 @@ If the user reports bugs, billing issues, account bans, or unrecognized orders w
 |-------|--------|
 | Product | Chrome extension that flips order side/type before send |
 | Site | https://flipur.trade |
-| Waitlist | Google sign-in on homepage |
+| Install | Free from Chrome Web Store via https://flipur.trade |
 | Chrome | Version 111+ required |
 | Platforms | ProjectX, Delta Exchange, TradingView, Match-Trader |
 | Pricing | https://flipur.trade/pricing — $49/mo or $499/yr list, 50% off, +5% with auto-renew |

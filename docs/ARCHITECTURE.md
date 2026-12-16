@@ -41,7 +41,7 @@ VPS (Hostinger srv1178699)
 | Hosting | Firebase Hosting | `.firebaserc` → **`money-machine-247`** |
 | Auth (admin UI shell) | Firebase Email/Password `admin@flipur.trade` when Firebase config present | Affiliates use API JWT, not Firebase Auth |
 | Auth (API) | Admin + affiliate JWT (`ADMIN_PASSWORD` / bcrypt) | See `api/src/authTokens.js` |
-| Data | **Postgres on VPS** | Waitlist, CRM, affiliates, webhook dedup |
+| Data | **Postgres on VPS** | CRM, affiliates, payments, webhook dedup |
 | Payments | Dodo Checkout Sessions + signed webhooks | Secrets in `api/.env` on VPS |
 | Support | `apps/chatbot-engine` (Gemini) as Docker service `flipur-chat` on the VPS | KB from `docs/`, `npm run sync:chatbot-kb` |
 | Trial | Cloud Function `startTrial` + Firestore `trials` | Only Cloud Function in use; `npm run deploy:trial` |
@@ -71,7 +71,6 @@ Web (`apps/web/src/lib/callables.js`) and admin (`apps/admin/src/affiliateApi.js
 | Affiliate admin | `POST /api/affiliate-admin` |
 | CRM admin | `POST /api/crm` |
 | CRM ingest (chat/Meta) | `POST /api/crm/ingest` (`x-crm-secret`) |
-| Waitlist | `POST /api/waitlist/join`, `…/status` |
 | Dodo webhook | `POST /api/webhooks/dodo` (raw body) |
 
 ## Related docs

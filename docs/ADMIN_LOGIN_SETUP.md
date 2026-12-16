@@ -3,7 +3,7 @@
 Admin hosting: **https://money-machine-247-admin.web.app** (optional custom domain `admin.flipur.trade`).  
 Firebase project: **`money-machine-247`**.
 
-CRM data (waitlist, leads, affiliates) is served by the **VPS Postgres API** (`VITE_API_BASE`), not Cloud Functions.
+CRM data (leads, customers, affiliates) is served by the **VPS Postgres API** (`VITE_API_BASE`), not Cloud Functions.
 
 There are two login layers:
 
@@ -74,8 +74,7 @@ npm run dev:admin
 | Route | Purpose |
 |-------|---------|
 | `/` | Decision / CRM dashboard |
-| `/leads`, `/funnel`, `/campaigns` | CRM |
-| `/waitlist` | Waitlist |
+| `/customers`, `/leads`, `/funnel`, `/campaigns` | CRM |
 | `/affiliate-master` | Affiliates, onboard, payouts |
 
 ---

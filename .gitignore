@@ -65,8 +65,6 @@ node_modules/
 # Vite build
 dist/
 
-# Admin waitlist store. The example file is committed.
-data/waitlist.json
 
 # dotenv environment variables file
 .env

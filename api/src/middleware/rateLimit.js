@@ -28,7 +28,7 @@ export const authLimiter = rateLimit({
   message: { error: "Too many sign-in attempts. Please try again in a few minutes." },
 });
 
-/** Public forms: interest, waitlist, feedback. */
+/** Public forms: interest, feedback. */
 export const formLimiter = rateLimit({
   ...common,
   windowMs: 10 * 60 * 1000,

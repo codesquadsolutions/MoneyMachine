@@ -6,7 +6,7 @@ import * as Sentry from "@sentry/node";
 import { migrate } from "./db.js";
 import { handleAffiliateAdmin } from "./lib/affiliateAdminService.js";
 import { handleCrmIngest } from "./lib/crmIngest.js";
-import { handleCrmAdmin, handleWaitlistJoin } from "./lib/crmService.js";
+import { handleCrmAdmin } from "./lib/crmService.js";
 import { handleFeedbackSubmit } from "./lib/feedbackService.js";
 import { handleStartTrial } from "./lib/trialService.js";
 import affiliateRoutes from "./routes/affiliate.js";
@@ -86,8 +86,6 @@ app.use("/api/affiliate", affiliateRoutes);
 app.post("/api/affiliate-admin", loginActionLimiter, handleAffiliateAdmin);
 app.post("/api/crm", loginActionLimiter, handleCrmAdmin);
 app.post("/api/crm/ingest", ingestLimiter, handleCrmIngest);
-app.post("/api/waitlist/join", formLimiter, handleWaitlistJoin);
-// Public waitlist status oracle removed (email enumeration). Use authenticated CRM admin instead.
 app.post("/api/feedback", formLimiter, handleFeedbackSubmit);
 app.post("/api/trial/start", formLimiter, handleStartTrial);
 
