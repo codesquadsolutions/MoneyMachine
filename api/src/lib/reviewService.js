@@ -194,7 +194,7 @@ export async function handleReviewSubmit(req, res) {
     if (!check.eligible) {
       throw httpError(
         403,
-        "Reviews are for Flipur trial or Pro users. Start a free trial or subscribe first.",
+        "You can drop reviews only after downloading Flipur and starting a trial or Pro with this Google account.",
         "permission-denied",
       );
     }

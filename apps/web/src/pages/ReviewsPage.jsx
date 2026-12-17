@@ -4,6 +4,7 @@ import { signInWithPopup, signOut } from "firebase/auth";
 import { SEO, useSeo } from "../seo";
 import { auth, firebaseReady, googleProvider } from "../firebase";
 import { checkReviewEligibility, fetchApprovedReviews, submitReview } from "../lib/reviewsApi";
+import { chromeWebStoreUrl } from "../content/download";
 import { FreeTrialCta } from "../components/FreeTrialCta";
 
 function friendly(err) {
@@ -14,9 +15,6 @@ function friendly(err) {
   }
   if (code === "auth/popup-blocked") {
     return "Your browser blocked the Google sign-in window. Allow pop-ups for flipur.trade and try again.";
-  }
-  if (code === "permission-denied") {
-    return msg || "Reviews are for Flipur trial or Pro users. Start a free trial or subscribe first.";
   }
   if (code === "resource-exhausted") {
     return msg || "This Google account has reached the maximum of 15 reviews.";
@@ -71,7 +69,9 @@ export function ReviewsPage() {
   const [rating, setRating] = useState(0);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  /** null | "success" | "need_download" */
+  const [outcome, setOutcome] = useState(null);
+  const storeUrl = chromeWebStoreUrl();
 
   useEffect(() => {
     let cancelled = false;
@@ -92,10 +92,17 @@ export function ReviewsPage() {
     };
   }, []);
 
+  function resetFormFields() {
+    setQuote("");
+    setRating(0);
+    setDisplayName("");
+    setRole("");
+  }
+
   async function onSubmit(event) {
     event.preventDefault();
     setFormError("");
-    setSubmitted(false);
+    setOutcome(null);
     if (!rating || rating < 1 || rating > 5) {
       setFormError("Pick a star rating from 1 to 5.");
       return;
@@ -109,19 +116,18 @@ export function ReviewsPage() {
       await signInWithPopup(auth, googleProvider);
       const eligibility = await checkReviewEligibility();
       if (!eligibility.eligible) {
-        setFormError(
-          "Reviews are for Flipur trial or Pro users. Start a free trial or subscribe, then come back.",
-        );
+        setOutcome("need_download");
         return;
       }
       await submitReview({ displayName, role, quote, rating });
-      setSubmitted(true);
-      setQuote("");
-      setRating(0);
-      setDisplayName("");
-      setRole("");
+      setOutcome("success");
+      resetFormFields();
     } catch (err) {
-      setFormError(friendly(err));
+      if (err?.code === "permission-denied") {
+        setOutcome("need_download");
+      } else {
+        setFormError(friendly(err));
+      }
     } finally {
       if (auth) await signOut(auth).catch(() => {});
       setBusy(false);
@@ -183,14 +189,35 @@ export function ReviewsPage() {
               Trial and Pro users can leave up to 15 star ratings and short reviews per Google account. Nothing appears
               publicly until Flipur approves it.
             </p>
-            {submitted ? (
+            {outcome === "success" ? (
               <div className="reviews-submitted">
-                <p className="note">
-                  Thanks — your review is in the queue. We will publish it only if it is clear, honest, and permissioned.
+                <p className="note reviews-thanks">Thank you for your valuable reviews.</p>
+                <p className="lead sm">
+                  Want Flipur on another trading platform? Tell us which one — we use every request to decide where to
+                  build next.
                 </p>
-                <button className="btn s" type="button" onClick={() => setSubmitted(false)}>
-                  Submit another review
-                </button>
+                <div className="reviews-outcome-actions">
+                  <Link className="btn p" to="/feedback">
+                    Request platform
+                  </Link>
+                  <button className="btn s" type="button" onClick={() => setOutcome(null)}>
+                    Submit another review
+                  </button>
+                </div>
+              </div>
+            ) : outcome === "need_download" ? (
+              <div className="reviews-submitted reviews-need-download">
+                <p className="note">
+                  You can drop reviews only after downloading Flipur. You can download Flipur here:
+                </p>
+                <div className="reviews-outcome-actions">
+                  <a className="btn p" href={storeUrl} target="_blank" rel="noopener noreferrer">
+                    Download Flipur on the Chrome Web Store
+                  </a>
+                  <button className="btn s" type="button" onClick={() => setOutcome(null)}>
+                    Back to form
+                  </button>
+                </div>
               </div>
             ) : (
               <form className="reviews-form" onSubmit={onSubmit}>
@@ -238,8 +265,11 @@ export function ReviewsPage() {
                   {busy ? "Submitting…" : "Continue with Google & submit"}
                 </button>
                 <p className="muted sm">
-                  Not on trial or Pro yet? <Link to="/trial">Start free trial</Link> or{" "}
-                  <Link to="/pricing">see pricing</Link>.
+                  Reviews are for Flipur trial or Pro users.{" "}
+                  <a href={storeUrl} target="_blank" rel="noopener noreferrer">
+                    Download Flipur
+                  </a>{" "}
+                  then <Link to="/trial">start a free trial</Link> or <Link to="/pricing">subscribe</Link>.
                 </p>
               </form>
             )}
