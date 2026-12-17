@@ -288,11 +288,13 @@ export async function migrate() {
       rating SMALLINT NOT NULL DEFAULT 0,
       status TEXT NOT NULL DEFAULT 'pending',
       admin_note TEXT NOT NULL DEFAULT '',
+      team_reply TEXT NOT NULL DEFAULT '',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       reviewed_at TIMESTAMPTZ
     );
     ALTER TABLE product_reviews ADD COLUMN IF NOT EXISTS rating SMALLINT NOT NULL DEFAULT 0;
+    ALTER TABLE product_reviews ADD COLUMN IF NOT EXISTS team_reply TEXT NOT NULL DEFAULT '';
 
     CREATE INDEX IF NOT EXISTS product_reviews_status_idx ON product_reviews (status);
     CREATE INDEX IF NOT EXISTS product_reviews_created_idx ON product_reviews (created_at DESC);

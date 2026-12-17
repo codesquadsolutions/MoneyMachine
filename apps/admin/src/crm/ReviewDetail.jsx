@@ -18,6 +18,7 @@ export function ReviewDetail() {
   const [item, setItem] = useState(null);
   const [status, setStatus] = useState("pending");
   const [adminNote, setAdminNote] = useState("");
+  const [teamReply, setTeamReply] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -33,6 +34,7 @@ export function ReviewDetail() {
         setItem(row);
         setStatus(row.status);
         setAdminNote(row.adminNote || "");
+        setTeamReply(row.teamReply || "");
       })
       .catch((err) => {
         if (!cancelled) setError(err.message || "Could not load review.");
@@ -50,7 +52,7 @@ export function ReviewDetail() {
     setSaved(false);
     setBusy(true);
     try {
-      const row = await updateReviewItem(id, { status, adminNote });
+      const row = await updateReviewItem(id, { status, adminNote, teamReply });
       setItem(row);
       setSaved(true);
     } catch (err) {
@@ -64,7 +66,7 @@ export function ReviewDetail() {
     setError("");
     setBusy(true);
     try {
-      const row = await updateReviewItem(id, { status: nextStatus, adminNote });
+      const row = await updateReviewItem(id, { status: nextStatus, adminNote, teamReply });
       setItem(row);
       setStatus(row.status);
       setSaved(true);
@@ -87,7 +89,11 @@ export function ReviewDetail() {
     }
   }
 
-  const dirty = item && (status !== item.status || adminNote !== (item.adminNote || ""));
+  const dirty =
+    item &&
+    (status !== item.status ||
+      adminNote !== (item.adminNote || "") ||
+      teamReply !== (item.teamReply || ""));
 
   return (
     <div className="crm-page">
@@ -147,6 +153,17 @@ export function ReviewDetail() {
                   </option>
                 ))}
               </select>
+            </label>
+            <label className="fb-field">
+              <span>Public reply (Flipur team)</span>
+              <textarea
+                rows={4}
+                value={teamReply}
+                disabled={busy}
+                maxLength={1200}
+                placeholder="Shown on flipur.trade/reviews under this quote. Works for pending and already-approved reviews."
+                onChange={(event) => setTeamReply(event.target.value)}
+              />
             </label>
             <label className="fb-field">
               <span>Internal note</span>

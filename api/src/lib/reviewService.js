@@ -34,6 +34,7 @@ function parseRating(value) {
 function toReview(row, { publicView = false } = {}) {
   if (!row) return null;
   const rating = Number(row.rating) || 0;
+  const teamReply = String(row.team_reply || "").trim();
   if (publicView) {
     return {
       id: row.id,
@@ -41,6 +42,7 @@ function toReview(row, { publicView = false } = {}) {
       name: row.display_name,
       role: row.role || "",
       rating: rating >= 1 && rating <= 5 ? rating : 0,
+      teamReply,
     };
   }
   return {
@@ -53,6 +55,7 @@ function toReview(row, { publicView = false } = {}) {
     rating: rating >= 1 && rating <= 5 ? rating : 0,
     status: row.status,
     adminNote: row.admin_note || "",
+    teamReply,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     reviewedAt: row.reviewed_at,
@@ -101,7 +104,7 @@ export async function checkReviewEligibility(emailRaw) {
 
 export async function listApprovedReviews() {
   const { rows } = await query(
-    `SELECT id, display_name, role, quote, rating
+    `SELECT id, display_name, role, quote, rating, team_reply
      FROM product_reviews
      WHERE status = 'approved'
      ORDER BY reviewed_at DESC NULLS LAST, created_at DESC
@@ -137,15 +140,17 @@ export async function updateReview(id, fields = {}) {
   if (!existing) return null;
   const status = REVIEW_STATUSES.includes(fields.status) ? fields.status : existing.status;
   const adminNote = fields.adminNote === undefined ? existing.adminNote : clip(fields.adminNote, 4000);
+  const teamReply = fields.teamReply === undefined ? existing.teamReply : clip(fields.teamReply, 1200);
   const statusChanged = status !== existing.status;
   await query(
     `UPDATE product_reviews
      SET status = $2,
          admin_note = $3,
+         team_reply = $4,
          updated_at = NOW(),
-         reviewed_at = CASE WHEN $4::boolean THEN NOW() ELSE reviewed_at END
+         reviewed_at = CASE WHEN $5::boolean THEN NOW() ELSE reviewed_at END
      WHERE id = $1`,
-    [id, status, adminNote, statusChanged],
+    [id, status, adminNote, teamReply, statusChanged],
   );
   return getReview(id);
 }

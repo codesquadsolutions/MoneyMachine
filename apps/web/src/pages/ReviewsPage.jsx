@@ -170,6 +170,12 @@ export function ReviewsPage() {
                     <cite>{t.name}</cite>
                     {t.role ? <span className="muted sm">{t.role}</span> : null}
                   </footer>
+                  {t.teamReply ? (
+                    <div className="trust-reply">
+                      <span className="trust-reply-label">Flipur team</span>
+                      <p>{t.teamReply}</p>
+                    </div>
+                  ) : null}
                 </blockquote>
               ))}
             </div>

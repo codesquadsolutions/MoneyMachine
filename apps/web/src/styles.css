@@ -1482,6 +1482,26 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
 .reviews-rating { display: grid; gap: 10px; }
 .reviews-rating > span { font-size: 13px; color: var(--star-gold, #fffa79); font-weight: 700; letter-spacing: 0.02em; }
 .trust-quote .star-row { margin-bottom: 10px; }
+.trust-reply {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--t) 12%, transparent);
+}
+.trust-reply-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--g);
+  margin-bottom: 6px;
+}
+.trust-reply p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--m);
+}
 .reviews-submitted { display: grid; gap: 14px; margin-top: 16px; justify-items: start; max-width: 36rem; }
 .reviews-thanks { font-size: 1.05rem; font-weight: 700; color: var(--t); }
 .reviews-outcome-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

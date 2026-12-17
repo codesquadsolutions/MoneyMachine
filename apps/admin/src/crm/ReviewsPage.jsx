@@ -93,6 +93,7 @@ export function ReviewsPage() {
               <th>Name</th>
               <th>Email</th>
               <th>Quote</th>
+              <th>Reply</th>
               <th>Submitted</th>
               <th />
             </tr>
@@ -100,7 +101,7 @@ export function ReviewsPage() {
           <tbody>
             {!filtered.length ? (
               <tr>
-                <td colSpan={7}>{loading ? "Loading…" : "No reviews yet."}</td>
+                <td colSpan={8}>{loading ? "Loading…" : "No reviews yet."}</td>
               </tr>
             ) : (
               filtered.map((item) => (
@@ -112,6 +113,7 @@ export function ReviewsPage() {
                   <td>{item.displayName}</td>
                   <td>{item.email}</td>
                   <td>{preview(item.quote)}</td>
+                  <td>{item.teamReply ? "Yes" : "—"}</td>
                   <td>{formatDate(item.createdAt)}</td>
                   <td>
                     <Link className="btn s sm" to={`/reviews/${encodeURIComponent(item.id)}`}>
