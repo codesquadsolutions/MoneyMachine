@@ -5,9 +5,21 @@ import { normalizeEmail } from "./trialService.js";
 import { httpError } from "./httpError.js";
 
 export const REVIEW_STATUSES = ["pending", "approved", "rejected"];
+/** Max pending + approved reviews one Google email may have. Rejected do not count. */
+export const MAX_REVIEWS_PER_EMAIL = 15;
 
 function clip(value, max) {
   return String(value ?? "").trim().slice(0, max);
+}
+
+async function countActiveReviews(normalizedEmail) {
+  const { rows } = await query(
+    `SELECT COUNT(*)::int AS count
+     FROM product_reviews
+     WHERE normalized_email = $1 AND status IN ('pending', 'approved')`,
+    [normalizedEmail],
+  );
+  return rows[0]?.count || 0;
 }
 
 /** @returns {number} 1–5, or throws */
@@ -68,19 +80,23 @@ export async function checkReviewEligibility(emailRaw) {
   const email = String(emailRaw || "").trim().toLowerCase();
   const normalized = normalizeEmail(email);
   if (!normalized || !normalized.includes("@")) {
-    return { eligible: false, path: "" };
+    return { eligible: false, path: "", reviewCount: 0, reviewLimit: MAX_REVIEWS_PER_EMAIL, remaining: 0 };
   }
 
+  const reviewCount = await countActiveReviews(normalized);
+  const remaining = Math.max(0, MAX_REVIEWS_PER_EMAIL - reviewCount);
+  const base = { reviewCount, reviewLimit: MAX_REVIEWS_PER_EMAIL, remaining };
+
   const trial = await query(`SELECT 1 FROM trials WHERE normalized_email = $1 LIMIT 1`, [normalized]);
-  if (trial.rows[0]) return { eligible: true, path: "trial" };
+  if (trial.rows[0]) return { eligible: true, path: "trial", ...base };
 
   try {
     const ent = await resolveEntitlementForEmail(email);
-    if (ent.pro) return { eligible: true, path: "pro" };
+    if (ent.pro) return { eligible: true, path: "pro", ...base };
   } catch {
     /* invalid email already handled */
   }
-  return { eligible: false, path: "" };
+  return { eligible: false, path: "", ...base };
 }
 
 export async function listApprovedReviews() {
@@ -156,6 +172,9 @@ export async function handleReviewEligibility(req, res) {
       eligible: check.eligible,
       path: check.path,
       email: user.email,
+      reviewCount: check.reviewCount ?? 0,
+      reviewLimit: check.reviewLimit ?? MAX_REVIEWS_PER_EMAIL,
+      remaining: check.remaining ?? 0,
     });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message || "Could not check eligibility.", code: err.code });
@@ -193,22 +212,13 @@ export async function handleReviewSubmit(req, res) {
     }
 
     const normalized = normalizeEmail(user.email);
-    const pending = await query(
-      `SELECT id FROM product_reviews
-       WHERE normalized_email = $1 AND status = 'pending'
-       ORDER BY created_at DESC LIMIT 1`,
-      [normalized],
-    );
-
-    if (pending.rows[0]) {
-      await query(
-        `UPDATE product_reviews
-         SET display_name = $2, role = $3, quote = $4, rating = $5, uid = $6, updated_at = NOW()
-         WHERE id = $1`,
-        [pending.rows[0].id, displayName, role, quote, rating, user.uid || ""],
+    const reviewCount = await countActiveReviews(normalized);
+    if (reviewCount >= MAX_REVIEWS_PER_EMAIL) {
+      throw httpError(
+        403,
+        `This Google account already has ${MAX_REVIEWS_PER_EMAIL} reviews. That is the maximum per email.`,
+        "resource-exhausted",
       );
-      res.json({ ok: true, id: pending.rows[0].id, updated: true });
-      return;
     }
 
     const id = newId();
@@ -218,7 +228,12 @@ export async function handleReviewSubmit(req, res) {
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'pending')`,
       [id, user.uid || "", user.email, normalized, displayName, role, quote, rating],
     );
-    res.json({ ok: true, id, updated: false });
+    res.json({
+      ok: true,
+      id,
+      updated: false,
+      remaining: Math.max(0, MAX_REVIEWS_PER_EMAIL - reviewCount - 1),
+    });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message || "Could not submit review.", code: err.code });
   }

@@ -18,6 +18,9 @@ function friendly(err) {
   if (code === "permission-denied") {
     return msg || "Reviews are for Flipur trial or Pro users. Start a free trial or subscribe first.";
   }
+  if (code === "resource-exhausted") {
+    return msg || "This Google account has reached the maximum of 15 reviews.";
+  }
   return msg || "Something went wrong. Please try again.";
 }
 
@@ -115,6 +118,8 @@ export function ReviewsPage() {
       setSubmitted(true);
       setQuote("");
       setRating(0);
+      setDisplayName("");
+      setRole("");
     } catch (err) {
       setFormError(friendly(err));
     } finally {
@@ -175,13 +180,18 @@ export function ReviewsPage() {
           <section className="card reviews-submit">
             <h2>Share your experience</h2>
             <p className="lead sm">
-              Trial and Pro users can leave a star rating and a short review. Nothing appears publicly until Flipur
-              approves it.
+              Trial and Pro users can leave up to 15 star ratings and short reviews per Google account. Nothing appears
+              publicly until Flipur approves it.
             </p>
             {submitted ? (
-              <p className="note">
-                Thanks — your review is in the queue. We will publish it only if it is clear, honest, and permissioned.
-              </p>
+              <div className="reviews-submitted">
+                <p className="note">
+                  Thanks — your review is in the queue. We will publish it only if it is clear, honest, and permissioned.
+                </p>
+                <button className="btn s" type="button" onClick={() => setSubmitted(false)}>
+                  Submit another review
+                </button>
+              </div>
             ) : (
               <form className="reviews-form" onSubmit={onSubmit}>
                 <div className="reviews-rating">
