@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T11:48:27.676Z",
+  "updatedAt": "2026-12-16T22:23:00.608Z",
   "source": "apps/web/src/content",
   "faqs": [
     {
@@ -53,7 +53,7 @@
     },
     {
       "question": "Is Flipur really free to try?",
-      "answer": "Yes. After you install the extension, continue with Google on flipur.trade/trial to get a 24-hour free trial code, paste it into the Flipur popup, and you are set. No card is needed. Each Google account gets one trial, so reinstalling does not restart it. After the trial, Flipur switches off until you activate a Pro license key."
+      "answer": "Yes. After you install the extension, continue with Google on flipur.trade/trial to get a 24-hour free trial code, paste it into the Flipur popup, and you are set. No card is needed. Each Google account gets one trial, so reinstalling does not restart it. After the trial, Flipur switches off until you Activate Pro with Google (same email as checkout)."
     },
     {
       "question": "Does Flipur guarantee any profits?",

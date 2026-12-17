@@ -110,6 +110,7 @@ export function ReviewDetail() {
             <Field label="Display name">{item.displayName}</Field>
             <Field label="Role">{item.role || "—"}</Field>
             <Field label="Email">{item.email}</Field>
+            <Field label="Rating">{item.rating >= 1 ? `${item.rating} / 5` : "—"}</Field>
             <Field label="Quote">
               <p className="fb-message">{item.quote}</p>
             </Field>

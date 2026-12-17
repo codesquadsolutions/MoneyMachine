@@ -77,7 +77,7 @@ export const SEO = {
     path: "/reviews",
     title: "Reviews & Credibility | Flipur",
     description:
-      "Permissioned customer quotes about Flipur only. No invented ratings. Software tool, not financial advice, and no guaranteed trading results.",
+      "Permissioned customer star ratings and quotes about Flipur. Software tool, not financial advice, and no guaranteed trading results.",
   },
   feedback: {
     path: "/feedback",

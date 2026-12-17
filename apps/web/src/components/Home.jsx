@@ -159,7 +159,7 @@ export function Home() {
             </Link>
             <Link className="card home-link-card" to="/reviews">
               <h3>Reviews</h3>
-              <p>Permissioned customer quotes only, never invented ratings.</p>
+              <p>Star ratings and quotes from trial and Pro users, shown after approval.</p>
             </Link>
             <Link className="card home-link-card" to="/privacy">
               <h3>Privacy</h3>

@@ -15,7 +15,10 @@ export async function fetchApprovedReviews() {
   const response = await fetch(`${API_BASE}/api/reviews`);
   const json = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(json.error || "Could not load reviews.");
-  return json.reviews || [];
+  return {
+    reviews: json.reviews || [],
+    summary: json.summary || { count: 0, average: 0 },
+  };
 }
 
 export async function checkReviewEligibility() {
@@ -32,7 +35,7 @@ export async function checkReviewEligibility() {
   return json;
 }
 
-export async function submitReview({ displayName, role, quote }) {
+export async function submitReview({ displayName, role, quote, rating }) {
   const token = await googleIdToken();
   const response = await fetch(`${API_BASE}/api/reviews`, {
     method: "POST",
@@ -40,7 +43,7 @@ export async function submitReview({ displayName, role, quote }) {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ displayName, role, quote, hp: "" }),
+    body: JSON.stringify({ displayName, role, quote, rating, hp: "" }),
   });
   const json = await response.json().catch(() => ({}));
   if (!response.ok) {

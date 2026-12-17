@@ -89,6 +89,7 @@ export function ReviewsPage() {
           <thead>
             <tr>
               <th>Status</th>
+              <th>Rating</th>
               <th>Name</th>
               <th>Email</th>
               <th>Quote</th>
@@ -99,7 +100,7 @@ export function ReviewsPage() {
           <tbody>
             {!filtered.length ? (
               <tr>
-                <td colSpan={6}>{loading ? "Loading…" : "No reviews yet."}</td>
+                <td colSpan={7}>{loading ? "Loading…" : "No reviews yet."}</td>
               </tr>
             ) : (
               filtered.map((item) => (
@@ -107,6 +108,7 @@ export function ReviewsPage() {
                   <td>
                     <span className={`badge ${item.status}`}>{statusLabel(item.status)}</span>
                   </td>
+                  <td>{item.rating >= 1 ? `${item.rating}/5` : "—"}</td>
                   <td>{item.displayName}</td>
                   <td>{item.email}</td>
                   <td>{preview(item.quote)}</td>

@@ -35,7 +35,7 @@ Question: Checkout says thanks but payment failed
 Answer: Trust the status on the page. If it says Payment not completed, you are not subscribed yet — try another card, enable international / overseas payments with your bank, and retry https://flipur.trade/pricing . Contact support@flipur.trade if money left your account.
 
 Question: Is Flipur really free to try?
-Answer: Yes. After you install the extension, continue with Google on flipur.trade/trial to get a 24-hour free trial code, paste it into the Flipur popup, and you are set. No card is needed. Each Google account gets one trial, so reinstalling does not restart it. After the trial, Flipur switches off until you activate a Pro license key.
+Answer: Yes. After you install the extension, continue with Google on flipur.trade/trial to get a 24-hour free trial code, paste it into the Flipur popup, and you are set. No card is needed. Each Google account gets one trial, so reinstalling does not restart it. After the trial, Flipur switches off until you Activate Pro with Google (same email as checkout).
 
 Question: Does Flipur guarantee any profits?
 Answer: No. Flipur does not guarantee profits, funded accounts, or any trading result. It is trading psychology software that changes the user interface so you can pause before an impulse click. Trading involves substantial risk of loss. Past or simulated results do not predict future results.

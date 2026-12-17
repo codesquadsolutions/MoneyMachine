@@ -21,16 +21,51 @@ function friendly(err) {
   return msg || "Something went wrong. Please try again.";
 }
 
+function StarRow({ value, onChange, interactive = false, size = "md" }) {
+  const stars = [1, 2, 3, 4, 5];
+  if (!interactive) {
+    if (!value || value < 1) return null;
+    return (
+      <span className={`star-row ${size}`} aria-label={`${value} out of 5 stars`}>
+        {stars.map((n) => (
+          <span key={n} className={n <= value ? "star on" : "star"} aria-hidden="true">
+            ★
+          </span>
+        ))}
+      </span>
+    );
+  }
+  return (
+    <div className={`star-row pick ${size}`} role="radiogroup" aria-label="Star rating">
+      {stars.map((n) => (
+        <button
+          key={n}
+          type="button"
+          role="radio"
+          aria-checked={value === n}
+          aria-label={`${n} star${n === 1 ? "" : "s"}`}
+          className={n <= value ? "star on" : "star"}
+          onClick={() => onChange(n)}
+        >
+          ★
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function ReviewsPage() {
   useSeo({ ...SEO.reviews });
 
   const [reviews, setReviews] = useState([]);
+  const [summary, setSummary] = useState({ count: 0, average: 0 });
   const [loadError, setLoadError] = useState("");
   const [loadingQuotes, setLoadingQuotes] = useState(true);
 
   const [displayName, setDisplayName] = useState("");
   const [role, setRole] = useState("");
   const [quote, setQuote] = useState("");
+  const [rating, setRating] = useState(0);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -38,8 +73,10 @@ export function ReviewsPage() {
   useEffect(() => {
     let cancelled = false;
     fetchApprovedReviews()
-      .then((rows) => {
-        if (!cancelled) setReviews(rows);
+      .then((data) => {
+        if (cancelled) return;
+        setReviews(data.reviews);
+        setSummary(data.summary || { count: 0, average: 0 });
       })
       .catch((err) => {
         if (!cancelled) setLoadError(err.message || "Could not load reviews.");
@@ -56,6 +93,10 @@ export function ReviewsPage() {
     event.preventDefault();
     setFormError("");
     setSubmitted(false);
+    if (!rating || rating < 1 || rating > 5) {
+      setFormError("Pick a star rating from 1 to 5.");
+      return;
+    }
     if (!firebaseReady || !auth) {
       setFormError("Sign-in is not available right now. Please try again later.");
       return;
@@ -70,9 +111,10 @@ export function ReviewsPage() {
         );
         return;
       }
-      await submitReview({ displayName, role, quote });
+      await submitReview({ displayName, role, quote, rating });
       setSubmitted(true);
       setQuote("");
+      setRating(0);
     } catch (err) {
       setFormError(friendly(err));
     } finally {
@@ -87,9 +129,18 @@ export function ReviewsPage() {
         <div className="w">
           <h1>What traders say about Flipur</h1>
           <p className="sub">
-            Quotes appear only after we approve them. Flipur does not guarantee profits or trading results. Individual
-            experiences vary.
+            Quotes and star ratings appear only after we approve them. Flipur does not guarantee profits or trading
+            results. Individual experiences vary.
           </p>
+          {summary.count > 0 ? (
+            <p className="reviews-summary">
+              <StarRow value={Math.round(summary.average)} size="lg" />
+              <span>
+                <strong>{summary.average.toFixed(1)}</strong> average · {summary.count} approved rating
+                {summary.count === 1 ? "" : "s"}
+              </span>
+            </p>
+          ) : null}
         </div>
       </section>
 
@@ -102,6 +153,7 @@ export function ReviewsPage() {
             <div className="trust-grid">
               {reviews.map((t) => (
                 <blockquote className="card trust-quote" key={t.id}>
+                  <StarRow value={t.rating} />
                   <p>&ldquo;{t.quote}&rdquo;</p>
                   <footer>
                     <cite>{t.name}</cite>
@@ -114,8 +166,8 @@ export function ReviewsPage() {
             <div className="card reviews-empty">
               <h2>No public quotes yet</h2>
               <p className="lead sm">
-                Approved reviews from trial and Pro users will show here. You can submit one below — it stays private
-                until we approve it.
+                Approved reviews from trial and Pro users will show here. You can submit stars and a short review below
+                — they stay private until we approve them.
               </p>
             </div>
           )}
@@ -123,7 +175,8 @@ export function ReviewsPage() {
           <section className="card reviews-submit">
             <h2>Share your experience</h2>
             <p className="lead sm">
-              Trial and Pro users can submit a short review. It will not appear publicly until Flipur approves it.
+              Trial and Pro users can leave a star rating and a short review. Nothing appears publicly until Flipur
+              approves it.
             </p>
             {submitted ? (
               <p className="note">
@@ -131,6 +184,10 @@ export function ReviewsPage() {
               </p>
             ) : (
               <form className="reviews-form" onSubmit={onSubmit}>
+                <div className="reviews-rating">
+                  <span>Your rating</span>
+                  <StarRow value={rating} onChange={setRating} interactive />
+                </div>
                 <label>
                   <span>Display name</span>
                   <input

@@ -1416,6 +1416,46 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
 .reviews-empty .cta { margin-top: 18px; }
 .reviews-trust ul { margin: 12px 0 16px; padding-left: 18px; color: var(--m); }
 .reviews-trust a { color: var(--g); }
+.reviews-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 0;
+  color: var(--m);
+  font-size: 15px;
+}
+.reviews-summary strong { color: var(--t); }
+.star-row {
+  display: inline-flex;
+  gap: 2px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--m) 45%, transparent);
+}
+.star-row .star { font-size: 16px; }
+.star-row.lg .star { font-size: 22px; }
+.star-row .star.on { color: #f5c542; }
+.star-row.pick { gap: 4px; }
+.star-row.pick .star {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  cursor: pointer;
+  font-size: 28px;
+  color: color-mix(in srgb, var(--m) 45%, transparent);
+  line-height: 1;
+}
+.star-row.pick .star.on,
+.star-row.pick .star:hover { color: #f5c542; }
+.star-row.pick .star:focus-visible {
+  outline: 2px solid var(--g);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.reviews-rating { display: grid; gap: 8px; }
+.reviews-rating > span { font-size: 13px; color: var(--m); font-weight: 600; }
+.trust-quote .star-row { margin-bottom: 10px; }
 .reviews-form { display: grid; gap: 14px; margin-top: 16px; max-width: 36rem; }
 .reviews-form label { display: grid; gap: 6px; }
 .reviews-form label span { font-size: 13px; color: var(--m); font-weight: 600; }
