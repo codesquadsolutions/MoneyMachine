@@ -25,10 +25,10 @@ export function TestimonialsSection({ title = "Traders using Flipur" }) {
           {testimonials.map((t) => (
             <blockquote className="card trust-quote" key={t.name}>
               <p>&ldquo;{t.quote}&rdquo;</p>
-              <footer>
+              <div className="trust-quote-byline">
                 <cite>{t.name}</cite>
                 <span className="muted sm">{t.role}</span>
-              </footer>
+              </div>
             </blockquote>
           ))}
         </div>

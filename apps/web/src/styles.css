@@ -1413,9 +1413,147 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
 .lp-trust a { color: var(--g); }
 
 .reviews-empty, .reviews-trust, .reviews-submit { padding: 28px; margin-bottom: 24px; }
+.reviews-split .reviews-submit { margin-bottom: 0; }
+.reviews-split .reviews-form,
+.reviews-split .reviews-submitted { max-width: none; }
 .reviews-empty .cta { margin-top: 18px; }
 .reviews-trust ul { margin: 12px 0 16px; padding-left: 18px; color: var(--m); }
 .reviews-trust a { color: var(--g); }
+
+/* Form left + flip deck right (same top edge); all reviews full-width below */
+.reviews-split {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 28px;
+}
+.reviews-split-main {
+  min-width: 0;
+}
+.reviews-split-deck {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.reviews-all {
+  margin-bottom: 24px;
+}
+.reviews-all-title {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+.reviews-all-grid {
+  margin-top: 14px;
+}
+@media (min-width: 900px) {
+  .reviews-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px;
+  }
+  .reviews-all-grid.trust-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Content-sized stacked flashcard deck (reset global section padding) */
+.reviews-deck {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  width: 100%;
+}
+.reviews-deck-hint {
+  margin: 0;
+  margin-left: auto;
+}
+.reviews-deck-stage {
+  position: relative;
+  width: 100%;
+  perspective: 1400px;
+  margin: 0 0 14px;
+}
+.reviews-deck-stack {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--line, #2a3a32) 80%, transparent);
+  background: color-mix(in srgb, var(--panel, #121816) 92%, var(--g) 8%);
+  transform: translateY(calc(var(--stack-i) * 8px)) scale(calc(1 - var(--stack-i) * 0.025));
+  opacity: calc(0.5 - var(--stack-i) * 0.12);
+  z-index: calc(10 - var(--stack-i));
+}
+.reviews-deck-front {
+  position: relative;
+  z-index: 20;
+  margin: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 24px;
+  overflow: visible;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--t) 6%, transparent), color-mix(in srgb, var(--t) 1.5%, transparent));
+  transform-origin: center center;
+  transform-style: preserve-3d;
+  transition: transform 0.42s ease, opacity 0.42s ease, box-shadow 0.42s ease;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+}
+.reviews-deck-front:hover {
+  transform: none;
+  border-color: color-mix(in srgb, var(--g) 40%, transparent);
+}
+.reviews-deck-front .star-row {
+  margin-bottom: 0;
+}
+.reviews-deck-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.reviews-deck-quote {
+  margin: 0;
+  color: var(--m);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.reviews-deck-front footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin: 0;
+}
+.reviews-deck-front footer cite {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--t);
+}
+.reviews-deck-front .trust-reply {
+  margin-top: 0;
+}
+.reviews-deck-front.is-flipping {
+  transform: rotateY(-92deg) scale(0.97);
+  opacity: 0.28;
+}
+.reviews-deck-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reviews-deck-front,
+  .reviews-deck-front.is-flipping {
+    transition: none;
+    transform: none;
+    opacity: 1;
+  }
+}
+
 .reviews-summary {
   display: flex;
   flex-wrap: wrap;
