@@ -64,7 +64,7 @@ const facts = [
   },
   {
     id: "platforms",
-    body: `Supported platforms: ${marketing.platforms.map((p) => p.name).join(" and ")}. One Pro subscription covers both. ${marketing.PLATFORM_DISCLAIMER}`,
+    body: `Supported platforms: ${marketing.platformsList}. One Pro subscription covers every supported platform. ${marketing.PLATFORM_DISCLAIMER}`,
   },
   {
     id: "pricing",
