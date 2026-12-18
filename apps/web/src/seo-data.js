@@ -94,7 +94,7 @@ export const SEO = {
   extensionActivate: {
     path: "/extension/activate",
     title: "Activate Flipur Pro | Flipur",
-    description: "Sign in with Google to unlock Flipur Pro in the Chrome extension. Same email as checkout; no license paste.",
+    description: "Sign in with Google to turn on Flipur Pro in the Chrome extension. Same email as checkout; no license paste.",
     robots: ROBOTS_NOINDEX,
   },
   support: {

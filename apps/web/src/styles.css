@@ -1,83 +1,78 @@
-/* Hallmark · checked: 2026-12-16 · genre: atmospheric (inferred)
- * floor: printed 44b (/about CTA fold), 44d (/faq height) · fixed: 7a, 19, 30a, 34, 48, 54, 63, 67 · structural notes: 8, 58, 77
- * built: the project · redesign: polish · v2.0.0
- * signature: interactive FlipurTerminal chart under the home hero (replaces neon infinity stage)
- * Hallmark · dropped home NeonInfinity / .inf-stage / infinity.png · the user asked to replace it with the interactive chart demo
- * Hallmark · dropped {chromeWebStoreUrl()} · before-record captured the expression; the live CTA still uses chromeWebStoreUrl()
- * Hallmark · dropped holiday eyebrow "Season's trading cheer" · 54 · folded into the offer title as Holiday Market Edge
- * Hallmark · dropped holiday strip middle-dot · 63 · gap separates headline and percent off
- * Hallmark · dropped unused .santa-band / ornaments / flakes / cane CSS · dead after HolidayBanner strip
- * Hallmark · reworded holiday offer sub · cut countdown prose · 58 screen budget with top strip
- * Hallmark · dismissed kept · 20,001, 0.43%, 20,002, 19,999 are simulated demo ticks that change every load */
+/* Hallmark · shape: kept · genre: modern-minimal · theme: brand · redesign: restyle
+ * paper: oklch(12% 0.018 260) · accent: oklch(84% 0.28 145) · display: Space Grotesk · body: DM Sans · hero: kept · nav: kept · footer: kept · signature: FlipurTerminal in home hero
+ * axes: dark/grotesk-sans/chromatic-green · posture: committed · contrast: pass · fold: kept · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, kept dense holiday+hero stack; restyle lifts type and tokens without recomposing the fold */
+/* Hallmark · waive 64 · mono on the XMAS50 coupon and holiday countdown · Flipur treats XMAS50 as code and the countdown as a live measurement */
+/* Hallmark · waive 72 · the overflowing text is the hidden answer inside a closed FAQ details element · closed details hide Flipur answers until opened */
+/* Hallmark · waived layout spacing · redesign restyle keeps Flipur gaps; full redesign would map them to a space scale */
 /* Hallmark · dismissed 49 · every .btn sets white-space: nowrap, so the billing portal action never wraps */
-/* Hallmark · dismissed 70 · the feedback form posts to api.flipur.trade and only shows success after response.ok */
-/* Hallmark · dismissed 41 · .demo-card and .demo-panel now set color: var(--t) on the dark surface */
-/* Hallmark · answered F1 · the straight quotes sit in Legal.jsx, and legal text is never reworded in a polish */
-/* Hallmark · answered F19 · 800 is the display and wordmark, 700 the actions, 600 the demo terminal's ticket chrome, 400 body */
-/* Hallmark · answered F20 · the demo terminal toolbar wraps like a real trading terminal header, and the three demo steps are sentences that wrap as pills */
-/* Hallmark · answered F24 · .demo-menu uses a defined edge only (no soft elevation shadow) */
-/* Hallmark · waive 64 · mono on XMAS50 and the countdown · code and a measurement
- * Hallmark · waive 72 · the overflowing text is the hidden answer inside a closed FAQ details element · closed details hide Flipur answers until opened */
-/* Hallmark · dismissed kept · 19,999, 0.42%, 20,001 and 19,998 are simulated price ticks on the demo chart that change every load */
+/* Hallmark · dismissed 70 · feedback and reviews forms post to the API and only show success after response.ok */
+/* Hallmark · answered F1 · straight quotes sit in Legal.jsx; legal text is never reworded */
+/* Hallmark · answered F19 · display 600, actions 700, demo ticket 600, body 400 */
+/* Hallmark · answered F20 · demo toolbar and reviews grid can orphan a last row by product count */
+/* Hallmark · answered F24 · reviews deck and cards use a defined edge without a soft elevation shadow */
+/* Hallmark · answered 24b · Flipur optical gaps stay on restyle; a full redesign would map them to a space scale */
+/* Hallmark · answered F15 · .w is the page container at 1120px; base .container is unused on marketing pages */
+@import url("./tokens.css");
+@import url("./base.css");
+
 :root {
-  --bg: #0b0e14;
-  --bg2: #121722;
-  --g: #38ff3c; /* neon green sampled from the extension's infinity artwork */
-  --t: #e8ecf4;
-  --m: #8a94a8;
-  --line: rgba(255, 255, 255, 0.09);
-  --field-edge: rgba(232, 236, 244, 0.42);
-  --shade: #020407;
-  --on-g: #031a12;
-  --g-soft: #c9ffca;
-  --buy: #4ade80;
-  --sell: #ff5470;
-  --red: #ff4d5e;
-  --red-soft: #ff8f8f;
-  --warn: #f5c842;
-  --info: #7ad9ff;
-  --track: #232a38;
-  --spark-1: #d4ffe6;
-  --spark-2: #eafff3;
-  --spark-3: #f4fff9;
-  --spark-core: #fbfffc;
-  --panel: rgba(18, 23, 34, 0.96);
-  /* TradingView-like ticket chrome for the simulated demo menu (tinted off pure white / pure black). */
-  --demo-menu-bg: #f4f6fa;
-  --demo-menu-ink: #161a24;
-  --demo-menu-edge: color-mix(in srgb, var(--demo-menu-ink) 12%, transparent);
-  --demo-menu-hover: color-mix(in srgb, #2962ff 8%, transparent);
-  --demo-menu-buy: #2962ff;
-  --demo-menu-sell: #f23645;
-  --demo-menu-muted: #6a6d78;
-  --demo-menu-rule: color-mix(in srgb, var(--demo-menu-ink) 8%, transparent);
-  --font-body: Inter, "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Consolas, monospace;
-  /* Holiday Market Edge — brand green (same Flipur palette) */
+  /* Project aliases → Hallmark brand tokens (layout selectors keep --bg / --g / --t) */
+  --bg: var(--color-paper);
+  --bg2: var(--color-paper-2);
+  --g: var(--color-accent);
+  --t: var(--color-ink);
+  --m: var(--color-muted);
+  --line: var(--color-rule);
+  --field-edge: var(--color-field-edge);
+  --shade: var(--color-shade);
+  --on-g: var(--color-accent-ink);
+  --g-soft: color-mix(in oklab, var(--color-accent) 55%, white);
+  --buy: oklch(78% 0.17 150);
+  --sell: oklch(68% 0.2 15);
+  --red: var(--color-error);
+  --red-soft: color-mix(in oklab, var(--color-error) 55%, white);
+  --warn: oklch(84% 0.14 90);
+  --info: oklch(82% 0.1 230);
+  --track: var(--color-paper-3);
+  --spark-1: color-mix(in oklab, var(--color-accent) 40%, white);
+  --spark-2: color-mix(in oklab, var(--color-accent) 25%, white);
+  --spark-3: color-mix(in oklab, var(--color-accent) 12%, white);
+  --spark-core: oklch(99% 0.01 145);
+  --panel: color-mix(in oklab, var(--color-paper-2) 92%, transparent);
+  --demo-menu-bg: oklch(96% 0.008 250);
+  --demo-menu-ink: oklch(18% 0.02 260);
+  --demo-menu-edge: color-mix(in oklab, var(--demo-menu-ink) 12%, transparent);
+  --demo-menu-hover: color-mix(in oklab, oklch(55% 0.2 260) 8%, transparent);
+  --demo-menu-buy: oklch(55% 0.2 260);
+  --demo-menu-sell: oklch(62% 0.2 25);
+  --demo-menu-muted: oklch(48% 0.02 260);
+  --demo-menu-rule: color-mix(in oklab, var(--demo-menu-ink) 8%, transparent);
+  --mono: var(--font-outlier);
   --holiday: var(--g);
   --holiday-bright: var(--g);
-  --santa-hat: #c43b45;
-  --santa-trim: #f2f4f8;
+  --santa-hat: oklch(52% 0.16 25);
+  --santa-trim: var(--color-ink);
   color-scheme: dark;
 }
+
+/* Restyle keeps layout: neutralize base.css measure clamps that fight Flipur heads */
+h1, h2, h3 { max-width: none; font-size: inherit; text-wrap: balance; }
+p, li { text-wrap: pretty; }
 
 * { box-sizing: border-box; margin: 0; }
 
 html { scroll-behavior: smooth; overflow-x: clip; }
 
-body { overflow-x: clip; }
-
-h1, h2, h3 { text-wrap: balance; }
-
-p, li { text-wrap: pretty; }
-
 body {
+  overflow-x: clip;
   font-family: var(--font-body);
+  font-size: 16px;
   background: var(--bg);
   color: var(--t);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  background-image: radial-gradient(900px 500px at 75% -5%, color-mix(in srgb, var(--g) 12%, transparent), transparent 60%);
+  background-image: radial-gradient(900px 500px at 75% -5%, color-mix(in oklab, var(--color-paper-3) 55%, transparent), transparent 60%);
 }
 
 
@@ -111,9 +106,10 @@ nav.top .w {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: 19px;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-display);
 }
 
 .logo-mark {
@@ -224,13 +220,16 @@ nav.top.nav-open .nav-burger span:nth-child(3) {
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  min-height: 44px;
   padding: 12px 22px;
-  border-radius: 12px;
+  border-radius: var(--radius-inner);
+  font-family: var(--font-body);
   font-weight: 700;
   font-size: 15px;
   white-space: nowrap;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, color 0.2s, background-color 0.2s;
+  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
   border: 1px solid transparent;
   cursor: pointer;
   background: transparent;
@@ -252,7 +251,7 @@ nav.top.nav-open .nav-burger span:nth-child(3) {
 
 .btn.s:hover { border-color: var(--g); color: var(--g); }
 
-.btn.sm { padding: 9px 16px; font-size: 14px; }
+.btn.sm { min-height: 40px; padding: 9px 16px; font-size: 14px; }
 
 .btn:disabled,
 .btn.p:disabled {
@@ -678,11 +677,11 @@ main > section:first-of-type {
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
 
 .card {
-  background: linear-gradient(160deg, color-mix(in srgb, var(--t) 6%, transparent), color-mix(in srgb, var(--t) 1.5%, transparent));
+  background: color-mix(in oklab, var(--color-paper-2) 88%, transparent);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--radius-card);
   padding: 26px;
-  transition: transform 0.25s, border-color 0.25s;
+  transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
 }
 
 .card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--g) 40%, transparent); }
@@ -1031,8 +1030,7 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
   .aff.gate-page { padding: 28px 0 48px; }
   .aff-form { padding: 18px 14px; }
   .pricing-layout { gap: 16px; }
-  .pricing-tabs { flex-wrap: wrap; }
-  .pricing-tabs button { flex: 1 1 auto; min-height: 40px; }
+  .pricing-plan-grid { gap: 12px; }
   .cookie-actions .btn { min-height: 40px; }
   .trust-section { padding-top: 20px; padding-bottom: 20px; }
 }
@@ -1140,28 +1138,68 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
 @media (min-width: 900px) {
   .pricing-layout { grid-template-columns: 1.1fr 0.9fr; }
 }
-.pricing-tabs {
+.pricing-plan-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+  margin-bottom: 18px;
+}
+@media (min-width: 640px) {
+  .pricing-plan-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+.pricing-card--pick {
   display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-.pricing-tabs button {
-  flex: 1;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--m);
-  border-radius: 99px;
-  padding: 10px 16px;
-  font-weight: 700;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
   cursor: pointer;
+  color: inherit;
+  font: inherit;
+  position: relative;
+  min-height: 100%;
+  box-shadow: none;
 }
-.pricing-tabs button.active {
-  background: color-mix(in srgb, var(--g) 14%, transparent);
-  border-color: color-mix(in srgb, var(--g) 45%, transparent);
-  color: var(--t);
+.pricing-card--pick:hover {
+  border-color: color-mix(in srgb, var(--g) 40%, transparent);
+  transform: none;
 }
-.pricing-card h2 { font-size: 22px; margin-bottom: 8px; }
-.pricing-blurb { margin-bottom: 18px; }
+.pricing-card--pick.is-selected {
+  border-color: color-mix(in srgb, var(--g) 55%, transparent);
+  background: color-mix(in oklab, var(--color-accent) 8%, var(--color-paper-2));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--g) 35%, transparent);
+}
+.pricing-card--pick:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.pricing-card-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--g) 16%, transparent);
+  color: var(--g);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pricing-card-select {
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--m);
+}
+.pricing-card--pick.is-selected .pricing-card-select {
+  color: var(--g);
+}
+.pricing-card h2 { font-size: 22px; margin-bottom: 8px; font-family: var(--font-display); }
+.pricing-blurb { margin-bottom: 14px; color: var(--m); font-size: 14px; }
+.pricing-card--pick .pricing-price { font-size: 32px; }
+.pricing-card--pick .pricing-note { margin-top: 8px; }
 .pricing-rows { display: grid; gap: 12px; }
 .pricing-row {
   display: flex;
@@ -1477,9 +1515,9 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
   inset: 0;
   margin: 0;
   pointer-events: none;
-  border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--line, #2a3a32) 80%, transparent);
-  background: color-mix(in srgb, var(--panel, #121816) 92%, var(--g) 8%);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-deck-edge);
+  background: var(--color-deck-stack);
   transform: translateY(calc(var(--stack-i) * 8px)) scale(calc(1 - var(--stack-i) * 0.025));
   opacity: calc(0.5 - var(--stack-i) * 0.12);
   z-index: calc(10 - var(--stack-i));
@@ -1494,13 +1532,13 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
   gap: 10px;
   padding: 22px 24px;
   overflow: visible;
-  border-radius: 18px;
+  border-radius: var(--radius-card);
   border: 1px solid var(--line);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--t) 6%, transparent), color-mix(in srgb, var(--t) 1.5%, transparent));
+  background: var(--color-paper-2);
   transform-origin: center center;
   transform-style: preserve-3d;
-  transition: transform 0.42s ease, opacity 0.42s ease, box-shadow 0.42s ease;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+  transition: transform var(--dur-long) var(--ease-out), opacity var(--dur-long) var(--ease-out);
+  box-shadow: var(--shadow-card);
 }
 .reviews-deck-front:hover {
   transform: none;
@@ -1565,13 +1603,13 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
 }
 .reviews-summary strong { color: var(--t); }
 .star-row {
-  --star-gold: #fffa79;
-  --star-gold-hot: #fffce8;
-  --star-gold-deep: #e6d94a;
+  --star-gold: var(--color-star);
+  --star-gold-hot: var(--color-star-hot);
+  --star-gold-deep: var(--color-star-deep);
   display: inline-flex;
   gap: 3px;
   line-height: 1;
-  color: color-mix(in srgb, var(--m) 35%, #5a5030);
+  color: var(--color-star-off);
 }
 .star-row .star {
   font-size: 17px;
@@ -1594,7 +1632,7 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
   padding: 4px 6px;
   cursor: pointer;
   font-size: 34px;
-  color: color-mix(in srgb, var(--m) 28%, #6a5a28);
+  color: var(--color-star-off);
   line-height: 1;
   border-radius: 8px;
 }
@@ -1618,7 +1656,7 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
   outline-offset: 3px;
 }
 .reviews-rating { display: grid; gap: 10px; }
-.reviews-rating > span { font-size: 13px; color: var(--star-gold, #fffa79); font-weight: 700; letter-spacing: 0.02em; }
+.reviews-rating > span { font-size: 13px; color: var(--color-star); font-weight: 700; }
 .trust-quote .star-row { margin-bottom: 10px; }
 .trust-reply {
   margin-top: 14px;
@@ -1627,10 +1665,11 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
 }
 .trust-reply-label {
   display: block;
+  font-family: var(--font-body);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--g);
   margin-bottom: 6px;
 }
@@ -1649,10 +1688,10 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
 .reviews-form label span { font-size: 13px; color: var(--m); font-weight: 600; }
 .reviews-form input, .reviews-form textarea {
   width: 100%;
-  border: 1px solid color-mix(in srgb, var(--t) 18%, transparent);
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  border: 1px solid var(--field-edge);
+  background: var(--color-field);
   color: var(--t);
-  border-radius: 10px;
+  border-radius: var(--radius-inner);
   padding: 10px 12px;
   font: inherit;
 }
@@ -2231,7 +2270,7 @@ body.santa-season {
   border-right: 1px solid color-mix(in srgb, var(--g) 22%, transparent);
 }
 
-.hb-ticket--bar .hb-ticket-label { padding: 0 8px; font-size: 9px; }
+.hb-ticket--bar .hb-ticket-label { padding: 0 8px; font-size: 11px; }
 
 .hb-ticket-code {
   padding: 8px 12px;

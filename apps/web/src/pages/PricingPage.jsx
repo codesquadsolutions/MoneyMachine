@@ -10,13 +10,20 @@ import { COMPANY } from "../content/trust";
 import { TestimonialsSection } from "../components/TrustStrip";
 import { AdsTrustPath } from "../components/AdsTrustPath";
 
-function PricingPlanCard({ planKey, affiliateNote, holiday }) {
+function PricingPlanCard({ planKey, selected, onSelect, holiday }) {
   const plan = PRICING[planKey];
   const suffix = plan.interval === "year" ? "/year" : "/month";
   const sale = holiday ? holidaySaleUsd(plan.priceUsd) : null;
+  const isSelected = selected === planKey;
 
   return (
-    <article className={`card pricing-card${holiday ? " pricing-card--sale" : ""}`}>
+    <button
+      type="button"
+      className={`card pricing-card pricing-card--pick${holiday ? " pricing-card--sale" : ""}${isSelected ? " is-selected" : ""}`}
+      onClick={() => onSelect(planKey)}
+      aria-pressed={isSelected}
+    >
+      {plan.interval === "year" ? <span className="pricing-card-badge">Best value</span> : null}
       <h2>{plan.label}</h2>
       <p className="pricing-blurb">{plan.blurb}</p>
       {holiday ? (
@@ -34,21 +41,15 @@ function PricingPlanCard({ planKey, affiliateNote, holiday }) {
           <small>{suffix}</small>
         </p>
       )}
-      <div className="pricing-rows">
-        <p className="pricing-note">
-          Renews automatically every {plan.interval} at {formatUsd(plan.priceUsd)} until you cancel
-          {holiday ? " (holiday price applies to this checkout only; renewals use the list price unless another offer applies)" : ""}
-          . Cancel anytime in the Dodo customer portal; you keep access until the end of the period you paid for.
-        </p>
-        <p className="pricing-note">
-          Taxes are included where Dodo acts as merchant of record. Final total may vary slightly by country.
-        </p>
-        <p className="pricing-note muted sm">
-          At checkout you can change currency (e.g. USD) if a card is not accepted in your local currency.
-        </p>
-        {affiliateNote ? <p className="pricing-affiliate">{affiliateNote}</p> : null}
-      </div>
-    </article>
+      <p className="pricing-note">
+        Renews every {plan.interval} at {formatUsd(plan.priceUsd)} until you cancel
+        {holiday ? " (holiday price is for this checkout; renewals use list price unless another offer applies)" : ""}
+        . Cancel anytime in the Dodo customer portal.
+      </p>
+      <span className="pricing-card-select" aria-hidden="true">
+        {isSelected ? "Selected" : "Select"}
+      </span>
+    </button>
   );
 }
 
@@ -57,7 +58,7 @@ export function PricingPage() {
   const [params] = useSearchParams();
   const fromExtension = params.get("src") === "extension";
   const holiday = isHolidayLive();
-  const [plan, setPlan] = useState("monthly");
+  const [plan, setPlan] = useState("yearly");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -130,7 +131,7 @@ export function PricingPage() {
           <h1>Pricing</h1>
           {holiday ? (
             <p className="sub">
-              Holiday Market Edge: {HOLIDAY.percentOff}% off Flipur Pro with code <strong>{HOLIDAY.code}</strong> —{" "}
+              Holiday Market Edge: {HOLIDAY.percentOff}% off Flipur Pro with code <strong>{HOLIDAY.code}</strong>.{" "}
               {formatUsd(holidaySaleUsd(PRICING.monthly.priceUsd))}/month or{" "}
               {formatUsd(holidaySaleUsd(PRICING.yearly.priceUsd))}/year after your {TRIAL_HOURS}-hour free trial. Offer
               ends 27 Dec 2026, 1:00 PM IST. One subscription works on TradingView, Delta Exchange, and TopstepX. Flipur does not
@@ -176,33 +177,21 @@ export function PricingPage() {
       <section className="pricing-body">
         <div className="w pricing-layout">
           <div className="pricing-pick">
-            <div className="pricing-tabs" role="tablist" aria-label="Billing period">
-              <button
-                type="button"
-                className={plan === "monthly" ? "active" : ""}
-                onClick={() => setPlan("monthly")}
-                role="tab"
-                aria-selected={plan === "monthly"}
-              >
-                Monthly
-              </button>
-              <button
-                type="button"
-                className={plan === "yearly" ? "active" : ""}
-                onClick={() => setPlan("yearly")}
-                role="tab"
-                aria-selected={plan === "yearly"}
-              >
-                Yearly
-              </button>
-            </div>
             {fromExtension ? (
               <p className="pricing-note">
                 You came from the Flipur extension. After you pay, Dodo emails you a license key. Open the Flipur popup,
                 paste the key and press Activate.
               </p>
             ) : null}
-            <PricingPlanCard planKey={plan} affiliateNote={affiliateNote} holiday={holiday} />
+            <div className="pricing-plan-grid" role="group" aria-label="Choose a Flipur Pro plan">
+              <PricingPlanCard planKey="monthly" selected={plan} onSelect={setPlan} holiday={holiday} />
+              <PricingPlanCard planKey="yearly" selected={plan} onSelect={setPlan} holiday={holiday} />
+            </div>
+            {affiliateNote ? <p className="pricing-affiliate">{affiliateNote}</p> : null}
+            <p className="pricing-note muted sm">
+              Taxes are included where Dodo acts as merchant of record. Final total may vary slightly by country. At
+              checkout you can change currency if a card is not accepted in your local currency.
+            </p>
             <label className="pricing-email">
               <span>Email for receipts &amp; access</span>
               <input
@@ -217,8 +206,8 @@ export function PricingPage() {
               {busy
                 ? "Opening checkout…"
                 : holiday
-                  ? `Claim ${HOLIDAY.percentOff}% off — ${formatUsd(displayPrice)}/${selected.interval === "year" ? "year" : "month"}`
-                  : `Subscribe for ${formatUsd(selected.priceUsd)}/${selected.interval === "year" ? "year" : "month"}`}
+                  ? `Add ${selected.label} to cart: ${formatUsd(displayPrice)}/${selected.interval === "year" ? "year" : "month"}`
+                  : `Add ${selected.label} to cart: ${formatUsd(selected.priceUsd)}/${selected.interval === "year" ? "year" : "month"}`}
             </button>
             {holiday ? (
               <p className="pricing-note muted sm">
@@ -244,31 +233,6 @@ export function PricingPage() {
               <li>TradingView, Delta Exchange, and TopstepX on one subscription</li>
               <li>A license key you activate in the extension popup</li>
               <li>Software tool, not financial advice</li>
-            </ul>
-            <h3>Plans</h3>
-            <ul className="pricing-compare">
-              <li>
-                <strong>Monthly:</strong>{" "}
-                {holiday ? (
-                  <>
-                    <span className="pricing-list">{formatUsd(PRICING.monthly.priceUsd)}</span>{" "}
-                    {formatUsd(holidaySaleUsd(PRICING.monthly.priceUsd))} per month
-                  </>
-                ) : (
-                  <>{formatUsd(PRICING.monthly.priceUsd)} per month</>
-                )}
-              </li>
-              <li>
-                <strong>Yearly:</strong>{" "}
-                {holiday ? (
-                  <>
-                    <span className="pricing-list">{formatUsd(PRICING.yearly.priceUsd)}</span>{" "}
-                    {formatUsd(holidaySaleUsd(PRICING.yearly.priceUsd))} per year
-                  </>
-                ) : (
-                  <>{formatUsd(PRICING.yearly.priceUsd)} per year</>
-                )}
-              </li>
             </ul>
           </aside>
         </div>

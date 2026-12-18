@@ -64,7 +64,7 @@ export function CheckoutSuccess() {
           <p className="lead">
             {extPro
               ? "Flipur Pro is already active in your Chrome extension on this profile."
-              : "Payment received. Unlock the Flipur extension with Google — use the same email you paid with. No license key paste."}
+              : "Payment received. Turn on Flipur Pro with Google using the same email you paid with. No license key paste."}
           </p>
           {hasIds ? (
             <p className="muted sm">
@@ -78,7 +78,7 @@ export function CheckoutSuccess() {
               <li>
                 Open <Link to="/extension/activate">Activate Pro</Link> and continue with Google (same email as checkout).
               </li>
-              <li>Open the Flipur popup — the chip should say Pro.</li>
+              <li>Open the Flipur popup: the chip should say Pro.</li>
               <li>If webhooks are still catching up, wait a minute and try Activate Pro again.</li>
             </ol>
           ) : null}

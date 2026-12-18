@@ -186,7 +186,7 @@ function ReviewsFlipDeck({ reviews }) {
             Next
           </button>
           <span className="reviews-deck-hint muted sm" aria-live="polite">
-            {paused ? "Paused — hover off to keep shuffling" : "Auto-shuffling · hover to pause"}
+            {paused ? "Paused. Hover off to keep shuffling." : "Auto-shuffling. Hover to pause."}
           </span>
         </div>
       ) : null}
@@ -286,7 +286,7 @@ export function ReviewsPage() {
             <p className="reviews-summary">
               <StarRow value={Math.round(summary.average)} size="lg" />
               <span>
-                <strong>{summary.average.toFixed(1)}</strong> average · {summary.count} approved rating
+                <strong>{summary.average.toFixed(1)}</strong> average, {summary.count} approved rating
                 {summary.count === 1 ? "" : "s"}
               </span>
             </p>
@@ -310,7 +310,7 @@ export function ReviewsPage() {
                   <div className="reviews-submitted">
                     <p className="note reviews-thanks">Thank you for your valuable reviews.</p>
                     <p className="lead sm">
-                      Want Flipur on another trading platform? Tell us which one — we use every request to decide where to
+                      Want Flipur on another trading platform? Tell us which one: we use every request to decide where to
                       build next.
                     </p>
                     <div className="reviews-outcome-actions">
@@ -403,7 +403,7 @@ export function ReviewsPage() {
                   <h2>No public quotes yet</h2>
                   <p className="lead sm">
                     Approved reviews from trial and Pro users will show here. You can submit stars and a short review
-                    — they stay private until we approve them.
+                    ; they stay private until we approve them.
                   </p>
                 </div>
               )}

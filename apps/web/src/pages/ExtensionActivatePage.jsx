@@ -79,7 +79,7 @@ export function ExtensionActivatePage() {
                 Activated for <strong>{result.email}</strong>.{" "}
               </>
             ) : null}
-            Open the Flipur popup — the chip should say Pro and the infinity unlocks. No license key paste needed.
+            Open the Flipur popup: the chip should say Pro and the infinity turns on. No license key paste needed.
           </p>
           <p className="muted sm">
             Use the same Google account you paid with. Device limit is 2. Remove Pro from another browser in the popup
@@ -90,8 +90,8 @@ export function ExtensionActivatePage() {
         <>
           <h1>Activate Flipur Pro</h1>
           <p className="lead">
-            Continue with the Google account you used at checkout. We unlock the Flipur extension on this Chrome profile
-            — no license key to copy.
+            Continue with the Google account you used at checkout. We turn on Flipur Pro for this Chrome profile
+            with no license key to copy.
           </p>
           <button className="btn p" type="button" disabled={busy} onClick={activate}>
             {busy ? "Activating…" : "Continue with Google"}
