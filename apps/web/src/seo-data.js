@@ -17,7 +17,7 @@ export const CHROME_WEB_STORE_URL =
   "https://chromewebstore.google.com/detail/flipur/fogehichjcaodeemoeiojkkihnbbonci";
 
 export const HOME_META_DESCRIPTION =
-  "Chrome extension that flips Buy/Sell button labels on TradingView and Delta Exchange to add a pause before impulse trades. 24-hour free trial.";
+  "Chrome extension that flips Buy/Sell button labels on TradingView, Delta Exchange, and TopstepX to add a pause before impulse trades. 24-hour free trial.";
 
 export const SEO = {
   home: {
@@ -35,7 +35,7 @@ export const SEO = {
     path: "/features",
     title: "Features: Chrome Extension for Traders | Flipur",
     description:
-      "Buy/Sell button flip, limit and stop pairs, and mirrored tickets and pop-ups on TradingView and Delta Exchange. A Chrome extension that never places an order for you.",
+      "Buy/Sell button flip, limit and stop pairs, and mirrored tickets and pop-ups on TradingView, Delta Exchange, and TopstepX. A Chrome extension that never places an order for you.",
   },
   howItWorks: {
     path: "/how-it-works",
@@ -47,7 +47,7 @@ export const SEO = {
     path: "/platforms",
     title: "Supported Platforms | Flipur",
     description:
-      "Flipur works in Chrome on TradingView and Delta Exchange with one subscription. Flipur is not affiliated with these platforms.",
+      "Flipur works in Chrome on TradingView, Delta Exchange, and TopstepX with one subscription. Flipur is not affiliated with these platforms.",
   },
   faq: {
     path: "/faq",
@@ -142,7 +142,7 @@ export const SEO = {
     path: "/lp/search",
     title: "Flipur Chrome Extension: Trading Psychology Software",
     description:
-      "Chrome extension for TradingView and Delta Exchange. UI flip, you place every order, 24-hour free trial. Not advice.",
+      "Chrome extension for TradingView, Delta Exchange, and TopstepX. UI flip, you place every order, 24-hour free trial. Not advice.",
     robots: ROBOTS_NOINDEX,
   },
   // Public recruiting page: indexable and in the sitemap (login and dashboard stay noindex).
@@ -188,6 +188,12 @@ export const SEO = {
     description:
       "Use Flipur on Delta Exchange to flip Buy/Sell labels on supported order UI. You still place every order. Chrome extension; not financial advice.",
   },
+  topstepxImpulse: {
+    path: "/topstepx-impulse-trade-prevention",
+    title: "TopstepX Impulse Trade Prevention | Flipur",
+    description:
+      "Use Flipur on TopstepX to flip Buy/Sell labels on chart menus, quantity submenus, and resting order badges. You still place every order. Not financial advice.",
+  },
   notFound: {
     path: "/404",
     title: "Page Not Found | Flipur",
@@ -220,7 +226,7 @@ export const ORG_JSON_LD = {
     addressCountry: "IN",
   },
   description:
-    "Quantum Financial Analyst builds Flipur, trading psychology software for Chrome: a Chrome extension for TradingView and Delta Exchange that flips Buy/Sell button labels to add a pause before impulse trades.",
+    "Quantum Financial Analyst builds Flipur, trading psychology software for Chrome: a Chrome extension for TradingView, Delta Exchange, and TopstepX that flips Buy/Sell button labels to add a pause before impulse trades.",
 };
 
 export const WEBSITE_JSON_LD = {
@@ -263,7 +269,7 @@ export function buildSoftwareApplicationJsonLd() {
       },
     ],
     description:
-      "Flipur, trading psychology software for Chrome: flips Buy/Sell button labels on TradingView and Delta Exchange to add a pause before impulse trades. You still place every order. Software tool only, not financial advice. No guaranteed profits.",
+      "Flipur, trading psychology software for Chrome: flips Buy/Sell button labels on TradingView, Delta Exchange, and TopstepX to add a pause before impulse trades. You still place every order. Software tool only, not financial advice. No guaranteed profits.",
     url: SITE_URL,
     image: DEFAULT_OG_IMAGE,
     downloadUrl: CHROME_WEB_STORE_URL,

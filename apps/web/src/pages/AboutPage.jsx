@@ -14,7 +14,7 @@ export function AboutPage() {
         <p>
           <strong>Flipur, trading psychology software for Chrome</strong>, is built and published by{" "}
           <strong>{COMPANY.legalName}</strong> in <strong>Bangalore, India</strong>. It is a behavioral friction tool for
-          traders: it flips Buy/Sell button labels on TradingView and Delta Exchange so impulsive clicks meet a pause.
+          traders: it flips Buy/Sell button labels on TradingView, Delta Exchange, and TopstepX so impulsive clicks meet a pause.
           You still place every order. Flipur does not execute trades automatically.
         </p>
         <p>

@@ -21,6 +21,7 @@ export function Footer() {
           <Link to="/flipur-vs-rule-lock-extensions">vs rule-lock</Link>
           <Link to="/tradingview-impulse-trade-prevention">TradingView</Link>
           <Link to="/delta-exchange-impulse-trade-prevention">Delta Exchange</Link>
+          <Link to="/topstepx-impulse-trade-prevention">TopstepX</Link>
           <Link to="/reviews">Reviews</Link>
           <Link to="/security">Security</Link>
           <Link to="/billing">Billing & cancellation</Link>
@@ -37,7 +38,7 @@ export function Footer() {
           Flipur, trading psychology software for Chrome. Trading involves substantial risk of loss and is not suitable
           for everyone. Flipur is a software tool, not a broker, and does not provide financial advice, signals, or
           portfolio management. It does not guarantee any result. You still place every order. Flipur is not affiliated
-          with, sponsored by, or endorsed by Delta Exchange, TradingView, or any prop firm; those names are used only to
+          with, sponsored by, or endorsed by Delta Exchange, TradingView, Topstep, or any prop firm; those names are used only to
           describe compatibility. Flipur deliberately flips the Buy/Sell button text and colours, so the button you click
           does the opposite of what it says. Use at your own risk.
         </p>

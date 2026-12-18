@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T22:23:00.608Z",
+  "updatedAt": "2026-12-17T11:20:32.456Z",
   "source": "apps/web/src/content",
   "faqs": [
     {
       "question": "What does Flipur do?",
-      "answer": "Flipur, trading psychology software for Chrome, flips Buy/Sell button labels on supported TradingView and Delta Exchange order menus and tickets. That label swap adds a moment of cognitive friction before an impulse click. It only changes what you see in the user interface."
+      "answer": "Flipur, trading psychology software for Chrome, flips Buy/Sell button labels on supported TradingView, Delta Exchange, and TopstepX order menus and tickets. That label swap adds a moment of cognitive friction before an impulse click. It only changes what you see in the user interface."
     },
     {
       "question": "Does Flipur place or execute trades automatically?",
@@ -13,7 +13,7 @@
     },
     {
       "question": "Which platforms does Flipur support?",
-      "answer": "Flipur is a Google Chrome extension that works on TradingView and Delta Exchange. One Pro subscription covers both platforms. Flipur is not affiliated with TradingView or Delta Exchange."
+      "answer": "Flipur is a Google Chrome extension that works on TradingView, Delta Exchange, and TopstepX. One Pro subscription covers every supported platform. Flipur is not affiliated with TradingView, Delta Exchange, or Topstep."
     },
     {
       "question": "What is the free trial and how much does Flipur Pro cost?",
@@ -25,7 +25,7 @@
     },
     {
       "question": "How do I turn Flipur off or disable it?",
-      "answer": "Open the Flipur Chrome extension popup and toggle it off, or go to chrome://extensions and disable or remove Flipur. When Flipur is off, TradingView and Delta Exchange show their normal Buy/Sell labels again."
+      "answer": "Open the Flipur Chrome extension popup and toggle it off, or go to chrome://extensions and disable or remove Flipur. When Flipur is off, TradingView, Delta Exchange, and TopstepX show their normal Buy/Sell labels again."
     },
     {
       "question": "Is there an interactive demo before I install?",
@@ -69,11 +69,11 @@
     },
     {
       "question": "Do I need to give Flipur my broker password or exchange API keys?",
-      "answer": "No. Flipur never asks for, stores, or transmits broker passwords, API secret keys, or account credentials. It only changes the user interface on TradingView and Delta Exchange pages in your browser. You stay signed in to your own account the way you already do."
+      "answer": "No. Flipur never asks for, stores, or transmits broker passwords, API secret keys, or account credentials. It only changes the user interface on TradingView, Delta Exchange, and TopstepX pages in your browser. You stay signed in to your own account the way you already do."
     },
     {
       "question": "Which platforms, operating systems, and browsers are supported?",
-      "answer": "Flipur is a Chrome extension (Manifest V3) for Google Chrome 111 or newer on Windows and macOS. It works on TradingView and Delta Exchange. One Pro subscription covers both. Want another web terminal? Tell us on flipur.trade/feedback."
+      "answer": "Flipur is a Chrome extension (Manifest V3) for Google Chrome 111 or newer on Windows and macOS. It works on TradingView, Delta Exchange, and TopstepX. One Pro subscription covers every supported platform. Want another web terminal? Tell us on flipur.trade/feedback."
     },
     {
       "question": "What happens if my internet disconnects or I close my browser mid-trade?",
@@ -89,7 +89,7 @@
     },
     {
       "question": "Can I ask for Flipur on another trading platform?",
-      "answer": "Yes. Flipur works on TradingView and Delta Exchange today. Use the Feedback page on flipur.trade, or the banner inside the extension, to tell us which web terminal or broker you want next. You can also send feature ideas, report an issue, or share your experience."
+      "answer": "Yes. Flipur works on TradingView, Delta Exchange, and TopstepX today. Use the Feedback page on flipur.trade, or the banner inside the extension, to tell us which web terminal or broker you want next. You can also send feature ideas, report an issue, or share your experience."
     },
     {
       "question": "Why does the user interface show the opposite of what happens?",
@@ -101,7 +101,7 @@
     },
     {
       "question": "Does it slow down my browser?",
-      "answer": "Flipur runs only on TradingView and Delta Exchange pages and does nothing on other sites."
+      "answer": "Flipur runs only on TradingView, Delta Exchange, and TopstepX pages and does nothing on other sites."
     },
     {
       "question": "Is it safe to use with my prop firm account?",
@@ -139,7 +139,7 @@
     },
     {
       "id": "platforms",
-      "body": "Supported platforms: TradingView and Delta Exchange. One Pro subscription covers both. Platform names are used only to describe compatibility. Flipur is not affiliated with, sponsored by, or endorsed by these companies."
+      "body": "Supported platforms: TradingView, Delta Exchange, and TopstepX. One Pro subscription covers every supported platform. Platform names are used only to describe compatibility. Flipur is not affiliated with, sponsored by, or endorsed by these companies."
     },
     {
       "id": "pricing",

@@ -133,13 +133,13 @@ export function PricingPage() {
               Holiday Market Edge: {HOLIDAY.percentOff}% off Flipur Pro with code <strong>{HOLIDAY.code}</strong> —{" "}
               {formatUsd(holidaySaleUsd(PRICING.monthly.priceUsd))}/month or{" "}
               {formatUsd(holidaySaleUsd(PRICING.yearly.priceUsd))}/year after your {TRIAL_HOURS}-hour free trial. Offer
-              ends 27 Dec 2026, 1:00 PM IST. One subscription works on TradingView and Delta Exchange. Flipur does not
+              ends 27 Dec 2026, 1:00 PM IST. One subscription works on TradingView, Delta Exchange, and TopstepX. Flipur does not
               guarantee any trading result.
             </p>
           ) : (
             <p className="sub">
               Flipur Pro is {formatUsd(PRICING.monthly.priceUsd)} per month or {formatUsd(PRICING.yearly.priceUsd)} per
-              year, after your {TRIAL_HOURS}-hour free trial. One subscription works on TradingView and Delta Exchange.
+              year, after your {TRIAL_HOURS}-hour free trial. One subscription works on TradingView, Delta Exchange, and TopstepX.
               Subscriptions renew automatically until you cancel. Flipur does not guarantee any trading result.
             </p>
           )}
@@ -241,7 +241,7 @@ export function PricingPage() {
             <h3>What you get</h3>
             <ul>
               <li>Chrome extension that flips the Buy/Sell button text on order menus and tickets</li>
-              <li>TradingView and Delta Exchange on one subscription</li>
+              <li>TradingView, Delta Exchange, and TopstepX on one subscription</li>
               <li>A license key you activate in the extension popup</li>
               <li>Software tool, not financial advice</li>
             </ul>

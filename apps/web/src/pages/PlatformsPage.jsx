@@ -1,4 +1,4 @@
-import { PLATFORM_DISCLAIMER, platformNotes, platforms } from "../content/marketing";
+import { PLATFORM_DISCLAIMER, platformNotes, platforms, platformsList } from "../content/marketing";
 import { SEO, useSeo } from "../seo";
 import { FreeTrialCta } from "../components/FreeTrialCta";
 import { PlatformRequestBanner } from "../components/PlatformRequestBanner";
@@ -12,7 +12,7 @@ export function PlatformsPage() {
         <div className="w">
           <h1>Supported platforms.</h1>
           <p className="sub">
-            Flipur works in Chrome on TradingView and Delta Exchange. One Flipur subscription covers both.
+            Flipur works in Chrome on {platformsList}. One Flipur subscription covers every supported platform.
           </p>
           <div className="grid platform-grid">
             {platforms.map((item) => (

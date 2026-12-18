@@ -141,9 +141,13 @@ export function Home() {
               <h3>Delta Exchange</h3>
               <p>Using Flipur on Delta Exchange order UI.</p>
             </Link>
+            <Link className="card home-link-card" to="/topstepx-impulse-trade-prevention">
+              <h3>TopstepX</h3>
+              <p>Using Flipur on TopstepX chart menus and order badges.</p>
+            </Link>
             <Link className="card home-link-card" to="/platforms">
               <h3>Platforms</h3>
-              <p>TradingView and Delta Exchange, in Chrome.</p>
+              <p>TradingView, Delta Exchange, and TopstepX, in Chrome.</p>
             </Link>
             <Link className="card home-link-card" to="/faq">
               <h3>FAQ</h3>

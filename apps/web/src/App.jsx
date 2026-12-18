@@ -30,6 +30,7 @@ import {
   FlipurVsRuleLockPage,
   TradingViewImpulsePage,
   DeltaExchangeImpulsePage,
+  TopstepXImpulsePage,
 } from "./pages/EducationalPages.jsx";
 import { captureReferralFromSearch } from "./lib/referral.js";
 import { captureAttributionFromSearch } from "./lib/attribution.js";
@@ -118,6 +119,7 @@ function Shell() {
         <Route path="/flipur-vs-rule-lock-extensions" element={<FlipurVsRuleLockPage />} />
         <Route path="/tradingview-impulse-trade-prevention" element={<TradingViewImpulsePage />} />
         <Route path="/delta-exchange-impulse-trade-prevention" element={<DeltaExchangeImpulsePage />} />
+        <Route path="/topstepx-impulse-trade-prevention" element={<TopstepXImpulsePage />} />
         <Route path="/reviews" element={<ReviewsPage />} />
         <Route path="/feedback" element={<FeedbackPage />} />
         <Route path="/trial" element={<TrialPage />} />

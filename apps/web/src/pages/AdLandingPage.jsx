@@ -47,7 +47,7 @@ export function MetaLandingPage() {
       seo={{
         title: "Pause the Impulse Click | Flipur",
         description:
-          "Flipur works on the user interface to give a different user experience on TradingView and Delta Exchange. Software tool only. No guaranteed profits. Not financial advice.",
+          "Flipur works on the user interface to give a different user experience on TradingView, Delta Exchange, and TopstepX. Software tool only. No guaranteed profits. Not financial advice.",
         robots: "noindex, follow",
       }}
       copy={metaLanding}
@@ -61,7 +61,7 @@ export function SearchLandingPage() {
       seo={{
         title: "Flipur Chrome Extension: Trading Psychology Software",
         description:
-          "Chrome extension for TradingView and Delta Exchange. Flipur uses the user interface to flip Buy/Sell so you place every order yourself. 24-hour free trial. Not advice.",
+          "Chrome extension for TradingView, Delta Exchange, and TopstepX. Flipur uses the user interface to flip Buy/Sell so you place every order yourself. 24-hour free trial. Not advice.",
         robots: "noindex, follow",
       }}
       copy={searchLanding}

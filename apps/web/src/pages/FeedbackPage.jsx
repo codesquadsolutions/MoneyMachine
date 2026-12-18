@@ -11,7 +11,7 @@ export function FeedbackPage() {
         <div className="w">
           <h1>Want Flipur on your favorite trading platform?</h1>
           <p className="sub">
-            Flipur works on TradingView and Delta Exchange today. Tell us which web terminal or broker you trade on
+            Flipur works on TradingView, Delta Exchange, and TopstepX today. Tell us which web terminal or broker you trade on
             (Dhan, Match-Trader, MT4, MT5, cTrader, Zerodha, anything) and we will use the requests to decide where to
             build next. You can also share an idea, report an issue, or tell us how Flipur is working for you.
           </p>

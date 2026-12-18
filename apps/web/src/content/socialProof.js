@@ -5,7 +5,7 @@
  */
 export const stats = [
   { label: "Hour free trial", value: "24" },
-  { label: "Supported platforms", value: "2" },
+  { label: "Supported platforms", value: "3" },
   { label: "Browser-native", value: "Chrome" },
 ];
 

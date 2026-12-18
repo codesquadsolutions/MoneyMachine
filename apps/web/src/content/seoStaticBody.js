@@ -49,7 +49,7 @@ const homeBody = () => {
   return `<main data-seo-static="1" style="max-width:720px;margin:48px auto;padding:0 22px;font-family:system-ui,sans-serif;line-height:1.55;color:#111">
   <p><strong>${esc(BRAND_LINE)}</strong></p>
   <h1>Good analysis takes hours. Bad execution takes one impulse click.</h1>
-  <p>Chrome extension that flips Buy and Sell button labels on TradingView and Delta Exchange to add a pause before impulse trades. You still place every order. 24-hour free trial. Flipur does not execute trades automatically.</p>
+  <p>Chrome extension that flips Buy and Sell button labels on TradingView, Delta Exchange, and TopstepX to add a pause before impulse trades. You still place every order. 24-hour free trial. Flipur does not execute trades automatically.</p>
   <p>Flipur works on the user interface: on supported order menus and tickets, Buy and Sell trade places, so the control you click places the opposite order. It never clicks or sends an order for you.</p>
   <section>
     <h2>FAQ</h2>
@@ -63,8 +63,10 @@ const homeBody = () => {
       <a href="/about">About</a> ·
       <a href="/how-button-flip-trading-psychology-works">Button-flip psychology</a> ·
       <a href="/tradingview-impulse-trade-prevention">TradingView</a> ·
-      <a href="/delta-exchange-impulse-trade-prevention">Delta Exchange</a>
+      <a href="/delta-exchange-impulse-trade-prevention">Delta Exchange</a> ·
+      <a href="/topstepx-impulse-trade-prevention">TopstepX</a>
     </p>
+
   </nav>
   <p><small>Operated by ${esc(COMPANY.legalName)}, ${esc(COMPANY.city)}. Contact: ${esc(COMPANY.supportEmail)}. Trading involves substantial risk of loss. Not financial advice. No guaranteed profits.</small></p>
 </main>`;
@@ -80,7 +82,7 @@ const PAGE_BODIES = {
         {
           h2: "Who builds Flipur",
           paras: [
-            `${COMPANY.legalName} publishes Flipur for traders who want a pause at the moment of the click. The product flips Buy/Sell button labels on TradingView and Delta Exchange so impulsive execution is harder to complete on autopilot.`,
+            `${COMPANY.legalName} publishes Flipur for traders who want a pause at the moment of the click. The product flips Buy/Sell button labels on TradingView, Delta Exchange, and TopstepX so impulsive execution is harder to complete on autopilot.`,
             "You still place every order. Flipur only changes the user interface.",
           ],
         },
@@ -122,7 +124,7 @@ const PAGE_BODIES = {
           h2: "Cognitive friction at the click",
           paras: [
             "When Buy and Sell labels swap on the ticket or menu, the familiar green/red autopilot path breaks. That mismatch is the pause. Flipur does not decide the trade for you.",
-            "You still choose the price and still place every order. The extension only changes what the buttons say on TradingView and Delta Exchange.",
+            "You still choose the price and still place every order. The extension only changes what the buttons say on TradingView, Delta Exchange, and TopstepX.",
           ],
         },
         {
@@ -146,7 +148,7 @@ const PAGE_BODIES = {
         {
           h2: "Label friction",
           paras: [
-            "Flipur flips button labels on TradingView and Delta Exchange so the control you click places the opposite side at the price you chose. You remain in control of every order.",
+            "Flipur flips button labels on TradingView, Delta Exchange, and TopstepX so the control you click places the opposite side at the price you chose. You remain in control of every order.",
           ],
         },
         {
@@ -190,6 +192,7 @@ const PAGE_BODIES = {
       links: [
         { href: "/platforms", label: "Platforms" },
         { href: "/delta-exchange-impulse-trade-prevention", label: "Delta Exchange" },
+        { href: "/topstepx-impulse-trade-prevention", label: "TopstepX" },
         { href: "/demo", label: "Interactive demo" },
       ],
     }),
@@ -215,6 +218,33 @@ const PAGE_BODIES = {
       links: [
         { href: "/platforms", label: "Platforms" },
         { href: "/tradingview-impulse-trade-prevention", label: "TradingView" },
+        { href: "/topstepx-impulse-trade-prevention", label: "TopstepX" },
+        { href: "/faq", label: "FAQ" },
+      ],
+    }),
+  "/topstepx-impulse-trade-prevention": () =>
+    articleShell({
+      h1: "TopstepX impulse trade prevention with Flipur",
+      lead: `Use ${BRAND_LINE} on TopstepX to flip Buy and Sell labels on chart menus, quantity submenus, and resting order badges. You still place every order.`,
+      sections: [
+        {
+          h2: "What changes on TopstepX",
+          paras: [
+            "On the TopstepX trade chart, Flipur flips Buy and Sell on the right-click order menu (including quantity submenus) and mirrors resting order badge labels while orders are working. Limit and stop pairs stay inverted at the same price. Flipur never places or executes the order for you.",
+            "Turn Flipur off from the Chrome extension popup or chrome://extensions to restore normal TopstepX labels.",
+          ],
+        },
+        {
+          h2: "Important",
+          paras: [
+            "Flipur is not affiliated with Topstep or TopstepX. It is a behavioral friction tool only - not financial advice, and no guaranteed profits or loss prevention. Check Topstep’s rules on browser extensions before live use.",
+          ],
+        },
+      ],
+      links: [
+        { href: "/platforms", label: "Platforms" },
+        { href: "/tradingview-impulse-trade-prevention", label: "TradingView" },
+        { href: "/delta-exchange-impulse-trade-prevention", label: "Delta Exchange" },
         { href: "/faq", label: "FAQ" },
       ],
     }),

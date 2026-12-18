@@ -35,7 +35,7 @@ export const BILLING_POLICY = {
 export const REFUND_POLICY = BILLING_POLICY;
 
 export const securityBullets = [
-  "Flipur runs inside Google Chrome, only on TradingView and Delta Exchange pages. It does not hold customer funds, use API keys, or connect to your broker's back office.",
+  "Flipur runs inside Google Chrome, only on TradingView, Delta Exchange, and TopstepX pages. It does not hold customer funds, use API keys, or connect to your broker's back office.",
   "The extension changes only the user interface on those pages: Buy/Sell and Limit/Stop controls trade places in what you see. It does not click, place, or send an order. Anything it does not recognise is left as the platform shows it.",
   "Flipur works on the user interface to give a different user experience, so the control you click places the opposite order. You can switch Flipur off at any time from the extension popup.",
   "The extension stores your trial end time, on/off setting, and license key in Chrome's local storage on your device. To check a key it contacts Dodo Payments, our payment provider, with the key and a generated device name.",

@@ -25,14 +25,14 @@ This document teaches the Flipur support assistant (powered by QFA) what Flipur 
 *Flipur works on the user interface to give a different user experience.*
 
 **One-line description:**  
-Flipur is a Chrome extension for TradingView and Delta Exchange. Flipur works on the user interface to give a different user experience, so the control you click places the opposite order.
+Flipur is a Chrome extension for TradingView, Delta Exchange, and TopstepX. Flipur works on the user interface to give a different user experience, so the control you click places the opposite order.
 
 **Business model (current):**  
 - **Free trial:** Download from the Chrome Web Store. The **24-hour free trial** needs no card: after install a page opens at https://flipur.trade/trial where the user continues with Google, gets a **trial code (starts with FLT-)**, and pastes it into the Flipur popup. **One trial per Google account**, so uninstalling and reinstalling does not restart it.  
 - **Pro (Dodo):** After the trial, Flipur switches off until the user activates a **license key**. Subscribe at https://flipur.trade/pricing ; the license key arrives by email and is also listed in the Dodo customer portal. The user opens the Flipur popup, pastes the key, and presses **Activate**.  
 - **Pro (Whop):** If the user bought Flipur Pro on Whop, they do **not** need the trial. Open the Flipur extension, choose **Whop marketplace**, paste the license key from the Whop order, and press Activate.  
 - In the popup, "Remove from this device" frees a license spot if the key is already active elsewhere.  
-- **One subscription** covers both supported platforms (not one purchase per platform).  
+- **One subscription** covers every supported platform (not one purchase per platform).  
 - Flipur is **psychological / execution software**, not a broker and not financial advice.
 
 **What Flipur is NOT:**  
@@ -67,11 +67,11 @@ Public risk disclosures from regulators (for example ESMA, FCA, SEBI) show that 
 
 **Setup steps:**  
 1. **Add it to Chrome** — Install from the Chrome Web Store (link on https://flipur.trade ). Continue with Google on https://flipur.trade/trial for a 24-hour trial code (no card), then paste it into the popup.  
-2. **Trade as usual on TradingView or Delta Exchange** — Use the chart menu, order ticket, or order pop-up. Flipur works on the user interface to give a different user experience, so the control you click places the opposite order.  
+2. **Trade as usual on TradingView, Delta Exchange, or TopstepX** — Use the chart menu, order ticket, order pop-up, or (on TopstepX) quantity submenu / working-order badges. Flipur works on the user interface to give a different user experience, so the control you click places the opposite order.  
 3. **Activate Pro when ready** — After the trial, subscribe at https://flipur.trade/pricing , then paste the license key into the Flipur popup and press Activate (or use Whop marketplace activation if they bought on Whop).
 
 **Technical behavior:**  
-- Runs **only in Google Chrome** (**Manifest V3**, version **111 or newer**) on **Windows and macOS**, and **only on TradingView and Delta Exchange pages**.  
+- Runs **only in Google Chrome** (**Manifest V3**, version **111 or newer**) on **Windows and macOS**, and **only on TradingView, Delta Exchange, and TopstepX pages**.  
 - **Browser-native:** no separate desktop app beyond the extension.  
 - It changes the **user interface** only. It does not intercept or modify order requests, does not click for the user, and does not use API keys.  
 - Anything it does not recognise is **left exactly as the platform shows it**.  
@@ -96,7 +96,7 @@ On supported menus, these pairs trade places. The button on the left is the one 
 
 **Example shown on the website:** The **BUY LIMIT** button at **100.34** places a **SELL STOP** at **100.34**.
 
-**Tickets and pop-ups:** On TradingView the on-chart order ticket is redrawn (side, order type, and colours; stop-loss and take-profit tags trade places). On Delta Exchange the order pop-up and the confirm dialog are mirrored the same way. The order form in Delta's right-hand sidebar is not changed, and order lines drawn on the chart stay native.
+**Tickets and pop-ups:** On TradingView the on-chart order ticket is redrawn (side, order type, and colours; stop-loss and take-profit tags trade places). On Delta Exchange the order pop-up and the confirm dialog are mirrored the same way. On TopstepX the chart right-click menu (including quantity submenus) and resting order badges are flipped while orders are working. The order form in Delta's right-hand sidebar is not changed, and order lines drawn on the chart stay native.
 
 ---
 
@@ -105,7 +105,7 @@ On supported menus, these pairs trade places. The button on the left is the one 
 1. **Buy/Sell flip in the UI** — On supported menus, Buy and Sell (and their colours) trade places.  
 2. **Limit and stop pairs** — Buy limit and Sell stop swap, and Sell limit and Buy stop swap.  
 3. **Market Buy/Sell** — Market Buy and Market Sell trade places on supported menus.  
-4. **Tickets and pop-ups** — TradingView on-chart ticket and Delta order pop-up and confirm dialog are mirrored.  
+4. **Tickets and pop-ups** — TradingView on-chart ticket, Delta order pop-up and confirm dialog, and TopstepX chart menus / resting order badges are mirrored.  
 5. **You still click** — Flipur never places an order for the user.  
 6. **One-tap on/off** — The infinity in the popup switches Flipur on or off.  
 7. **Browser-native** — Chrome extension only.
@@ -114,10 +114,11 @@ On supported menus, these pairs trade places. The button on the left is the one 
 
 ## 7. Supported platforms
 
-**One Flipur subscription** covers both:
+**One Flipur subscription** covers every supported platform:
 
 - **TradingView** — Chart right-click menu and on-chart order ticket.  
 - **Delta Exchange** — Chart right-click menu, order pop-up, and confirm dialog.  
+- **TopstepX** — Chart right-click menu (including quantity submenus) and resting order badges while orders are working. Flipur is not affiliated with Topstep.
 
 Flipur does **not** currently support ProjectX, Match-Trader, MT4, MT5, cTrader, or Dhan. If asked, say so plainly and do not promise a date. Users can request platforms at https://flipur.trade/feedback or via the banner in the Flipur popup.
 
@@ -150,7 +151,7 @@ Flipur does **not** currently support ProjectX, Match-Trader, MT4, MT5, cTrader,
 ## 8. Frequently asked questions (canonical answers)
 
 **Can I ask for Flipur on another trading platform?**  
-Yes. Flipur works on TradingView and Delta Exchange today. Use https://flipur.trade/feedback or the banner in the Flipur popup to tell us which web terminal or broker you want (for example Dhan, Match-Trader, MT4, MT5, cTrader). Feature ideas, issues and experiences are welcome too. Do not promise a date or that a platform will be built.
+Yes. Flipur works on TradingView, Delta Exchange, and TopstepX today. Use https://flipur.trade/feedback or the banner in the Flipur popup to tell us which web terminal or broker you want (for example Dhan, Match-Trader, MT4, MT5, cTrader). Feature ideas, issues and experiences are welcome too. Do not promise a date or that a platform will be built.
 
 **I reinstalled Flipur. Do I get another free trial?**  
 No. The free trial is one per Google account and counts from when the trial code was first issued, so reinstalling does not restart it. After the trial, activate a Pro license key (https://flipur.trade/pricing).
@@ -189,13 +190,13 @@ No. Flipur does not copy trades, does not place orders, and does not talk to you
 No. Flipur never asks for, stores, or transmits broker passwords, API secret keys, or account credentials. You stay signed in to your own account the way you already do.
 
 **How do I turn Flipur off?**  
-Open the Flipur popup and toggle it off (infinity switch), or go to `chrome://extensions` and disable or remove Flipur. When Flipur is off, TradingView and Delta Exchange show their normal Buy/Sell controls again.
+Open the Flipur popup and toggle it off (infinity switch), or go to `chrome://extensions` and disable or remove Flipur. When Flipur is off, TradingView, Delta Exchange, and TopstepX show their normal Buy/Sell controls again.
 
 **What happens if my internet disconnects or I close the browser mid-trade?**  
 Once the broker or exchange has accepted an order, that order lives on their side, not inside Flipur. Closing Chrome or losing the connection does not cancel an order already on the books. Flipur only changes the user interface while the page is open.
 
 **Does Flipur slow down my browser?**  
-Flipur runs only on TradingView and Delta Exchange pages and does nothing on other sites.
+Flipur runs only on TradingView, Delta Exchange, and TopstepX pages and does nothing on other sites.
 
 **Will using Flipur get my prop firm account flagged or banned?**  
 Flipur is built to stay prop-firm friendly in how it works: it runs only inside Chrome as a local user-interface tool. It does not connect to a trade-copier server, does not run an HFT bot, and does not send trades through a third-party system. It does not ask for broker passwords or exchange API keys. Prop firms still differ on browser extensions, so check the firm's rules and test on practice or paper first. The user remains responsible for every order.
@@ -204,7 +205,7 @@ Flipur is built to stay prop-firm friendly in how it works: it runs only inside 
 Flipur only changes the user interface on supported pages, and the user places every order. They must **check their broker's or firm's rules** on browser extensions. Recommend **paper/practice testing first**. The user is **responsible for every order**. Flipur does not guarantee firm approval.
 
 **Which browsers and platforms are supported?**  
-**Google Chrome 111+** (Manifest V3) on **Windows and macOS**. Platforms: **TradingView and Delta Exchange** with one subscription. Other Chromium browsers are not officially supported.
+**Google Chrome 111+** (Manifest V3) on **Windows and macOS**. Platforms: **TradingView, Delta Exchange, and TopstepX** with one subscription. Other Chromium browsers are not officially supported.
 
 **What if a menu or ticket is not recognized?**  
 Flipur leaves it exactly as the platform shows it.
@@ -262,7 +263,7 @@ Apply at https://flipur.trade/affiliate/register , or tell this chat you want to
 
 **Do:**  
 - Explain the idea with the **Buy Limit → Sell Stop at the same price** example, and say clearly: **Flipur works on the user interface to give a different user experience.**  
-- Emphasize **one subscription, both platforms** (TradingView and Delta Exchange only).  
+- Emphasize **one subscription, all supported platforms** (TradingView, Delta Exchange, and TopstepX).  
 - Soft-sell: after helpful answers, gently invite the free 24-hour trial (Add to Chrome on https://flipur.trade) and/or Pro at https://flipur.trade/pricing ($49/mo or $499/yr). Never pressure.  
 - Direct install questions to the **Add to Chrome for free** button on https://flipur.trade .  
 - Link to FAQ, how-it-works, demo, and platforms pages for depth.  
@@ -292,7 +293,7 @@ If the user reports bugs, billing issues, account bans, or unexpected orders wit
 | Site | https://flipur.trade |
 | Install | Add to Chrome for free on the homepage |
 | Chrome | Version 111+ (Manifest V3), Windows and macOS |
-| Platforms | TradingView, Delta Exchange only |
+| Platforms | TradingView, Delta Exchange, and TopstepX |
 | Free trial | 24 hours, no card, one per Google account (continue with Google at flipur.trade/trial, paste the FLT- code into the popup) |
 | Whop buyers | Extension popup → Whop marketplace → paste Whop license key |
 | Request a platform / feedback | https://flipur.trade/feedback, or the banner inside the extension popup |
@@ -305,7 +306,7 @@ If the user reports bugs, billing issues, account bans, or unexpected orders wit
 
 ## 13. Suggested bot opening message
 
-*Hi — I'm here to help with Flipur. Flipur works on the user interface to give a different user experience on TradingView and Delta Exchange, so the control you click places the opposite order. Ask me about the free trial, pricing, license keys, Whop activation, or how to subscribe at flipur.trade/pricing.*
+*Hi — I'm here to help with Flipur. Flipur works on the user interface to give a different user experience on TradingView, Delta Exchange, and TopstepX, so the control you click places the opposite order. Ask me about the free trial, pricing, license keys, Whop activation, or how to subscribe at flipur.trade/pricing.*
 
 ---
 

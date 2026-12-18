@@ -50,7 +50,7 @@ export function HowButtonFlipPsychologyPage() {
         the pause - not a lockout, and not an automated decision.
       </p>
       <p>
-        Flipur, trading psychology software for Chrome, applies that label friction on TradingView and Delta Exchange.
+        Flipur, trading psychology software for Chrome, applies that label friction on TradingView, Delta Exchange, and TopstepX.
         You still choose the price. You still place every order. The extension only changes what the buttons say.
       </p>
       <h2>What this is not</h2>
@@ -77,7 +77,7 @@ export function FlipurVsRuleLockPage() {
     >
       <h2>Flipur: Buy/Sell label friction</h2>
       <p>
-        Flipur flips button labels (and related limit/stop pairs) on supported TradingView and Delta Exchange UI so the
+        Flipur flips button labels (and related limit/stop pairs) on supported TradingView, Delta Exchange, and TopstepX UI so the
         control you click places the opposite side at the price you chose. It never clicks, sends, or locks your
         account. You still place every order.
       </p>
@@ -105,6 +105,7 @@ export function TradingViewImpulsePage() {
       related={[
         { to: "/platforms", label: "Platforms" },
         { to: "/delta-exchange-impulse-trade-prevention", label: "Delta Exchange" },
+        { to: "/topstepx-impulse-trade-prevention", label: "TopstepX" },
         { to: "/demo", label: "Interactive demo" },
       ]}
     >
@@ -135,6 +136,7 @@ export function DeltaExchangeImpulsePage() {
       related={[
         { to: "/platforms", label: "Platforms" },
         { to: "/tradingview-impulse-trade-prevention", label: "TradingView" },
+        { to: "/topstepx-impulse-trade-prevention", label: "TopstepX" },
         { to: "/faq", label: "FAQ" },
       ]}
     >
@@ -151,6 +153,39 @@ export function DeltaExchangeImpulsePage() {
       <p>
         Flipur is not affiliated with Delta Exchange. Flipur, trading psychology software for Chrome, is a UI friction
         tool only - not financial advice, and no guaranteed profits or loss prevention.
+      </p>
+    </EduLayout>
+  );
+}
+
+export function TopstepXImpulsePage() {
+  useSeo({ ...SEO.topstepxImpulse, path: SEO.topstepxImpulse.path });
+  return (
+    <EduLayout
+      title="TopstepX impulse trade prevention with Flipur"
+      lead="Use Flipur on TopstepX to flip Buy and Sell labels on chart menus, quantity submenus, and resting order badges so impulsive clicks meet a pause. You still place every order."
+      related={[
+        { to: "/platforms", label: "Platforms" },
+        { to: "/tradingview-impulse-trade-prevention", label: "TradingView" },
+        { to: "/delta-exchange-impulse-trade-prevention", label: "Delta Exchange" },
+        { to: "/faq", label: "FAQ" },
+      ]}
+    >
+      <h2>What changes on TopstepX</h2>
+      <p>
+        On the TopstepX trade chart, Flipur flips Buy and Sell on the right-click order menu (including quantity
+        submenus) and mirrors resting order badge labels while orders are working. Limit and stop pairs stay inverted at
+        the same price. Flipur never places or executes the order for you - it only alters labels and related UI.
+      </p>
+      <p>
+        Turn Flipur off from the Chrome extension popup anytime, or disable/remove it at chrome://extensions, to restore
+        normal TopstepX labels.
+      </p>
+      <h2>Important</h2>
+      <p>
+        Flipur is not affiliated with Topstep or TopstepX. It is a behavioral friction tool only - not financial advice -
+        and does not guarantee profits or prevent losses. Trading involves substantial risk of loss. Check Topstep’s
+        rules on browser extensions and test carefully before live use.
       </p>
     </EduLayout>
   );

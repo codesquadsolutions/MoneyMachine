@@ -16,7 +16,7 @@ export function Privacy() {
       <h2>What Flipur is</h2>
       <p>
         Flipur is a Chrome extension that flips the Buy/Sell and Limit/Stop button text and colours on supported order
-        menus and tickets on TradingView and Delta Exchange, so the button you click places the opposite order. It does
+        menus and tickets on TradingView, Delta Exchange, and TopstepX, so the button you click places the opposite order. It does
         not place orders for you. This website explains the product, sells Pro subscriptions, and hosts our
         partner interest form. Flipur is not a broker and does not give financial advice.
       </p>
@@ -81,7 +81,7 @@ export function Privacy() {
       </p>
       <h2>The extension</h2>
       <p>
-        The extension runs in your browser on TradingView and Delta Exchange pages and changes only what is displayed
+        The extension runs in your browser on TradingView, Delta Exchange, and TopstepX pages and changes only what is displayed
         there. It does not place orders, custody funds, or open brokerage accounts. It stores your trial end time,
         on/off setting, and license key in Chrome's local storage, and it contacts Dodo Payments to activate and
         check your license key. It sends us a message only when you press Send in its feedback form. See <Link to="/security">Security & data</Link> for details.
@@ -110,9 +110,9 @@ export function Terms() {
       <h2>The product</h2>
       <p>
         Flipur is trading psychology software. It flips the Buy/Sell and Limit/Stop button text and colours on
-        supported order menus and tickets on TradingView and Delta Exchange, so the button you click places the
+        supported order menus and tickets on TradingView, Delta Exchange, and TopstepX, so the button you click places the
         opposite order. The button text is flipped by design. Flipur never clicks or places an order for you. One Pro subscription covers
-        both platforms. It is not a broker, not a signal service, and not financial, investment, or trading advice. It
+        every supported platform. It is not a broker, not a signal service, and not financial, investment, or trading advice. It
         is not affiliated with those platforms or any prop firm.
       </p>
       <h2>Subscriptions</h2>

@@ -106,7 +106,7 @@ export function TrialPage() {
             <h1>Your free trial has ended</h1>
             <p className="lead sm">
               This Google account already used its {TRIAL_HOURS}-hour free trial. Flipur Pro keeps it on, with one
-              subscription for TradingView and Delta Exchange.
+              subscription for TradingView, Delta Exchange, and TopstepX.
             </p>
             <Link className="btn p" to="/pricing?src=extension">
               See Pro pricing

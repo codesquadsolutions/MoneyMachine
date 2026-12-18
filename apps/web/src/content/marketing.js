@@ -5,7 +5,22 @@ import { TRIAL_HOURS } from "./download.js";
  * Platforms the current Chrome extension build actually runs on (see its manifest content_scripts).
  * Only list a platform here once the extension supports it.
  */
-export const platforms = [{ name: "TradingView" }, { name: "Delta Exchange" }];
+export const platforms = [
+  { name: "TradingView" },
+  { name: "Delta Exchange" },
+  { name: "TopstepX" },
+];
+
+/** "TradingView, Delta Exchange, and TopstepX" for prose (Oxford comma). */
+export const platformsList =
+  platforms.length <= 1
+    ? platforms[0]?.name || ""
+    : platforms
+        .slice(0, -1)
+        .map((p) => p.name)
+        .join(", ") +
+      ", and " +
+      platforms[platforms.length - 1].name;
 
 /** Shown wherever third-party platform names appear (names only; no logos). */
 export const PLATFORM_DISCLAIMER =
@@ -29,7 +44,7 @@ export const features = [
   [
     "03",
     "Tickets and pop-ups",
-    "On TradingView the on-chart order ticket is redrawn, and on Delta Exchange the order pop-up and confirm dialog are mirrored the same way.",
+    "On TradingView the on-chart order ticket is redrawn; on Delta Exchange the order pop-up and confirm dialog are mirrored; on TopstepX the chart right-click menu and resting order badges are flipped the same way.",
   ],
   [
     "04",
@@ -49,7 +64,7 @@ export const steps = [
   [
     "2",
     "Trade as usual",
-    "Open TradingView or Delta Exchange and use the chart menu, order ticket, or order pop-up the way you always do. Flipur works on the user interface to give a different user experience, so the control you click places the opposite order.",
+    `Open ${platformsList} and use the chart menu, order ticket, or order pop-up the way you always do. Flipur works on the user interface to give a different user experience, so the control you click places the opposite order.`,
   ],
   [
     "3",
@@ -81,7 +96,7 @@ export const howItWorksStory = {
   pillars: [
     {
       title: "Same workspace",
-      body: "Stay on TradingView or Delta Exchange in Chrome. No second desktop app. No broker login shared with us.",
+      body: `Stay on ${platformsList} in Chrome. No second desktop app. No broker login shared with us.`,
     },
     {
       title: "Different experience",
@@ -99,11 +114,11 @@ export const howItWorksStory = {
     },
     {
       title: "Open your usual web terminal",
-      body: "Go to TradingView or Delta Exchange in Chrome and sign in the way you always do. Flipur only runs on those pages. It does not ask for broker passwords or exchange API keys.",
+      body: `Go to ${platformsList} in Chrome and sign in the way you always do. Flipur only runs on those pages. It does not ask for broker passwords or exchange API keys.`,
     },
     {
       title: "Flipur changes the user interface",
-      body: "Flipur works on the user interface to give a different user experience. On supported chart menus, order tickets, and confirm pop-ups, Buy and Sell (including limit and stop pairs) trade places in what you see on screen. The price you pick stays the price you pick.",
+      body: "Flipur works on the user interface to give a different user experience. On supported chart menus, order tickets, confirm pop-ups, and resting order badges, Buy and Sell (including limit and stop pairs) trade places in what you see on screen. The price you pick stays the price you pick.",
     },
     {
       title: "You place the order yourself",
@@ -167,11 +182,11 @@ export const faqs = [
   ],
   [
     "Do I need to give Flipur my broker password or exchange API keys?",
-    "No. Flipur never asks for, stores, or transmits broker passwords, API secret keys, or account credentials. It only changes the user interface on TradingView and Delta Exchange pages in your browser. You stay signed in to your own account the way you already do.",
+    `No. Flipur never asks for, stores, or transmits broker passwords, API secret keys, or account credentials. It only changes the user interface on ${platformsList} pages in your browser. You stay signed in to your own account the way you already do.`,
   ],
   [
     "Which platforms, operating systems, and browsers are supported?",
-    "Flipur is a Chrome extension (Manifest V3) for Google Chrome 111 or newer on Windows and macOS. It works on TradingView and Delta Exchange. One Pro subscription covers both. Want another web terminal? Tell us on flipur.trade/feedback.",
+    `Flipur is a Chrome extension (Manifest V3) for Google Chrome 111 or newer on Windows and macOS. It works on ${platformsList}. One Pro subscription covers every supported platform. Want another web terminal? Tell us on flipur.trade/feedback.`,
   ],
   [
     "What happens if my internet disconnects or I close my browser mid-trade?",
@@ -187,7 +202,7 @@ export const faqs = [
   ],
   [
     "Can I ask for Flipur on another trading platform?",
-    "Yes. Flipur works on TradingView and Delta Exchange today. Use the Feedback page on flipur.trade, or the banner inside the extension, to tell us which web terminal or broker you want next. You can also send feature ideas, report an issue, or share your experience.",
+    `Yes. Flipur works on ${platformsList} today. Use the Feedback page on flipur.trade, or the banner inside the extension, to tell us which web terminal or broker you want next. You can also send feature ideas, report an issue, or share your experience.`,
   ],
   [
     "Why does the user interface show the opposite of what happens?",
@@ -199,7 +214,7 @@ export const faqs = [
   ],
   [
     "Does it slow down my browser?",
-    "Flipur runs only on TradingView and Delta Exchange pages and does nothing on other sites.",
+    `Flipur runs only on ${platformsList} pages and does nothing on other sites.`,
   ],
   [
     "Is it safe to use with my prop firm account?",
@@ -242,5 +257,10 @@ export const platformNotes = {
     does: "Uses the user interface to flip Buy/Sell on the chart right-click menu and mirror the order pop-up and confirm dialog.",
     doesNot: "Does not place orders for you, move funds, or access API keys.",
     firm: "You remain responsible for compliance with Delta and local regulations.",
+  },
+  TopstepX: {
+    does: "Uses the user interface to flip Buy/Sell on the chart right-click menu (including quantity submenus) and resting order badges on the chart while orders are working.",
+    doesNot: "Does not place orders for you, change Topstep account rules, or access your Topstep login. Flipur is not affiliated with Topstep.",
+    firm: "Check Topstep’s rules on browser extensions and test on a practice account first. You remain responsible for every order.",
   },
 };

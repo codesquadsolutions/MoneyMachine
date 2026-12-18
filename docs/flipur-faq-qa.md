@@ -1,11 +1,11 @@
 Question: What does Flipur do?
-Answer: Flipur, trading psychology software for Chrome, flips Buy/Sell button labels on supported TradingView and Delta Exchange order menus and tickets. That label swap adds a moment of cognitive friction before an impulse click. It only changes what you see in the user interface.
+Answer: Flipur, trading psychology software for Chrome, flips Buy/Sell button labels on supported TradingView, Delta Exchange, and TopstepX order menus and tickets. That label swap adds a moment of cognitive friction before an impulse click. It only changes what you see in the user interface.
 
 Question: Does Flipur place or execute trades automatically?
 Answer: No. Flipur does not place, click, send, or execute orders. It only alters button labels and related Buy/Sell UI on supported pages. You still place every order yourself.
 
 Question: Which platforms does Flipur support?
-Answer: Flipur is a Google Chrome extension that works on TradingView and Delta Exchange. One Pro subscription covers both platforms. Flipur is not affiliated with TradingView or Delta Exchange.
+Answer: Flipur is a Google Chrome extension that works on TradingView, Delta Exchange, and TopstepX. One Pro subscription covers every supported platform. Flipur is not affiliated with TradingView, Delta Exchange, or Topstep.
 
 Question: What is the free trial and how much does Flipur Pro cost?
 Answer: Flipur includes a 24-hour free trial after you install from the Chrome Web Store and continue with Google on flipur.trade/trial (no card required; one trial per Google account). After the trial, Flipur Pro is $49 per month or $499 per year, billed through Dodo Payments and renewing until you cancel. Taxes may apply.
@@ -14,7 +14,7 @@ Question: What are the risks and disclaimers?
 Answer: Flipur is a trading psychology and UI friction tool only. It is not financial advice, not a broker, and not a signal service. It does not guarantee profits or prevent losses. Trading involves substantial risk of loss. Past or simulated results do not predict future results.
 
 Question: How do I turn Flipur off or disable it?
-Answer: Open the Flipur Chrome extension popup and toggle it off, or go to chrome://extensions and disable or remove Flipur. When Flipur is off, TradingView and Delta Exchange show their normal Buy/Sell labels again.
+Answer: Open the Flipur Chrome extension popup and toggle it off, or go to chrome://extensions and disable or remove Flipur. When Flipur is off, TradingView, Delta Exchange, and TopstepX show their normal Buy/Sell labels again.
 
 Question: Is there an interactive demo before I install?
 Answer: Yes. Open https://flipur.trade/demo for a simulated chart — no account and no real orders. Right-click, place a sample order, and see how Flipur flips what gets placed at the same price. Short voice notes play on fill, stop, and target (click or tap once if the browser blocks audio). You can also try the interactive chart on the homepage.
@@ -47,10 +47,10 @@ Question: Will using Flipur get my prop firm account flagged or banned?
 Answer: Flipur is built to stay prop-firm friendly in how it works: it runs only inside your Chrome browser as a local user-interface tool. It does not connect to a trade-copier server, does not run an HFT bot, and does not send your trades through a third-party system. It does not ask for broker passwords or exchange API keys. Prop firms still differ on browser extensions and on what they allow, so check your firm's rules and test on a practice or paper account first. You remain responsible for every order placed from your account.
 
 Question: Do I need to give Flipur my broker password or exchange API keys?
-Answer: No. Flipur never asks for, stores, or transmits broker passwords, API secret keys, or account credentials. It only changes the user interface on TradingView and Delta Exchange pages in your browser. You stay signed in to your own account the way you already do.
+Answer: No. Flipur never asks for, stores, or transmits broker passwords, API secret keys, or account credentials. It only changes the user interface on TradingView, Delta Exchange, and TopstepX pages in your browser. You stay signed in to your own account the way you already do.
 
 Question: Which platforms, operating systems, and browsers are supported?
-Answer: Flipur is a Chrome extension (Manifest V3) for Google Chrome 111 or newer on Windows and macOS. It works on TradingView and Delta Exchange. One Pro subscription covers both. Want another web terminal? Tell us on flipur.trade/feedback.
+Answer: Flipur is a Chrome extension (Manifest V3) for Google Chrome 111 or newer on Windows and macOS. It works on TradingView, Delta Exchange, and TopstepX. One Pro subscription covers every supported platform. Want another web terminal? Tell us on flipur.trade/feedback.
 
 Question: What happens if my internet disconnects or I close my browser mid-trade?
 Answer: Once your broker or exchange has accepted an order, that order lives on their side, not inside Flipur. Closing Chrome or losing your connection does not cancel an order that is already on the broker's books. Flipur only changes the user interface while the page is open. It does not keep orders running for you after the browser is gone.
@@ -62,7 +62,7 @@ Question: Is Flipur a trade copier or an automation bot?
 Answer: No. Flipur does not copy trades, does not place orders, and does not talk to your broker through an API. Flipur works on the user interface to give a different user experience, so the control you click places the opposite order. There is no external execution server in the middle.
 
 Question: Can I ask for Flipur on another trading platform?
-Answer: Yes. Flipur works on TradingView and Delta Exchange today. Use the Feedback page on flipur.trade, or the banner inside the extension, to tell us which web terminal or broker you want next. You can also send feature ideas, report an issue, or share your experience.
+Answer: Yes. Flipur works on TradingView, Delta Exchange, and TopstepX today. Use the Feedback page on flipur.trade, or the banner inside the extension, to tell us which web terminal or broker you want next. You can also send feature ideas, report an issue, or share your experience.
 
 Question: Why does the user interface show the opposite of what happens?
 Answer: That is how Flipur works. Flipur works on the user interface to give a different user experience: Buy and Sell trade places on supported menus and tickets, so the control you click places the opposite order. Always check what you are about to place, and switch Flipur off from the popup if you want the normal interface back.
@@ -71,7 +71,7 @@ Question: Does Flipur place orders for me?
 Answer: No. Flipur never clicks, places, or sends an order. It only changes the user interface on supported pages. You place every order yourself.
 
 Question: Does it slow down my browser?
-Answer: Flipur runs only on TradingView and Delta Exchange pages and does nothing on other sites.
+Answer: Flipur runs only on TradingView, Delta Exchange, and TopstepX pages and does nothing on other sites.
 
 Question: Is it safe to use with my prop firm account?
 Answer: Flipur only changes the user interface on supported pages, and you still place every order yourself. Check that your broker or firm's rules allow browser extensions, and test on a practice or paper account first. You are responsible for every order placed from your account.

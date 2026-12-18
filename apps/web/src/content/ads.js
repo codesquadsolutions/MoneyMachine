@@ -16,7 +16,7 @@ export const metaLanding = {
   path: "/lp/meta",
   eyebrow: "Trading psychology for Chrome",
   headline: "Pause the impulse click.",
-  subhead: `Flipur works on the user interface to give a different user experience on TradingView and Delta Exchange, so the control you click places the opposite order. You still place every order yourself. Try it free for ${TRIAL_HOURS} hours.`,
+  subhead: `Flipur works on the user interface to give a different user experience on TradingView, Delta Exchange, and TopstepX, so the control you click places the opposite order. You still place every order yourself. Try it free for ${TRIAL_HOURS} hours.`,
   bullets: [
     "Local Chrome extension: no broker passwords, no exchange API keys",
     "Built as a user-interface tool, not a trade copier or automation bot",
@@ -38,7 +38,7 @@ export const searchLanding = {
   headline: "Flipur: trading psychology software for order discipline.",
   subhead: `Flipur works on the user interface to give a different user experience. On supported menus and tickets, Buy and Sell trade places at the price you chose. It never clicks or sends an order for you. ${TRIAL_HOURS}-hour free trial, no card, Google sign-in for one trial per person.`,
   bullets: [
-    "Works in Google Chrome 111+ on TradingView and Delta Exchange",
+    "Works in Google Chrome 111+ on TradingView, Delta Exchange, and TopstepX",
     "Pro unlocks with a license key after checkout on flipur.trade/pricing",
     "Cancel anytime in the Dodo customer portal (see Billing & cancellation)",
   ],

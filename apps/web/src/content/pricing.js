@@ -8,14 +8,14 @@ export const PRICING = {
     label: "Monthly",
     priceUsd: 49,
     interval: "month",
-    blurb: "Billed monthly. One subscription for TradingView and Delta Exchange.",
+    blurb: "Billed monthly. One subscription for TradingView, Delta Exchange, and TopstepX.",
   },
   yearly: {
     id: "yearly",
     label: "Yearly",
     priceUsd: 499,
     interval: "year",
-    blurb: "Billed once a year. One subscription for TradingView and Delta Exchange.",
+    blurb: "Billed once a year. One subscription for TradingView, Delta Exchange, and TopstepX.",
   },
 };
 
