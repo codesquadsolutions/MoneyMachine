@@ -19,6 +19,7 @@ import { buildSystemPrompt, formatContext } from "./lib/prompt.js";
 import { withSoftCta, WELCOME_SALES, isGreeting, wantsDetail, shortenAnswer } from "./lib/sales.js";
 import { handleAffiliateTurn, isAffiliateActive, wantsAffiliateIntake } from "./lib/affiliateIntake.js";
 import { createLiveKnowledge } from "./lib/liveKb.js";
+import { starterAnswer } from "./lib/starters.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -223,6 +224,12 @@ app.post("/api/v1/chat/:botId", perIp, async (req, res) => {
         remember(session, message, aff.reply);
         return res.set("Cache-Control", "no-store").json({ reply: aff.reply, source: "affiliate" });
       }
+    }
+
+    const starter = starterAnswer(message);
+    if (starter) {
+      remember(session, message, starter.reply);
+      return res.set("Cache-Control", "no-store").json({ reply: starter.reply, source: "starter" });
     }
 
     if (isGreeting(message) && !session.turns.length) {

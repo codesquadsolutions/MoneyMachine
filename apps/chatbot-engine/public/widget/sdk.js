@@ -27,7 +27,7 @@
 (function () {
   "use strict";
   // Bump when the SDK changes so a new script can replace a stale in-memory widget.
-  var WIDGET_VERSION = "2026-12-15-human-pause";
+  var WIDGET_VERSION = "2026-12-19-starter-chips";
   if (window.__chatWidgetLoaded === WIDGET_VERSION) return;
   if (window.__chatWidgetLoaded) {
     var stale = document.getElementById("chat-widget-host");
@@ -117,6 +117,11 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb
 .note{padding:0 12px 4px;background:#fff;font-size:11px;color:#64748b;text-align:center}\
 .powered{padding:0 12px 10px;background:#fff;font-size:11px;color:#64748b;text-align:center;letter-spacing:.02em}\
 .powered b{color:#0f172a;font-weight:700}\
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 10px;background:#fff}\
+.chip{border:1px solid #cbd5e1;border-radius:9999px;padding:6px 12px;font-size:12px;font-weight:600;color:#0f172a;background:#f8fafc}\
+.chip:hover{border-color:var(--accent);background:#fff}\
+.chip:disabled{opacity:.45;cursor:not-allowed}\
+.chip:focus-visible{outline:2px solid #0f172a;outline-offset:2px}\
 @media (max-width:480px){.root{bottom:0}.root.right{right:0}.root.left{left:0}\
 .launcher{margin:0 16px 16px auto;display:grid}.left .launcher{margin:0 auto 16px 16px}\
 .panel{position:fixed;inset:0;width:100%;max-width:none;height:100%;border-radius:0;border:0}\
@@ -164,7 +169,22 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb
   var sendBtn = el("button", "send"); sendBtn.innerHTML = ICON_SEND; sendBtn.setAttribute("aria-label", "Send message");
   foot.appendChild(input); foot.appendChild(sendBtn);
 
-  panel.appendChild(head); panel.appendChild(msgs); panel.appendChild(foot);
+  var chips = el("div", "chips");
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", "Suggested questions");
+  var STARTERS = [
+    { label: "What is Flipur?", q: "What is Flipur?" },
+    { label: "How it works?", q: "How it works?" },
+    { label: "Pricing", q: "Pricing" },
+  ];
+  STARTERS.forEach(function (item) {
+    var chip = el("button", "chip", item.label);
+    chip.type = "button";
+    chip.addEventListener("click", function () { ask(item.q); });
+    chips.appendChild(chip);
+  });
+
+  panel.appendChild(head); panel.appendChild(msgs); panel.appendChild(chips); panel.appendChild(foot);
   panel.appendChild(el("div", "note", script.getAttribute("data-disclaimer") || "Answers are AI-generated and may contain mistakes."));
   // "Powered by QFA" footer (label is configurable via data-powered-by; textContent only).
   var powered = el("div", "powered");
@@ -276,6 +296,15 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb
   function setBusy(next) {
     busy = next;
     sendBtn.disabled = next;
+    Array.prototype.forEach.call(chips.querySelectorAll(".chip"), function (chip) {
+      chip.disabled = next;
+    });
+  }
+
+  function ask(text) {
+    if (!text || busy) return;
+    input.value = text;
+    send();
   }
 
   function humanPauseMs(replyText, startedAt) {

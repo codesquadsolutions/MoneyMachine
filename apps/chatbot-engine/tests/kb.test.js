@@ -16,6 +16,7 @@ import { mergeHits } from "../lib/embeddings.js";
 import { withSoftCta, isGreeting, shortenAnswer } from "../lib/sales.js";
 import { wantsAffiliateIntake, startAffiliateIntake, handleAffiliateTurn } from "../lib/affiliateIntake.js";
 import { entriesFromLivePayload, mergeKnowledge } from "../lib/liveKb.js";
+import { starterAnswer } from "../lib/starters.js";
 
 const kbDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../kb");
 
@@ -119,6 +120,34 @@ test("greeting and shorten helpers", () => {
   const shortened = shortenAnswer(withUrl, false);
   assert.match(shortened, /https:\/\/flipur\.trade\/demo/);
   assert.doesNotMatch(shortened, /https:\/\/flipur\.(?!\w)/);
+});
+
+test("starter chips return locked answers", () => {
+  const what = starterAnswer("What is Flipur?");
+  assert.ok(what);
+  assert.equal(what.id, "what");
+  assert.match(what.reply, /trading psychology software/i);
+  assert.match(what.reply, /does not place orders/i);
+
+  const how = starterAnswer("How it works?");
+  assert.ok(how);
+  assert.equal(how.id, "how");
+  assert.match(how.reply, /Limit buy = limit sell stop/);
+  assert.match(how.reply, /Limit sell = limit buy stop/);
+  assert.match(how.reply, /Limit buy stop = limit sell/);
+  assert.match(how.reply, /Limit sell stop = limit buy/);
+  assert.match(how.reply, /never turns those into market orders/i);
+  assert.match(how.reply, /https:\/\/flipur\.trade\/demo/);
+
+  const price = starterAnswer("Pricing");
+  assert.ok(price);
+  assert.equal(price.id, "pricing");
+  assert.match(price.reply, /\$49/);
+  assert.match(price.reply, /\$499/);
+  assert.match(price.reply, /https:\/\/flipur\.trade\/pricing/);
+
+  assert.equal(starterAnswer("how much is the weather"), null);
+  assert.equal(starterAnswer("cancel my subscription"), null);
 });
 
 test("live KB payload merges over local FAQ", () => {
