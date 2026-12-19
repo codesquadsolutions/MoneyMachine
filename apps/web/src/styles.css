@@ -1792,6 +1792,24 @@ footer .w { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: spa
   border: 0;
   background: var(--bg);
 }
+.demo-term.is-fs:not(:fullscreen),
+.demo-term--compact.is-fs:not(:fullscreen),
+.hero-demo-widget .demo-term.is-fs:not(:fullscreen) {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: -webkit-fill-available;
+  height: 100dvh;
+  max-height: none;
+  min-height: 0;
+  border-radius: 0;
+  border: 0;
+  z-index: 90;
+  background: var(--bg);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+body.demo-fs-lock { overflow: hidden; }
 
 .demo-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;

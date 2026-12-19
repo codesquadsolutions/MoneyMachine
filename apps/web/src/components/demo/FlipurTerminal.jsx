@@ -43,6 +43,7 @@ export default function FlipurTerminal({ storeUrl, compact = false }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const termRef = useRef(null);
   const voiceMutedRef = useRef(false);
+  const cssFsRef = useRef(false);
 
   useEffect(() => {
     voiceMutedRef.current = voiceMuted;
@@ -132,30 +133,84 @@ export default function FlipurTerminal({ storeUrl, compact = false }) {
     };
   }, [menu, card]);
 
+  function fitChart() {
+    requestAnimationFrame(() => engineRef.current?.fit?.());
+  }
+
+  function setCssFullscreen(on) {
+    cssFsRef.current = on;
+    setIsFullscreen(on);
+    document.body.classList.toggle("demo-fs-lock", on);
+    fitChart();
+  }
+
   useEffect(() => {
     const onFs = () => {
       const node = termRef.current;
-      const active = Boolean(document.fullscreenElement && node && document.fullscreenElement === node);
-      setIsFullscreen(active);
-      // Lightweight Charts needs a resize after the box changes.
-      requestAnimationFrame(() => engineRef.current?.fit?.());
+      const nativeEl = document.fullscreenElement || document.webkitFullscreenElement;
+      const native = Boolean(nativeEl && node && nativeEl === node);
+      if (native) {
+        cssFsRef.current = false;
+        document.body.classList.remove("demo-fs-lock");
+        setIsFullscreen(true);
+      } else if (!cssFsRef.current) {
+        setIsFullscreen(false);
+      }
+      fitChart();
     };
     document.addEventListener("fullscreenchange", onFs);
-    return () => document.removeEventListener("fullscreenchange", onFs);
+    document.addEventListener("webkitfullscreenchange", onFs);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFs);
+      document.removeEventListener("webkitfullscreenchange", onFs);
+      document.body.classList.remove("demo-fs-lock");
+    };
   }, []);
+
+  useEffect(() => {
+    if (!isFullscreen || !cssFsRef.current) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") setCssFullscreen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isFullscreen]);
 
   async function toggleFullscreen() {
     const node = termRef.current;
     if (!node) return;
-    try {
-      if (document.fullscreenElement === node) {
-        await document.exitFullscreen();
-      } else {
-        await node.requestFullscreen();
-      }
-    } catch {
-      /* browser blocked fullscreen; ignore */
+
+    if (cssFsRef.current) {
+      setCssFullscreen(false);
+      return;
     }
+
+    const nativeEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (nativeEl === node) {
+      try {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch {
+        /* native exit failed */
+      }
+      return;
+    }
+
+    const canNative = Boolean(
+      (document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+        (node.requestFullscreen || node.webkitRequestFullscreen),
+    );
+    if (canNative) {
+      try {
+        if (node.requestFullscreen) await node.requestFullscreen();
+        else node.webkitRequestFullscreen();
+        return;
+      } catch {
+        /* iPhone Safari and blocked fullscreen fall through to CSS */
+      }
+    }
+
+    setCssFullscreen(true);
   }
 
   function openMenuAt(clientX, clientY) {

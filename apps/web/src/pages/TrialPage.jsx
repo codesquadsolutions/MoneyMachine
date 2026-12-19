@@ -15,6 +15,9 @@ function friendly(err) {
   if (code === "auth/popup-blocked") {
     return "Your browser blocked the Google sign-in window. Allow pop-ups for flipur.trade and try again.";
   }
+  if (code === "auth/internal-error") {
+    return "Google sign-in could not start. Please try again.";
+  }
   if (code === "auth/unauthorized-domain") {
     return "Sign-in is not enabled for this address yet. Open https://flipur.trade/trial and try again.";
   }
