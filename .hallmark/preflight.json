@@ -1,19 +1,23 @@
 {
-  "scanned": "2026-12-14",
-  "findings": {
-    "fonts": "Inter / Plus Jakarta Sans as --font-body (styles.css:37); no separate display face; mono for demo terminal",
-    "palette": "Dark atmospheric: --bg #0b0e14, neon green --g #38ff3c from infinity artwork, muted --m, buy/sell tokens",
-    "motion": "CSS transitions on opacity/transform; neon infinity breathing; prefers-reduced-motion present in places",
-    "spacing": "Ad-hoc lengths; no --space-* scale; .w max-width 1120px",
-    "framework": "Vite 6 + React 19 SPA, react-router-dom, Firebase Hosting; Hallmark polish stamp already on styles.css"
+  "at": "2026-12-19T03:41:00+05:30",
+  "project": "MoneyMachine / Flipur web",
+  "path": "apps/web",
+  "designMd": null,
+  "brand": {
+    "name": "FLIPUR",
+    "domain": "flipur.trade",
+    "anchor": "#38ff3c",
+    "faces": ["Inter / Plus Jakarta Sans via --font-body", "mono via --mono"],
+    "preserved": "Neon green from extension infinity art; dark ground; existing token block in styles.css"
   },
-  "preserve": [
-    "FLIPUR wordmark + neon infinity mark",
-    "Neon green brand from extension artwork",
-    "Buy Limit → Sell Stop flip card",
-    "Interactive demo terminal wiring",
-    "All routes, checkout, trial, affiliate flows",
-    "Compliance / risk / legal copy"
-  ],
-  "introduce": []
+  "stamp": {
+    "file": "apps/web/src/styles.css:1",
+    "genre": "atmospheric (inferred, prior polish 2026-12-16)",
+    "mode": "checked · redesign: polish"
+  },
+  "framework": "Vite + React + React Router",
+  "devServer": "http://127.0.0.1:5173",
+  "prod": "https://flipur.trade",
+  "auditScope": ["/", "/pricing", "/reviews", "/platforms"],
+  "introduced": "none (audit only)"
 }
