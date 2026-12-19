@@ -27,9 +27,9 @@ export const SEO = {
   },
   reel: {
     path: "/reel",
-    title: "What Flipur Is: Product Reel | Flipur",
+    title: "What Flipur Is: Product Demo | Flipur",
     description:
-      "Watch a short reel on what Flipur does, why it was built, and how it works in your browser. Software tool only, not financial advice.",
+      "Watch a short demo of what Flipur does: the same click with Flipur off and on. Software tool only, not financial advice.",
   },
   features: {
     path: "/features",

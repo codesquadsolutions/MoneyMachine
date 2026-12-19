@@ -111,7 +111,11 @@ export function AffiliateRegister() {
           Share at least one channel (Instagram, YouTube, Snapchat, LinkedIn, Discord, or Telegram). By applying you agree to our{" "}
           <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.
         </p>
-        {error ? <p className="err">{error}</p> : null}
+        {error ? (
+          <p className="err" role="alert">
+            {error}
+          </p>
+        ) : null}
         <button className="btn p" type="submit" disabled={busy}>
           {busy ? "Sending…" : "Show interest"}
         </button>

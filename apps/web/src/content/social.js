@@ -5,7 +5,7 @@
  */
 export const SOCIAL_LINKS = [
   { id: "instagram", label: "Instagram", url: "https://www.instagram.com/flipurtrade" },
-  { id: "youtube", label: "YouTube", url: "https://www.youtube.com/flipur" },
+  { id: "youtube", label: "YouTube", url: "https://www.youtube.com/@flipur" },
   { id: "discord", label: "Discord", url: "https://discord.com/invite/zrXgKGurS" },
   { id: "telegram", label: "Telegram", url: "https://t.me/flipurtrade" },
 ];

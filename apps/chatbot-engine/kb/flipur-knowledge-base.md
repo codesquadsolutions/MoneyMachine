@@ -4,7 +4,7 @@
 **Website:** https://flipur.trade  
 **Brand:** Flipur / Flipur.trade  
 **Support email:** support@flipur.trade  
-**Social:** https://www.instagram.com/flipurtrade · https://www.youtube.com/flipur · https://discord.com/invite/zrXgKGurS · https://t.me/flipurtrade  
+**Social:** https://www.instagram.com/flipurtrade · https://www.youtube.com/@flipur · https://discord.com/invite/zrXgKGurS · https://t.me/flipurtrade  
 
 ---
 

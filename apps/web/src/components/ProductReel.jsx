@@ -1,14 +1,19 @@
-const PROFILE = "https://www.instagram.com/flipurtrade";
-const REEL = "https://www.instagram.com/reel/DfHMFAPplnx/embed";
+const VIDEO_ID = "C6fJnj3DTmA";
+const EMBED = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}`;
+const WATCH = `https://www.youtube.com/watch?v=${VIDEO_ID}`;
+const CHANNEL = "https://www.youtube.com/@flipur";
 
-export function InstagramFollow() {
+export function YoutubeFollow() {
   return (
     <p className="insta">
-      Follow our{" "}
-      <a href={PROFILE} target="_blank" rel="noopener noreferrer">
-        Instagram
-      </a>{" "}
-      for live updates.
+      Watch on{" "}
+      <a href={WATCH} target="_blank" rel="noopener noreferrer">
+        YouTube
+      </a>
+      {" · "}
+      <a href={CHANNEL} target="_blank" rel="noopener noreferrer">
+        @flipur
+      </a>
     </p>
   );
 }
@@ -17,10 +22,11 @@ export function ProductReel() {
   return (
     <iframe
       className="reel-frame"
-      src={REEL}
-      title="Flipur reel: what it is, why it was built, and how a flip works"
-      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+      src={EMBED}
+      title="Flipur demo: same click, opposite side"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin"
     />
   );
 }

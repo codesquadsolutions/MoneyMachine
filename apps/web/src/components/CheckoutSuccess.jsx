@@ -129,7 +129,7 @@ export function CheckoutSuccess() {
           {succeeded ? (
             <>
               {" "}
-              Whop or email license keys still work under Trial code / license key in the extension popup.
+              License keys from your Dodo receipt still work under Trial code / license key in the extension popup.
             </>
           ) : null}
         </p>

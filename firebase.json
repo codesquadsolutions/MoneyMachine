@@ -31,15 +31,16 @@
             { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
             {
               "key": "Content-Security-Policy",
-              "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://browser.sentry-cdn.com https://js.sentry-cdn.com https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://chat.flipur.trade; connect-src 'self' https://api.flipur.trade https://chat.flipur.trade https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://apis.google.com https://accounts.google.com https://*.sentry.io https://live.dodopayments.com https://test.dodopayments.com https://fonts.googleapis.com https://fonts.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; frame-src 'self' https://js.stripe.com https://checkout.dodopayments.com https://test.checkout.dodopayments.com https://www.googletagmanager.com https://flipur-trade.firebaseapp.com https://accounts.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; upgrade-insecure-requests"
+              "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://browser.sentry-cdn.com https://js.sentry-cdn.com https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://chat.flipur.trade; worker-src 'self' blob:; connect-src 'self' https://api.flipur.trade https://chat.flipur.trade https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://apis.google.com https://accounts.google.com https://*.sentry.io https://live.dodopayments.com https://test.dodopayments.com https://fonts.googleapis.com https://fonts.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://js.stripe.com https://checkout.dodopayments.com https://test.checkout.dodopayments.com https://www.googletagmanager.com https://flipur-trade.firebaseapp.com https://accounts.google.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; upgrade-insecure-requests"
             }
           ]
         }
       ],
-      "rewrites": [
+      "redirects": [
         {
-          "source": "**",
-          "destination": "/index.html"
+          "source": "/refunds",
+          "destination": "/billing",
+          "type": 301
         }
       ]
     },

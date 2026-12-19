@@ -175,7 +175,11 @@ export function AffiliateDashboard() {
         </div>
       )}
 
-      {error ? <p className="err">{error}</p> : null}
+      {error ? (
+        <p className="err" role="alert">
+          {error}
+        </p>
+      ) : null}
       {busy && tab === "overview" ? <p className="muted sm">Loading…</p> : null}
     </main>
   );

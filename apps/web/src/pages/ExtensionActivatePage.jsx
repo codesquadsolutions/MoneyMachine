@@ -99,7 +99,11 @@ export function ExtensionActivatePage() {
           <button className="btn p" type="button" disabled={busy} onClick={activate}>
             {busy ? "Activating…" : "Continue with Google"}
           </button>
-          {error ? <p className="err">{error}</p> : null}
+          {error ? (
+            <p className="err" role="alert">
+              {error}
+            </p>
+          ) : null}
           <p className="muted sm" style={{ marginTop: 16 }}>
             Still on a free trial? Get your code at <Link to="/trial">/trial</Link>. Need to subscribe first?{" "}
             <Link to="/pricing">Pricing</Link>.

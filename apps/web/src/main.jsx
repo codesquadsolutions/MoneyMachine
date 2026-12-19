@@ -1,12 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import * as Sentry from "@sentry/react";
-import "./sentry";
+import { Sentry } from "./sentry";
 import App from "./App";
 import "./styles.css";
 import { initConsent } from "./lib/consent";
 
-// Tracking and ad-measurement scripts load only after the visitor accepts (see lib/consent.js).
+// Tracking, replay, and error reporting load only after the visitor accepts (see lib/consent.js).
 initConsent();
 
 createRoot(document.getElementById("root"), {

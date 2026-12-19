@@ -11,6 +11,8 @@ export function FeedbackForm({ initialCategory = "platform_request" }) {
   const [error, setError] = useState("");
   const [sent, setSent] = useState(null);
   const sentRef = useRef(null);
+  const platformRef = useRef(null);
+  const messageRef = useRef(null);
 
   useEffect(() => {
     if (sent) sentRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -32,10 +34,12 @@ export function FeedbackForm({ initialCategory = "platform_request" }) {
     };
     if (isPlatform && !payload.platformName) {
       setError("Tell us which trading platform or web terminal you want.");
+      platformRef.current?.focus();
       return;
     }
     if (!isPlatform && payload.message.length < 3) {
       setError("Add a short message.");
+      messageRef.current?.focus();
       return;
     }
     setBusy(true);
@@ -91,17 +95,29 @@ export function FeedbackForm({ initialCategory = "platform_request" }) {
           Trading platform / web terminal {isPlatform ? <b className="req">*</b> : <span className="opt">(optional)</span>}
         </span>
         <input
+          ref={platformRef}
           value={form.platformName}
           onChange={set("platformName")}
           maxLength={80}
           autoComplete="off"
+          aria-invalid={Boolean(error) && isPlatform}
+          aria-describedby={error ? "feedback-form-error" : undefined}
           placeholder="Type any web terminal or broker (e.g., Dhan, Match-Trader, MT4, MT5, cTrader...)"
         />
       </label>
 
       <label>
         <span>Message / details</span>
-        <textarea value={form.message} onChange={set("message")} rows={5} maxLength={2000} placeholder={current.placeholder} />
+        <textarea
+          ref={messageRef}
+          value={form.message}
+          onChange={set("message")}
+          rows={5}
+          maxLength={2000}
+          aria-invalid={Boolean(error) && !isPlatform}
+          aria-describedby={error ? "feedback-form-error" : undefined}
+          placeholder={current.placeholder}
+        />
       </label>
 
       <label>
@@ -128,7 +144,11 @@ export function FeedbackForm({ initialCategory = "platform_request" }) {
         name="website"
       />
 
-      {error ? <p className="err">{error}</p> : null}
+      {error ? (
+        <p className="err" id="feedback-form-error" role="alert">
+          {error}
+        </p>
+      ) : null}
       <button className="btn p fb-submit" type="submit" disabled={busy}>
         {busy ? "Sending…" : "Send"}
       </button>

@@ -267,8 +267,11 @@ router.post("/ticket", async (req, res) => {
 
 router.post("/checkout", checkoutLimiter, async (req, res) => {
   try {
-    const email = String(req.body?.email || "").trim();
-    if (!email) throw httpError(400, "Email is required.");
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    if (!email) throw httpError(400, "Enter your email to continue.", "invalid-argument");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw httpError(400, "Enter a valid email address.", "invalid-argument");
+    }
     const name = String(req.body?.name || "").trim();
     const discountCode = normalizeCode(req.body?.discountCode || req.body?.ref || "");
     const plan = normalizePlan(req.body?.plan);

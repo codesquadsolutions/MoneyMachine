@@ -299,7 +299,11 @@ export function ReviewsPage() {
 
       <section>
         <div className="w">
-          {loadError ? <p className="err">{loadError}</p> : null}
+          {loadError ? (
+            <p className="err" role="alert">
+              {loadError}
+            </p>
+          ) : null}
 
           <div className="reviews-split">
             <div className="reviews-split-main">
@@ -380,7 +384,11 @@ export function ReviewsPage() {
                       />
                     </label>
                     <input type="text" name="hp" tabIndex={-1} autoComplete="off" className="fb-hp" aria-hidden="true" />
-                    {formError ? <p className="err">{formError}</p> : null}
+                    {formError ? (
+                      <p className="err" role="alert">
+                        {formError}
+                      </p>
+                    ) : null}
                     <button className="btn p" type="submit" disabled={busy}>
                       {busy ? "Submitting…" : "Continue with Google & submit"}
                     </button>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { SEO, useSeo } from "../seo";
 import { callAffiliate } from "../lib/callables";
@@ -9,6 +9,8 @@ import { TRIAL_HOURS } from "../content/download";
 import { COMPANY } from "../content/trust";
 import { TestimonialsSection } from "../components/TrustStrip";
 import { AdsTrustPath } from "../components/AdsTrustPath";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function PricingPlanCard({ planKey, selected, onSelect, holiday }) {
   const plan = PRICING[planKey];
@@ -63,6 +65,7 @@ export function PricingPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const emailRef = useRef(null);
 
   const ref = getStoredReferral();
   const urlCode = String(params.get("code") || "").trim().toUpperCase();
@@ -92,9 +95,15 @@ export function PricingPage() {
 
   async function onCheckout() {
     setError("");
-    const checkoutEmail = email.trim();
+    const checkoutEmail = email.trim().toLowerCase();
     if (!checkoutEmail) {
       setError("Enter your email to continue.");
+      emailRef.current?.focus();
+      return;
+    }
+    if (!EMAIL_RE.test(checkoutEmail)) {
+      setError("Enter a valid email address.");
+      emailRef.current?.focus();
       return;
     }
     setBusy(true);
@@ -195,10 +204,14 @@ export function PricingPage() {
             <label className="pricing-email">
               <span>Email for receipts &amp; access</span>
               <input
+                ref={emailRef}
                 type="email"
+                inputMode="email"
                 autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "pricing-checkout-error" : undefined}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </label>
@@ -215,7 +228,11 @@ export function PricingPage() {
                 page before you pay.
               </p>
             ) : null}
-            {error ? <p className="err">{error}</p> : null}
+            {error ? (
+              <p className="err" id="pricing-checkout-error" role="alert">
+                {error}
+              </p>
+            ) : null}
             <p className="pricing-note muted sm">
               By subscribing you agree to the <Link to="/terms">Terms of Service</Link>. Flipur is a software tool, not
               financial advice, and does not guarantee any trading result. Trading involves substantial risk of loss.

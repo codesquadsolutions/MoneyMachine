@@ -22,8 +22,9 @@ export function CookieConsent() {
   return (
     <div className="cookie-banner" role="dialog" aria-label="Cookie preferences">
       <p>
-        We use cookies and similar tools for analytics and advertising measurement only if you allow it. Essential
-        storage, such as remembering a referral code, is always on. See our <Link to="/privacy">Privacy Policy</Link>.
+        We use cookies and similar tools for analytics, session replay, and advertising measurement only if you allow
+        it. Essential storage, such as remembering a referral code, is always on. See our{" "}
+        <Link to="/privacy">Privacy Policy</Link>.
       </p>
       <div className="cookie-actions">
         <button type="button" className="btn s sm" onClick={() => choose("denied")}>

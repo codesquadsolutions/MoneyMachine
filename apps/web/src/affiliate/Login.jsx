@@ -37,7 +37,11 @@ export function AffiliateLogin() {
           Password
           <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
         </label>
-        {error ? <p className="err">{error}</p> : null}
+        {error ? (
+          <p className="err" role="alert">
+            {error}
+          </p>
+        ) : null}
         <button className="btn p" type="submit" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
         </button>

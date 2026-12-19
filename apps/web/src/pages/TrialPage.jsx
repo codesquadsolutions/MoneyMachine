@@ -123,8 +123,8 @@ export function TrialPage() {
               into the Flipur extension.
             </p>
             <p className="muted sm">
-              <strong>Bought Flipur Pro on Whop?</strong> You don&rsquo;t need this trial. Open the Flipur extension,
-              choose &ldquo;Whop marketplace&rdquo;, paste the license key from your Whop order and press Activate.
+              <strong>Already subscribed?</strong> You don&rsquo;t need this trial. Open the Flipur extension and
+              Activate Pro with the same Google account you paid with, or paste the license key from your Dodo receipt.
             </p>
             <button className="btn p" type="button" disabled={busy} onClick={start}>
               {busy ? "Working…" : "Continue with Google"}

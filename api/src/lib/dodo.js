@@ -2,12 +2,21 @@ import DodoPayments from "dodopayments";
 import { FLIPUR_DODO_PRODUCT_IDS } from "./dodoProducts.js";
 import { siteOrigin } from "./constants.js";
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function env(name, fallback = "") {
   return String(process.env[name] || fallback).trim();
 }
 
 function environment() {
   return process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode" ? "live_mode" : "test_mode";
+}
+
+function clientError(message, code) {
+  const error = new Error(message);
+  error.code = code;
+  error.status = 400;
+  return error;
 }
 
 export function dodoClient() {
@@ -24,16 +33,67 @@ export function dodoApiConfigured() {
   return Boolean(env("DODO_PAYMENTS_API_KEY"));
 }
 
+function isNotFound(err) {
+  const status = err?.status || err?.statusCode || err?.status_code;
+  return status === 404;
+}
+
+async function listAllDiscounts(client) {
+  const found = [];
+  const pager = client.discounts.list({ page_size: 100, page_number: 0 });
+  if (pager && typeof pager[Symbol.asyncIterator] === "function") {
+    for await (const item of pager) found.push(item);
+    return found;
+  }
+  const page = await pager;
+  return page?.items || page?.data || [];
+}
+
+/** SDK 1.53 has no retrieveByCode; later SDKs do. Fall back to listing by code. */
+async function lookupDiscount(client, code) {
+  const normalized = String(code || "").trim().toUpperCase();
+  if (!normalized) return null;
+  if (typeof client.discounts.retrieveByCode === "function") {
+    try {
+      return await client.discounts.retrieveByCode(normalized);
+    } catch (err) {
+      if (isNotFound(err)) return null;
+      console.error("dodo.discounts.retrieveByCode", err.message || err);
+      throw clientError("Could not verify the discount code. Try again.", "failed-precondition");
+    }
+  }
+  try {
+    const all = await listAllDiscounts(client);
+    return all.find((item) => String(item.code || "").toUpperCase() === normalized) || null;
+  } catch (err) {
+    console.error("dodo.discounts.list", err.message || err);
+    throw clientError("Could not verify the discount code. Try again.", "failed-precondition");
+  }
+}
+
+function discountUsable(discount) {
+  if (!discount?.code) return false;
+  if (discount.expires_at) {
+    const exp = Date.parse(discount.expires_at);
+    if (Number.isFinite(exp) && exp < Date.now()) return false;
+  }
+  if (discount.usage_limit != null && Number(discount.times_used) >= Number(discount.usage_limit)) {
+    return false;
+  }
+  return true;
+}
+
 /** @returns {Promise<string|null>} discount id */
 export async function ensureDodoDiscount({ code, affiliateId, commissionBps, required = false }) {
   const client = dodoClient();
   if (!client) return null;
   const normalized = String(code).toUpperCase();
   try {
-    const existing = await client.discounts.retrieveByCode(normalized);
-    return existing.discount_id || existing.id || null;
-  } catch {
-    // not found — create
+    const existing = await lookupDiscount(client, normalized);
+    if (existing) return existing.discount_id || existing.id || null;
+  } catch (err) {
+    if (required) throw err;
+    console.error("dodo.discounts.lookup failed", err.message || err);
   }
   try {
     const created = await client.discounts.create({
@@ -66,23 +126,26 @@ function resolveProductId(plan) {
 
 const AUTORENEW_PERCENT = 5;
 
-async function discountCodeIfValid(client, code) {
+async function requireValidDiscountCode(client, code) {
   const normalized = String(code || "").trim().toUpperCase();
   if (!normalized) return null;
-  try {
-    await client.discounts.retrieveByCode(normalized);
-    return normalized;
-  } catch {
-    return null;
+  const discount = await lookupDiscount(client, normalized);
+  if (!discountUsable(discount)) {
+    throw clientError(`Discount code ${normalized} is not valid.`, "invalid-argument");
   }
+  return normalized;
 }
 
 export async function ensureAutorenewDiscount() {
   const client = dodoClient();
   if (!client) return null;
   const fromEnv = (env("DODO_AUTORENEW_DISCOUNT_CODE") || "AUTORENEW5").toUpperCase();
-  const existing = await discountCodeIfValid(client, fromEnv);
-  if (existing) return existing;
+  try {
+    const existing = await lookupDiscount(client, fromEnv);
+    if (discountUsable(existing)) return fromEnv;
+  } catch (err) {
+    console.error("dodo.autorenew lookup failed", err.message || err);
+  }
   try {
     await client.discounts.create({
       type: "percentage",
@@ -94,6 +157,20 @@ export async function ensureAutorenewDiscount() {
   } catch (err) {
     console.error("dodo.autorenew discount failed", err.message || err);
     return null;
+  }
+}
+
+async function createCheckoutWithDiscount(client, payload, codes) {
+  try {
+    return await client.checkoutSessions.create(payload);
+  } catch (err) {
+    const detail = String(err?.error?.message || err?.message || "");
+    if (codes.length === 1 && payload.discount_codes && /discount/i.test(detail)) {
+      const retry = { ...payload, discount_code: codes[0] };
+      delete retry.discount_codes;
+      return client.checkoutSessions.create(retry);
+    }
+    throw err;
   }
 }
 
@@ -111,38 +188,44 @@ export async function createFlipurCheckoutSession({
     error.code = "failed-precondition";
     throw error;
   }
+  const checkoutEmail = String(email || "").trim().toLowerCase();
+  if (!EMAIL_RE.test(checkoutEmail)) {
+    throw clientError("Enter a valid email address.", "invalid-argument");
+  }
   const codes = [];
   if (autoRenew) {
     const autoCode = await ensureAutorenewDiscount();
     if (autoCode) codes.push(autoCode);
   }
   if (discountCode) {
-    const affiliateCode = await discountCodeIfValid(client, discountCode);
-    if (affiliateCode) codes.push(affiliateCode);
+    codes.push(await requireValidDiscountCode(client, discountCode));
   }
 
+  const unique = [...new Set(codes)];
   const payload = {
     product_cart: [{ product_id: productId, quantity: 1 }],
-    customer: { email, ...(name ? { name } : {}) },
+    customer: { email: checkoutEmail, ...(name ? { name } : {}) },
     return_url: `${siteOrigin}/checkout/success`,
     metadata: {
       plan,
       auto_renew: String(autoRenew),
-      ...(discountCode ? { referral_code: discountCode } : {}),
+      ...(discountCode ? { referral_code: String(discountCode).trim().toUpperCase() } : {}),
     },
     feature_flags: { allow_discount_code: true },
   };
-  if (codes.length) {
-    payload.discount_codes = [...new Set(codes)];
+  if (unique.length) {
+    payload.discount_codes = unique;
   }
   try {
-    const session = await client.checkoutSessions.create(payload);
+    const session = await createCheckoutWithDiscount(client, payload, unique);
     return { checkoutUrl: session.checkout_url, sessionId: session.session_id };
   } catch (err) {
     const detail =
       err?.error?.message || err?.message || (typeof err === "string" ? err : "Dodo checkout failed");
     console.error("dodo.checkoutSessions.create", detail);
-    // Do not forward upstream/provider messages to clients.
+    if (/email/i.test(String(detail))) {
+      throw clientError("Enter a valid email address.", "invalid-argument");
+    }
     const error = new Error("Checkout could not be started. Try again or contact support.");
     error.code = "failed-precondition";
     throw error;

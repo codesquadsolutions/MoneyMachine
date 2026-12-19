@@ -1,5 +1,5 @@
 import { SEO, useSeo } from "../seo";
-import { InstagramFollow, ProductReel } from "../components/ProductReel";
+import { ProductReel, YoutubeFollow } from "../components/ProductReel";
 import { FreeTrialCta } from "../components/FreeTrialCta";
 
 export function ReelPage() {
@@ -10,9 +10,11 @@ export function ReelPage() {
       <section className="reel">
         <div className="w">
           <h1>What Flipur is, and why it exists.</h1>
-          <p className="sub">The reel shows the problem, how Flipur works, and why we built it.</p>
+          <p className="sub">
+            This demo shows the same click with Flipur off and on: a buy limit becomes a sell stop at the same price.
+          </p>
           <ProductReel />
-          <InstagramFollow />
+          <YoutubeFollow />
         </div>
       </section>
       <FreeTrialCta title="Ready to try Flipur?" />

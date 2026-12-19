@@ -1,9 +1,10 @@
 import { initAnalytics } from "./analytics";
+import { initSentry, stopSentry } from "../sentry";
 
 /**
  * Cookie / tracking consent.
  *
- * - Nothing that tracks or measures advertising loads until the visitor presses Accept.
+ * - Nothing that tracks, records sessions, or measures advertising loads until the visitor presses Accept.
  * - The choice is kept in localStorage and can be changed any time from "Cookie settings" in the footer.
  * - Google Consent Mode v2 defaults are set to "denied" and updated on choice, so a Google tag added later
  *   (GTM / gtag.js / Google Ads) respects the visitor's decision.
@@ -60,7 +61,9 @@ function grant() {
 export function initConsent() {
   gtag("consent", "default", { ...signals("denied"), wait_for_update: 500 });
   onConsentGranted(initAnalytics);
+  onConsentGranted(initSentry);
   if (getConsent() === "granted") grant();
+  else stopSentry();
 }
 
 export function setConsent(choice) {
@@ -76,6 +79,7 @@ export function setConsent(choice) {
     return;
   }
   gtag("consent", "update", signals("denied"));
+  stopSentry();
   // Scripts that were already loaded can't be unloaded, so reload to drop them.
   if (wasGranted) window.location.reload();
 }

@@ -59,16 +59,17 @@ export function Privacy() {
         </li>
       </ul>
       <p>
-        Site infrastructure uses Firebase (Google). The product reel may load embedded media from third parties (e.g.
-        Instagram), which may receive technical data such as your IP address.
+        Site infrastructure uses Firebase (Google). The product demo may load embedded media from YouTube, which may
+        receive technical data such as your IP address.
       </p>
       <h2>Cookies, analytics, and advertising</h2>
       <p>
         This site stores a referral code in your browser (local storage) for up to 30 days if you arrive through a
         partner link, and it remembers your cookie choice. These are essential and always on. We may also use
-        analytics or advertising measurement tools (for example Google or Meta tags) to understand how people reach
-        and use the site. These tools load only after you press Accept in the cookie banner, which we show to all
-        visitors. If you press Reject, they do not load. You can change your choice at any time with{" "}
+        analytics, session replay, error monitoring, or advertising measurement tools (for example Google, Meta, or
+        Sentry) to understand how people reach and use the site. These tools load only after you press Accept in the
+        cookie banner, which we show to all visitors. If you press Reject, they do not load. You can change your choice
+        at any time with{" "}
         <strong>Cookie settings</strong> in the footer, or clear stored data in your browser settings.
       </p>
       <h2>Your rights</h2>
