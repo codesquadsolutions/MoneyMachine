@@ -26,11 +26,17 @@ function secret() {
   return String(process.env.ADMIN_PASSWORD || "dev-secret-change-me");
 }
 
+/** Constant-time string compare (pads to equal length so length is not leaked by early return). */
 function same(a, b) {
-  const left = Buffer.from(String(a));
-  const right = Buffer.from(String(b));
-  if (left.length !== right.length) return false;
-  return crypto.timingSafeEqual(left, right);
+  const leftStr = String(a);
+  const rightStr = String(b);
+  const max = Math.max(leftStr.length, rightStr.length, 1);
+  const left = Buffer.alloc(max);
+  const right = Buffer.alloc(max);
+  Buffer.from(leftStr, "utf8").copy(left);
+  Buffer.from(rightStr, "utf8").copy(right);
+  const equal = crypto.timingSafeEqual(left, right);
+  return equal && leftStr.length === rightStr.length;
 }
 
 function b64url(obj) {
@@ -76,6 +82,10 @@ export function readBearer(req) {
 }
 
 export function verifyAdminPassword(username, password) {
+  // Production default: Firebase allowlisted admins only. Opt in with ADMIN_PASSWORD_LOGIN=1.
+  if (isProductionRuntime() && String(process.env.ADMIN_PASSWORD_LOGIN || "").trim() !== "1") {
+    return false;
+  }
   const expectedUser = String(process.env.ADMIN_USER || adminUser);
   const expectedPass = String(process.env.ADMIN_PASSWORD || "");
   if (!expectedPass) return false;
@@ -101,7 +111,12 @@ export async function requireAdmin(req) {
   }
 
   const payload = verifyToken(token);
-  if (payload?.role === "admin") return payload;
+  if (payload?.role === "admin") {
+    if (isProductionRuntime() && String(process.env.ADMIN_PASSWORD_LOGIN || "").trim() !== "1") {
+      return null;
+    }
+    return payload;
+  }
   return null;
 }
 

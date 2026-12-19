@@ -19,7 +19,7 @@ export function applySecurity(app) {
   );
 }
 
-function isProductionRuntime() {
+export function isProductionRuntime() {
   const nodeEnv = String(process.env.NODE_ENV || "").toLowerCase();
   const flipurEnv = String(process.env.FLIPUR_ENV || process.env.APP_ENV || "").toLowerCase();
   return nodeEnv === "production" || flipurEnv === "production" || flipurEnv === "prod";
@@ -31,23 +31,39 @@ export function warnIfInsecureConfig() {
   const adminPass = String(process.env.ADMIN_PASSWORD || "").trim();
   const crm = String(process.env.CRM_INGEST_SECRET || "").trim();
   const site = String(process.env.FLIPUR_SITE_ORIGIN || "").trim();
+  const passwordLogin = String(process.env.ADMIN_PASSWORD_LOGIN || "").trim() === "1";
+  const prod = isProductionRuntime();
 
   if (!jwt || jwt === "dev-secret-change-me" || jwt.length < 24) {
     const msg =
       "[flipur-api] JWT_SECRET is missing or weak. Set a long random JWT_SECRET (24+ chars) in api/.env.";
-    if (isProductionRuntime()) {
+    if (prod) {
       throw new Error(msg);
     }
     console.warn(`${msg} (dev fallback allowed outside production)`);
   }
-  if (!adminPass || adminPass === "change-me") {
+  if (passwordLogin && (!adminPass || adminPass === "change-me")) {
+    const msg =
+      "[flipur-api] ADMIN_PASSWORD_LOGIN=1 but ADMIN_PASSWORD is missing or still the example value.";
+    if (prod) throw new Error(msg);
+    console.warn(msg);
+  } else if (!passwordLogin && prod) {
+    console.log("[flipur-api] Admin password login disabled (Firebase allowlisted emails only).");
+  } else if (!adminPass || adminPass === "change-me") {
     console.warn("[flipur-api] WARNING: ADMIN_PASSWORD is missing or still the example value.");
   }
   if (!crm || crm === "change-me-chat-meta-ingest") {
-    console.warn("[flipur-api] WARNING: CRM_INGEST_SECRET is missing or still the example value.");
+    const msg = "CRM_INGEST_SECRET is missing or still the example value. Set a long random secret.";
+    if (prod) throw new Error(`[flipur-api] ${msg}`);
+    console.warn(`[flipur-api] WARNING: ${msg}`);
   }
   if (site && !site.startsWith("https://") && !site.includes("localhost")) {
     console.warn("[flipur-api] WARNING: FLIPUR_SITE_ORIGIN should be https in production.");
+  }
+  if (String(process.env.ALLOW_CHROME_EXTENSION_CORS || "").trim() === "1" && !prod) {
+    console.warn(
+      "[flipur-api] WARNING: ALLOW_CHROME_EXTENSION_CORS=1 allows any chrome-extension:// origin (local testing only).",
+    );
   }
   if (!String(process.env.TRIAL_SIGNING_KEY || "").trim()) {
     console.warn(

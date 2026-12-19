@@ -32,11 +32,11 @@ By default the API allows only the live CWS id (`fogehichjcaodeemoeiojkkihnbbonc
 # production (optional — this id is already the code default)
 CHROME_EXTENSION_IDS=fogehichjcaodeemoeiojkkihnbbonci
 
-# local unpacked testing ONLY (any chrome-extension://) — avoid in production
+# local unpacked testing ONLY (any chrome-extension://) — refused in production
 # ALLOW_CHROME_EXTENSION_CORS=1
 ```
 
-If you previously set `ALLOW_CHROME_EXTENSION_CORS=1` on the VPS, remove it after deploy so only the listed id is allowed.
+If you previously set `ALLOW_CHROME_EXTENSION_CORS=1` on the VPS, remove it (production refuses to start with it). Prefer listing unpacked ids in `CHROME_EXTENSION_IDS`.
 
 ## Phase 2 — Extension + site handoff
 
@@ -56,7 +56,7 @@ Live extension id: `fogehichjcaodeemoeiojkkihnbbonci` (`VITE_FLIPUR_EXTENSION_ID
 ### Extension load (dev)
 
 1. `chrome://extensions` → Load unpacked → `Flipur new/FLIPUR`.
-2. Confirm API is deployed with `ALLOW_CHROME_EXTENSION_CORS=1`.
+2. Confirm API allows your unpacked id via `CHROME_EXTENSION_IDS=…` (or local-only `ALLOW_CHROME_EXTENSION_CORS=1`).
 3. Open popup → **Activate Pro with Google** (or visit https://flipur.trade/extension/activate).
 
 ### Store package

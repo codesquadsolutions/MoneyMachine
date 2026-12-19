@@ -5,6 +5,38 @@ const { Pool } = pg;
 
 let pool;
 
+function isProductionRuntime() {
+  const nodeEnv = String(process.env.NODE_ENV || "").toLowerCase();
+  const flipurEnv = String(process.env.FLIPUR_ENV || process.env.APP_ENV || "").toLowerCase();
+  return nodeEnv === "production" || flipurEnv === "production" || flipurEnv === "prod";
+}
+
+/**
+ * DATABASE_SSL:
+ *   unset / false / 0 / off → no SSL
+ *   true / require / verify → TLS with certificate verification
+ *   no-verify → TLS without verifying the server cert (dev / legacy only)
+ * In production, no-verify requires DATABASE_SSL_INSECURE=1.
+ */
+function resolvePgSsl() {
+  const mode = String(process.env.DATABASE_SSL || "").trim().toLowerCase();
+  if (!mode || mode === "false" || mode === "0" || mode === "off") return undefined;
+
+  if (mode === "no-verify" || mode === "insecure") {
+    if (isProductionRuntime() && String(process.env.DATABASE_SSL_INSECURE || "").trim() !== "1") {
+      throw new Error(
+        "DATABASE_SSL=no-verify is refused in production. Use DATABASE_SSL=true (verify certs), " +
+          "or set DATABASE_SSL_INSECURE=1 only if you accept MITM risk on the DB link.",
+      );
+    }
+    console.warn("[flipur-api] Postgres TLS is on without certificate verification (DATABASE_SSL=no-verify).");
+    return { rejectUnauthorized: false };
+  }
+
+  // true | require | verify | verify-full
+  return { rejectUnauthorized: true };
+}
+
 export function getPool() {
   if (!pool) {
     const connectionString = process.env.DATABASE_URL;
@@ -13,7 +45,7 @@ export function getPool() {
     }
     pool = new Pool({
       connectionString,
-      ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+      ssl: resolvePgSsl(),
     });
   }
   return pool;

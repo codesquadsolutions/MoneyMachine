@@ -2,10 +2,14 @@ import crypto from "node:crypto";
 import { ingestCrmLead } from "./crmService.js";
 
 function secretsEqual(a, b) {
-  const left = Buffer.from(String(a));
-  const right = Buffer.from(String(b));
-  if (left.length !== right.length) return false;
-  return crypto.timingSafeEqual(left, right);
+  const leftStr = String(a);
+  const rightStr = String(b);
+  const max = Math.max(leftStr.length, rightStr.length, 1);
+  const left = Buffer.alloc(max);
+  const right = Buffer.alloc(max);
+  Buffer.from(leftStr, "utf8").copy(left);
+  Buffer.from(rightStr, "utf8").copy(right);
+  return crypto.timingSafeEqual(left, right) && leftStr.length === rightStr.length;
 }
 
 /**

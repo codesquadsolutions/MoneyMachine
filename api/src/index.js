@@ -22,7 +22,7 @@ import {
 import affiliateRoutes from "./routes/affiliate.js";
 import webhookRoutes from "./routes/webhook.js";
 import { sendError } from "./lib/httpError.js";
-import { applySecurity, warnIfInsecureConfig } from "./middleware/security.js";
+import { applySecurity, warnIfInsecureConfig, isProductionRuntime } from "./middleware/security.js";
 import {
   globalLimiter,
   authLimiter,
@@ -56,12 +56,18 @@ const defaultOrigins = [
 ];
 
 const origins = allowedOrigins.length ? allowedOrigins : defaultOrigins;
-/** Live CWS id; comma-separated overrides via CHROME_EXTENSION_IDS. Unpacked ids: add here or set ALLOW_CHROME_EXTENSION_CORS=1 only for local testing. */
+/** Live CWS id; comma-separated overrides via CHROME_EXTENSION_IDS. Unpacked ids: add via CHROME_EXTENSION_IDS. */
 const chromeExtensionIds = String(process.env.CHROME_EXTENSION_IDS || "fogehichjcaodeemoeiojkkihnbbonci")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
 const allowAnyChromeExtension = String(process.env.ALLOW_CHROME_EXTENSION_CORS || "").trim() === "1";
+
+if (allowAnyChromeExtension && isProductionRuntime()) {
+  throw new Error(
+    "ALLOW_CHROME_EXTENSION_CORS=1 is refused in production. List unpacked ids in CHROME_EXTENSION_IDS instead.",
+  );
+}
 
 function isAllowedChromeExtensionOrigin(origin) {
   const o = String(origin || "");

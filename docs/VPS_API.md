@@ -124,12 +124,16 @@ Minimum production env:
 ```env
 PORT=8082
 DATABASE_URL=postgres://flipur:PICK_A_STRONG_PASSWORD@127.0.0.1:5432/flipur
+# Localhost Postgres: leave DATABASE_SSL unset. Remote TLS: DATABASE_SSL=true (verifies certs).
+# Legacy no-verify only with DATABASE_SSL=no-verify and DATABASE_SSL_INSECURE=1.
 ADMIN_USER=admin
 ADMIN_PASSWORD=CHANGE_ME_STRONG
+# Production uses Firebase allowlisted admins by default. Password login needs ADMIN_PASSWORD_LOGIN=1.
 JWT_SECRET=long-random-secret
 CRM_INGEST_SECRET=CHANGE_ME_INGEST
 FLIPUR_SITE_ORIGIN=https://flipur.trade
 ALLOWED_ORIGINS=https://flipur.trade,https://www.flipur.trade,https://admin.flipur.trade,https://money-machine-247.web.app,https://money-machine-247-admin.web.app,http://localhost:5173,http://localhost:5174
+# Never set ALLOW_CHROME_EXTENSION_CORS=1 in production (process refuses to start).
 
 # Dodo (test_mode until live keys are ready)
 DODO_PAYMENTS_ENVIRONMENT=live_mode
