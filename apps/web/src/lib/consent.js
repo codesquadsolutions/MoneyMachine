@@ -6,7 +6,7 @@ import { initAnalytics } from "./analytics";
  * - Nothing that tracks or measures advertising loads until the visitor presses Accept.
  * - The choice is kept in localStorage and can be changed any time from "Cookie settings" in the footer.
  * - Google Consent Mode v2 defaults are set to "denied" and updated on choice, so a Google tag added later
- *   (gtag.js / Google Ads) respects the visitor's decision.
+ *   (GTM / gtag.js / Google Ads) respects the visitor's decision.
  *
  * To add a new tag (Google Ads, GA4, Meta Pixel): register its loader with `onConsentGranted(fn)`
  * instead of putting the script directly in index.html.

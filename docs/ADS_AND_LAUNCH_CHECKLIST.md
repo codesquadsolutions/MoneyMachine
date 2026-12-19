@@ -69,12 +69,13 @@ In `apps/web/.env.local` (then rebuild/redeploy web):
 
 ```bash
 # Optional — load only after Accept on the cookie banner
+VITE_GTM_ID=GTM-MD47L5NB
 VITE_GA_MEASUREMENT_ID=G-XXXXXXXX   # or AW-XXXXXXXX for Google Ads tag
 VITE_META_PIXEL_ID=1234567890
 # VITE_ANALYTICS_SCRIPT=https://...   # any extra script URL
 ```
 
-Consent defaults to denied (`lib/consent.js`). Meta Pixel and gtag load only after Accept.
+Consent defaults to denied (`lib/consent.js`). GTM, Meta Pixel and gtag load only after Accept.
 
 ## 3. Ad destination URLs
 
