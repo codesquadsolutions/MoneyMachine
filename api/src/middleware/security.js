@@ -19,6 +19,14 @@ export function applySecurity(app) {
   );
 }
 
+const CRM_INGEST_PLACEHOLDERS = new Set(["change-me-chat-meta-ingest", "change_me_ingest"]);
+
+/** Configured CRM ingest secret, or "" when unset / still an example value (ingest stays locked). */
+export function crmIngestSecret() {
+  const crm = String(process.env.CRM_INGEST_SECRET || "").trim();
+  return crm && !CRM_INGEST_PLACEHOLDERS.has(crm.toLowerCase()) ? crm : "";
+}
+
 export function isProductionRuntime() {
   const nodeEnv = String(process.env.NODE_ENV || "").toLowerCase();
   const flipurEnv = String(process.env.FLIPUR_ENV || process.env.APP_ENV || "").toLowerCase();
@@ -29,7 +37,6 @@ export function isProductionRuntime() {
 export function warnIfInsecureConfig() {
   const jwt = String(process.env.JWT_SECRET || "").trim();
   const adminPass = String(process.env.ADMIN_PASSWORD || "").trim();
-  const crm = String(process.env.CRM_INGEST_SECRET || "").trim();
   const site = String(process.env.FLIPUR_SITE_ORIGIN || "").trim();
   const passwordLogin = String(process.env.ADMIN_PASSWORD_LOGIN || "").trim() === "1";
   const prod = isProductionRuntime();
@@ -52,10 +59,11 @@ export function warnIfInsecureConfig() {
   } else if (!adminPass || adminPass === "change-me") {
     console.warn("[flipur-api] WARNING: ADMIN_PASSWORD is missing or still the example value.");
   }
-  if (!crm || crm === "change-me-chat-meta-ingest") {
-    const msg = "CRM_INGEST_SECRET is missing or still the example value. Set a long random secret.";
-    if (prod) throw new Error(`[flipur-api] ${msg}`);
-    console.warn(`[flipur-api] WARNING: ${msg}`);
+  if (!crmIngestSecret()) {
+    console.warn(
+      "[flipur-api] WARNING: CRM_INGEST_SECRET is missing or still the example value; " +
+        "POST /api/crm/ingest is disabled (401) until a long random secret is set.",
+    );
   }
   if (site && !site.startsWith("https://") && !site.includes("localhost")) {
     console.warn("[flipur-api] WARNING: FLIPUR_SITE_ORIGIN should be https in production.");

@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { ingestCrmLead } from "./crmService.js";
+import { crmIngestSecret } from "../middleware/security.js";
 
 function secretsEqual(a, b) {
   const leftStr = String(a);
@@ -18,7 +19,7 @@ function secretsEqual(a, b) {
  */
 export async function handleCrmIngest(req, res) {
   try {
-    const secret = process.env.CRM_INGEST_SECRET || "";
+    const secret = crmIngestSecret();
     const provided = req.get("x-crm-secret") || "";
     if (!secret || !secretsEqual(secret, provided)) {
       return res.status(401).json({ error: "Unauthorized" });
